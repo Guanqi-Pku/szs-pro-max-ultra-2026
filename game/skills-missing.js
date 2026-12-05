@@ -153,6 +153,17 @@ module.exports = ({ register, offer, skillEffect }) => {
         }))
         return
       }
+      if (data.step === 'draw') {
+        const available = state.deck.length + state.discard.length
+        for (let index = 0; index < available; index++) {
+          const card = api.takeTop(state)
+          if (!card) break
+          api.gainHandCards(state, player, card)
+          show(context, player, card)
+          if (card.suit === data.suit) break
+        }
+        return
+      }
       const target = foundPlayer(context, action)
       if (!target?.alive) return
       if (data.step === 'discard') {
@@ -169,14 +180,8 @@ module.exports = ({ register, offer, skillEffect }) => {
         }))
         return
       }
-      const available = state.deck.length + state.discard.length
-      for (let index = 0; index < available; index++) {
-        const card = api.takeTop(state)
-        if (!card) break
-        target.hand.push(card)
-        show(context, target, card)
-        if (card.suit === shown.suit) break
-      }
+      api.queue(state, offer(target, action.skillId, [{ value: 'draw' }],
+        '补习：可展示并获得牌堆顶的牌，直至获得同花色的牌。', { step: 'draw', suit: shown.suit }))
     },
   })
 

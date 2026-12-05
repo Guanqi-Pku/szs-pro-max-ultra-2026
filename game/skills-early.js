@@ -9,7 +9,7 @@ module.exports = ({ register, offer, skillEffect }) => {
   const take = (c, id) => c.api.removeZoneCard(c.state, c.player, 'hand', id)
   const trash = (c, card) => c.api.discard(c.state, card)
   const judge = (c, name, target = c.player) => c.api.judge(c.state, target, name)
-  const transfer = (c, target, card) => { if (target?.alive && card) target.hand.push(card) }
+  const transfer = (c, target, ...cards) => c.api.gainHandCards(c.state, target, ...cards)
   const automatic = (id, handler, name, kind = 'passive') => ({
     kind, events: { [name]: (c) => skillEffect(c.player, id) }, resolve: handler,
   })
@@ -80,8 +80,8 @@ module.exports = ({ register, offer, skillEffect }) => {
     resolve(c, a) {
       const owner = c.api.player(c.state, c.data.ownerId) || c.player
       if (!owner.sideCards.length || c.player.hand.length) return
-      if (owner === c.player) c.player.hand.push(...owner.sideCards.splice(0))
-      else c.player.hand.push(owner.sideCards.splice(c.api.random(c.state, owner.sideCards.length), 1)[0])
+      if (owner === c.player) transfer(c, c.player, ...owner.sideCards.splice(0))
+      else transfer(c, c.player, owner.sideCards.splice(c.api.random(c.state, owner.sideCards.length), 1)[0])
     },
   })
   register(5, '鸡汤', {
@@ -126,16 +126,27 @@ module.exports = ({ register, offer, skillEffect }) => {
       afterDamage: (c, id) => offer(c.player, id, [{}], '摸两张牌，再决定是否交给其他角色。'),
     },
     resolve(c, a) {
-      if (c.data?.distribution) {
-        if (get(c, a)?.alive) for (const id of a.cardIds) transfer(c, get(c, a), take(c, id))
-        return
+      const remaining = c.data.remaining || Number(Boolean(c.data.distribution))
+      if (remaining) {
+        const recipient = get(c, a)
+        if (!recipient?.alive) return
+        const card = take(c, a.cardIds[0])
+        if (!card) return
+        c.api.queue(c.state, chocolateGift(c, a.skillId, remaining - 1))
+        transfer(c, recipient, card)
+      } else {
+        c.api.draw(c.state, c.player, 2)
+        c.api.queue(c.state, chocolateGift(c, a.skillId, 2))
       }
-      c.api.draw(c.state, c.player, 2)
-      const options = targets(c).flatMap((target) => c.player.hand.map((card) => ({ ...target, cardIds: [card.id] })))
-      c.api.queue(c.state, offer(c.player, a.skillId, options, '可将一张牌交给其他角色。', { distribution: true }))
     },
-    note: '当前每次可赠出一张牌，双目标分牌可由房主补充。',
   })
+
+  function chocolateGift(c, id, remaining) {
+    if (!remaining) return null
+    const options = targets(c).flatMap((target) => c.player.hand.map((card) => ({ ...target, cardIds: [card.id] })))
+    return offer(c.player, id, options, `可将一张牌交给其他角色，还可交出 ${remaining} 张。`, { remaining })
+  }
+
   register(7, '八卦', {
     kind: 'reactive',
     responses: (c, id) => !c.api.equipCards(c.player, 'armor').length &&
@@ -215,9 +226,16 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(9, '摸鱼', {
     kind: 'reactive',
     events: { prepare: (c, id) => offer(c.player, id, [{ value: 'skip' }], '跳过自己的回合，获得一次免伤。') },
+    hooks: {
+      damageReceived(c, amount) {
+        if (amount <= 0 || !c.player.markers.免伤) return amount
+        if (--c.player.markers.免伤 === 0) delete c.player.markers.免伤
+        return 0
+      },
+    },
     resolve(c) {
       c.state.turn.skipWholeTurn = true
-      c.player.markers.shield = (c.player.markers.shield || 0) + 1
+      c.player.markers.免伤 = (c.player.markers.免伤 || 0) + 1
     },
   })
   register(10, '唤雷', { kind: 'active', transforms: (c, card) => card.suit === 'spade' ? ['lightning'] : [] })
@@ -315,11 +333,21 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(15, '体能', {
     kind: 'passive',
     events: {
-      cardUsed: (c, id) => c.player.flags.previousCard && (c.card.rank === c.player.flags.previousCard.rank ||
-        c.card.suit === c.player.flags.previousCard.suit) ? skillEffect(c.player, id) : null,
+      playStart(c) { c.player.flags.previousCard = null },
+      cardUsed: stamina,
+      cardResponded: stamina,
     },
     resolve: (c) => c.api.draw(c.state, c.player, 1),
   })
+
+  function stamina(c, id) {
+    if (c.state.turn.playerId !== c.player.id || c.state.turn.phase !== 'play' || !c.card) return null
+    const previous = c.player.flags.previousCard
+    c.player.flags.previousCard = { suit: c.card.suit, rank: c.card.rank, kind: c.kind }
+    const matches = (c.card.rank && c.card.rank === previous?.rank) || (c.card.suit && c.card.suit === previous?.suit)
+    return matches ? skillEffect(c.player, id) : null
+  }
+
   register(15, '警觉', {
     kind: 'reactive',
     events: {
@@ -327,22 +355,28 @@ module.exports = ({ register, offer, skillEffect }) => {
       end: (c, id) => offer(c.player, id, c.player.hand.map((card) => ({ cardIds: [card.id] })), '可替换角色牌旁的警。'),
       beforeTarget(c, id) {
         const guard = c.player.sideCards.find((card) => card.guard)
-        return c.source?.id !== c.player.id && c.card?.suit && guard && isRed(guard) === isRed(c.card) ?
-          offer(c.player, id, SUITS.map((value) => ({ value })), '声明花色，判定相符时避开此牌。') : null
+        const type = cardDefinitions[c.kind]?.type
+        if (!c.source || c.source === c.player || !['basic', 'trick'].includes(type) || !guard || !c.card?.suit || isRed(guard) !== isRed(c.card)) return null
+        return offer(c.player, id, SUITS.map((value) => ({ value })), '声明花色，判定相符时避开此牌。', {
+          useId: c.effect?.useId, cardId: c.card.id,
+        })
       },
     },
     hooks: {
       cancelTarget(c, value) {
-        if (!c.player.flags.guardCancel) return value
+        const guard = c.player.flags.guardCancel
+        if (!guard || guard.useId !== c.effect?.useId || guard.cardId !== c.card?.id) return value
         delete c.player.flags.guardCancel
         return true
       },
     },
     resolve(c, a) {
-      if (a.value) {
-        const card = judge(c, '警觉')
-        c.player.flags.guardCancel = card?.suit === a.value
-        trash(c, card)
+      if (a.value === 'verdict') {
+        if (c.data.verdict?.suit === c.data.suit) c.player.flags.guardCancel = { useId: c.data.useId, cardId: c.data.cardId }
+        return
+      }
+      if (SUITS.includes(a.value)) {
+        c.api.beginJudgment(c.state, c.player, '警觉', skillEffect(c.player, a.skillId, { value: 'verdict' }, { ...c.data, suit: a.value }))
         return
       }
       const card = a.cardIds?.[0] ? take(c, a.cardIds[0]) : c.api.takeTop(c.state)

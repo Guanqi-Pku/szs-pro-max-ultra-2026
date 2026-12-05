@@ -8,8 +8,8 @@ const TOKEN_SUITS = ['spade', 'club', 'heart', 'diamond']
 const TOKEN_RANKS = 'A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ')
 const LITERACY_ID = 'hero_074:杨明轩小盆友'
 
-module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
-  markUsed, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack }) => {
+module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedInPlayPhase,
+  markUsedInPlayPhase, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack }) => {
   function promotion(context, amount) {
     const { api, state, player } = context
     const nextLevel = (player.markers.升迁 || 0) + amount
@@ -47,7 +47,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     note: '转移目标时保留原来的牌来源；主任的伤害强化已自动结算。',
     actions(context, id) {
       const { api, state, player } = context
-      if (!unused(context, id)) return []
+      if (!unusedInPlayPhase(context, id)) return []
       return player.hand.filter(api.isRed).flatMap(card => api.inOrder(state, player.id).filter(isStudent).flatMap(student => (
         api.inOrder(state, student.id).filter(target => inRange(context, student, target)).flatMap(target => {
           const details = { cardIds: [card.id], targetIds: [student.id], value: target.id }
@@ -59,7 +59,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       cardUsed(context, id) {
         const { api, state, player, subject, targets, kind } = context
         const key = id + ':redirect'
-        if (!targets.includes(player.id) || subject.id === player.id || !unused(context, key)) return null
+        if (!targets.includes(player.id) || subject.id === player.id || player.usedSkills[key] === state.turn.number) return null
         const teachers = api.inOrder(state, player.id).filter(target =>
           !isStudent(target) && target.id !== subject.id && !targets.includes(target.id))
         const choices = Array.from(player.hand).filter(card => !api.isRed(card)).flatMap(card =>
@@ -86,10 +86,10 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
         if (!effect || !teacher?.alive || !card) return
         teacher.hand.push(card)
         effect.targets = effect.targets.map(targetId => targetId === player.id ? teacher.id : targetId)
-        markUsed(context, action.skillId + ':redirect')
+        player.usedSkills[action.skillId + ':redirect'] = state.turn.number
         return
       }
-      markUsed(context, action.skillId)
+      markUsedInPlayPhase(context, action.skillId)
       const student = api.player(state, action.targetIds[0])
       const bonus = action.value.startsWith('bonus:')
       const target = api.player(state, bonus ? action.value.slice(6) : action.value)
@@ -105,14 +105,15 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
 
   register(71, '师道', {
     kind: 'reactive',
+    globalHooks: {
+      cancelTarget: ({ effect }, canceled) => canceled || Boolean(effect.campusImmune),
+    },
     globalEvents: {
-      cardUsed(context, id) {
-        const { api, state, player, subject, targets, kind } = context
-        if ((player.markers.升迁 || 0) < 2 || !(isAttack(kind) || cardDefinitions[kind]?.type === 'trick')) return null
-        const teachers = targets.map(targetId => api.player(state, targetId))
-          .filter(teacher => teacher?.alive && teacher.id !== player.id && !isStudent(teacher))
-        return offer(player, id, targetOptions(teachers), '师道：可消耗 1 点升迁标记，援助一名老师。', {
-          step: 'ask', sourceId: subject.id, kind,
+      beforeTarget({ player, target, kind, effect }, id) {
+        if ((player.markers.升迁 || 0) < 2 || target.id === player.id || isStudent(target)
+          || !(isAttack(kind) || cardDefinitions[kind]?.type === 'trick')) return null
+        return offer(player, id, targetOptions([target]), '师道：可消耗 1 点升迁标记，援助这名老师。', {
+          step: 'ask', sourceId: effect.sourceId, kind, useId: effect.useId,
         })
       },
     },
@@ -128,13 +129,15 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
         skillEffect(teacher, action.skillId, { value: 'draw' }, { ...response, step: 'fallback' }))
         return
       }
-      const effect = state.effects.find(effect => effect.type === 'cardPlay'
-        && effect.sourceId === data.sourceId && effect.kind === data.kind)
+      const effect = state.effects.find(effect => effect.sourceId === data.sourceId && effect.kind === data.kind
+        && (data.useId === undefined || effect.useId === data.useId)
+        && (effect.targetChecked ? effect.targetId === data.teacherId : effect.type === 'cardPlay' && effect.targets.includes(data.teacherId)))
       if (!effect) return
       const answered = effect.campusAnswers ||= []
       if (answered.includes(player.id)) return
       answered.push(player.id)
       if (action.value === 'draw') api.draw(state, player, 2)
+      else if (effect.targetChecked) effect.campusImmune = true
       else effect.targets = effect.targets.filter(targetId => targetId !== player.id)
       const principal = api.player(state, data.principalId)
       if (data.promoted && principal?.alive) {
@@ -207,12 +210,13 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       },
     },
     globalEvents: {
-      cardDiscarded({ player, subject, card }, id) {
-        if (card.kind !== 'contraband') return null
-        if (card.safeDiscard) {
-          delete card.safeDiscard
-          return null
-        }
+      cardEnteredDiscard({ player, subject, card }, id) {
+        if (card.kind !== 'contraband' || card.safeDiscard || !['hand', 'judgment', 'sideCards'].includes(card.fromZone)) return null
+        return skillEffect(subject, id, {}, { step: 'demand', suit: card.suit, ownerId: player.id })
+      },
+      cardDiscarded({ player, subject, card, discardEntryEmitted }, id) {
+        if (discardEntryEmitted || card.kind !== 'contraband' || card.safeDiscard ||
+            !['hand', 'judgment', 'sideCards'].includes(card.fromZone)) return null
         return skillEffect(subject, id, {}, { step: 'demand', suit: card.suit, ownerId: player.id })
       },
     },
@@ -379,10 +383,11 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
   register(74, '文数', {
     kind: 'active',
     transforms({ player, state }, card) {
-      if (!BASIC_FORMS.includes(card.kind)) return []
+      const originalForm = isAttack(card.kind) ? 'attack' : card.kind
+      if (!BASIC_FORMS.includes(originalForm)) return []
       const usage = literacy(player, state.turn)
       if (usage.forms.length >= 2) return []
-      return BASIC_FORMS.filter(kind => kind !== card.kind && !usage.forms.includes(kind))
+      return BASIC_FORMS.filter(kind => kind !== originalForm && !usage.forms.includes(kind))
     },
     onConversion(context, action) {
       const { state, player, api, pending } = context
@@ -447,9 +452,9 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     globalEvents: {
       prepare(context, id) {
         const { player, subject } = context
-        if (subject.id === player.id || inRange(context, player, subject) || !inRange(context, subject, player)) return null
-        return offer(player, id, singleCards(player.hand), '神观：查看该角色的手牌，并可交给其一张手牌。', {
-          step: 'gift', targetId: subject.id, privateCards: subject.hand,
+        if (!player.hand.length || subject.id === player.id || inRange(context, player, subject) || !inRange(context, subject, player)) return null
+        return offer(player, id, [{ value: 'look' }], '神观：可观看该角色的手牌，然后交给其一张手牌。', {
+          step: 'look', targetId: subject.id,
         })
       },
       end(context, id) {
@@ -468,10 +473,19 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       }
       const target = api.player(state, data.targetId)
       if (!target?.alive) return
+      if (data.step === 'look') {
+        const choices = singleCards(player.hand)
+        if (!choices.length) return
+        const gift = { step: 'gift', targetId: target.id }
+        api.queue(state, offer(player, action.skillId, choices, '神观：请选择要交给该角色的一张手牌。', {
+          ...gift, privateCards: [...target.hand], onPass: skillEffect(player, action.skillId, choices[0], gift),
+        }))
+        return
+      }
       if (data.step === 'gift') {
         const card = takeCard(context, player, action.cardIds[0])
         if (card) {
-          target.hand.push(card)
+          api.gainHandCards(state, target, card)
           player.flags.divineLook = target.id
         }
       } else {
@@ -487,7 +501,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     actions(context, id) {
       const { api, state, player } = context
       return targetOptions(api.inOrder(state, player.id)
-        .filter(target => api.ownedCount(target) && unused(context, id + target.id)
+        .filter(target => api.ownedCount(target) && unusedInPlayPhase(context, id + target.id)
           && inRange(context, player, target) && !inRange(context, target, player)))
     },
     resolve(context, action) {
@@ -495,7 +509,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       const target = api.player(state, action.targetIds[0])
       const card = api.takeOwnedCard(state, target)
       if (card) player.hand.push(card)
-      markUsed(context, action.skillId + target.id)
+      markUsedInPlayPhase(context, action.skillId + target.id)
     },
   })
 
@@ -533,6 +547,6 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     },
   })
 
-  require('./skills-late-studio')({ register, offer, skillEffect, ownedCards, takeCard, unused,
-    markUsed, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
+  require('./skills-late-studio')({ register, offer, skillEffect, ownedCards, takeCard, unusedInPlayPhase,
+    markUsedInPlayPhase, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
 }

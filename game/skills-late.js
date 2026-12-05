@@ -9,12 +9,19 @@ function takeCard(context, player, id) {
   return zone && context.api.removeZoneCard(context.state, player, zone, id)
 }
 
-function unused(context, key) {
-  return context.player.usedSkills[key] !== context.state.turn.number
+function playPhaseKey({ state: { turn } }) {
+  return `${turn.number}:${turn.playPhaseNumber || 1}`
 }
 
-function markUsed(context, key) {
-  context.player.usedSkills[key] = context.state.turn.number
+function unusedInPlayPhase(context, key) {
+  const { turn } = context.state
+  const used = context.player.usedSkills[key]
+  if (used === turn.number) return (turn.playPhaseNumber || 1) > 1
+  return used !== playPhaseKey(context)
+}
+
+function markUsedInPlayPhase(context, key) {
+  context.player.usedSkills[key] = playPhaseKey(context)
 }
 
 function logSkill({ api, state, player }, message, targetId) {
@@ -42,7 +49,7 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'active',
     note: '先选一张开席牌，随后可继续逐张加入自己的区域牌。点放弃结束备牌并开席。',
     actions(context, id) {
-      if (!unused(context, id)) return []
+      if (!unusedInPlayPhase(context, id)) return []
       return singleCards(ownedCards(context.player))
     },
     resolve(context, action) {
@@ -50,7 +57,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const id = action.skillId
       const data = context.data
       if (!data) {
-        markUsed(context, id)
+        markUsedInPlayPhase(context, id)
         player.flags.banquet = {
           table: action.cardIds.map(cardId => takeCard(context, player, cardId)),
           remaining: api.inOrder(state, player.id).map(entry => entry.id),
@@ -98,7 +105,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       } else if (data.step === 'join') {
         banquet.joined.push(player.id)
         const needed = banquet.table.length + 1
-        player.hand.push(...banquet.table)
+        api.gainHandCards(state, player, ...banquet.table)
         banquet.table = []
         api.queue(state, skillEffect(player, id, {}, { step: 'offerCard', hostId: host.id, needed }))
       } else if (data.step === 'offerCard') {
@@ -142,7 +149,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         const target = api.player(state, action.targetIds[0])
         const card = banquet.table.shift()
         if (card) {
-          target.hand.push(card)
+          api.gainHandCards(state, target, card)
           banquet.awarded[target.id] = (banquet.awarded[target.id] || 0) + 1
         }
       } else if (data.step === 'strike') {
@@ -197,25 +204,26 @@ module.exports = ({ register, offer, skillEffect }) => {
       },
     },
     globalEvents: {
-      end({ api, state, player }, id) {
-        return skillEffect(player, id, {}, { step: 'restore' })
-      },
+      turnClosed: ({ player }, id) => player.flags.sealed ? skillEffect(player, id, {}, { step: 'restore' }) : null,
     },
     resolve(context, action) {
       const { api, state, player, data } = context
       if (data?.step === 'restore') {
         for (const [targetId, cards] of Object.entries(player.flags.sealed || {})) {
           const target = api.player(state, targetId)
-          if (target?.alive) target.hand.push(...cards)
+          if (target?.alive) api.gainHandCards(state, target, ...cards)
           else for (const card of cards) api.discard(state, card)
         }
         delete player.flags.sealed
         return
       }
       const target = api.player(state, action.targetIds[0])
-      const sealed = player.flags.sealed ||= {}
-      const pile = sealed[target.id] ||= []
-      while (api.ownedCount(target) > 1) pile.push(api.takeOwnedCard(state, target))
+      while (api.ownedCount(target) > 1) {
+        const card = api.takeOwnedCard(state, target)
+        card.returnToHandAtTurnClose = state.turn.number
+        card.hidden = true
+        target.sideCards.push(card)
+      }
       logSkill(context, player.name + '扣置了 ' + target.name + ' 的区域牌。', target.id)
     },
   })
@@ -225,14 +233,14 @@ module.exports = ({ register, offer, skillEffect }) => {
     note: '受邀者自选一张区域牌。若放弃选择，则交出随机一张；求援牌置于角色旁。',
     actions(context, id) {
       const { api, state, player } = context
-      const donors = unused(context, id) && !player.sideCards.length
+      const donors = unusedInPlayPhase(context, id) && !player.sideCards.length
         ? targetOptions(api.inOrder(state, player.id).filter(target => api.ownedCount(target))) : []
       return donors
     },
     resolve(context, action) {
       const { api, state, player, data } = context
       if (!data) {
-        markUsed(context, action.skillId)
+        markUsedInPlayPhase(context, action.skillId)
         const donor = api.player(state, action.targetIds[0])
         api.queue(state, offer(donor, action.skillId, singleCards(ownedCards(donor)), '求援：请选择交给 ' + player.name + ' 的一张牌。', {
           step: 'give', receiver: player.id,
@@ -247,7 +255,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const receiver = api.player(state, data.receiver)
       if (!receiver?.alive || receiver.sideCards.some(card => card.aidFrom === player.id)) return
       const card = action.cardIds ? takeCard(context, player, action.cardIds[0]) : api.takeOwnedCard(state, player)
-      if (card) receiver.sideCards.push({ ...card, aidFrom: player.id, playableSide: true })
+      if (card) receiver.sideCards.push({ ...card, aidFrom: player.id, playableSide: true, public: true })
     },
     events: {
       cardUsed(context, id) {
@@ -263,6 +271,6 @@ module.exports = ({ register, offer, skillEffect }) => {
     },
   })
 
-  require('./skills-late-campus')({ register, offer, skillEffect, ownedCards, takeCard, unused,
-    markUsed, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
+  require('./skills-late-campus')({ register, offer, skillEffect, ownedCards, takeCard, unusedInPlayPhase,
+    markUsedInPlayPhase, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
 }

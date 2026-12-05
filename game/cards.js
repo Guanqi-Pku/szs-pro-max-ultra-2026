@@ -31,7 +31,7 @@ const cardsByPack = {
   storm: {
     fireAttack: definition('炽袭', 'basic', 5, 'attack', '与突袭相同，造成火焰伤害。', { element: 'fire' }),
     thunderAttack: definition('霆袭', 'basic', 6, 'attack', '与突袭相同，造成雷电伤害。', { element: 'thunder' }),
-    link: definition('串联', 'trick', 6, 'link', '横置或重置一至两名角色，或弃置此牌摸一张牌。已横置角色间传导属性伤害。'),
+    link: definition('串联', 'trick', 6, 'link', '横置或重置一至两名角色。重铸：将此牌置入弃牌堆，然后摸一张牌。已横置角色间传导属性伤害。'),
     skipPlay: definition('留堂', 'delayed', 4, 'delayOther', '放入一名其他角色的判定区，判定结果非红桃时跳过出牌阶段。'),
     skipDraw: definition('断供', 'delayed', 3, 'delayAdjacent', '放入距离不超过 1 的其他角色的判定区，判定结果非梅花时跳过摸牌阶段。'),
     lightning: definition('雷暴警报', 'delayed', 3, 'delaySelf', '判定为黑桃 2–9 时受到 3 点雷电伤害，否则将此牌传给下家。'),

@@ -16,7 +16,7 @@ function agentCards(player, pending) {
     || pending.kind !== 'rescue' && (pending.kind === 'attack' ? ['attack', 'fireAttack', 'thunderAttack'].includes(card.kind) : card.kind === pending.kind)))
 }
 
-module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
+module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent, unusedInPlayPhase, markUsedInPlayPhase,
   targetOptions, singleCards, cardDefinitions, isAttack }) => {
   register(76, '营养', {
     kind: 'passive',
@@ -52,7 +52,7 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
         const card = player.hand.find(entry => entry.id === action.cardIds[0])
         const target = api.player(state, data.targetId)
         if (!card || !target?.alive) return
-        const choices = singleCards(target.hand.filter(entry => api.rankValue(entry) > api.rankValue(card)))
+        const choices = singleCards([...target.hand, ...target.equipment].filter(entry => api.rankValue(entry) > api.rankValue(card)))
         api.log(state, 'skill', player.name + '展示了 ' + card.name + '（' + card.rank + '）。', player.id, {
           targetId: target.id, card,
         })
@@ -65,23 +65,24 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
       const higher = takeCard(context, player, action.cardIds[0])
       const shown = takeCard(context, manager, data.shownId)
       if (!higher || !shown) return
-      manager.hand.push(higher)
-      player.hand.push(shown)
+      api.gainHandCards(state, manager, higher)
+      api.gainHandCards(state, player, shown)
       damage.canteenMeal = true
     },
   })
 
   register(76, '新食堂', {
     kind: 'active',
-    actions(context) {
+    actions(context, id) {
       const { api, state, player } = context
-      if (player.flags.usedCanteen || !player.hand.length) return []
+      if (player.flags.usedCanteen || !unusedInPlayPhase(context, id) || !player.hand.length) return []
       return targetOptions(api.inOrder(state, player.id).filter(target => target.hand.length))
     },
     resolve(context, action) {
       const { api, state, player, data } = context
       const id = action.skillId
       if (!data) {
+        markUsedInPlayPhase(context, id)
         player.flags.usedCanteen = true
         api.queue(state, skillEffect(player, id, {}, {
           step: 'next', managerId: player.id, opponentId: action.targetIds[0],
@@ -131,14 +132,14 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
 
   register(77, 'Vibe Research', {
     kind: 'active',
-    actions({ state, player }) {
+    actions({ state, player }, id) {
       const options = []
       if (agents(player).length < agentLimit(player)) {
         const available = player.hand.filter(card => ['basic', 'trick'].includes(card.type) && cardDefinitions[card.kind])
         options.push(...singleCards(available, 'register'))
       }
       for (const card of agentCards(player)) {
-        for (const targetIds of targetSets(state, player, card, card.kind)) {
+        for (const targetIds of targetSets(state, player, card, card.kind, id)) {
           options.push({ value: 'use', cardIds: [card.id], targetIds })
         }
       }
@@ -159,7 +160,7 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
       const cardId = data?.agentId || action.cardIds?.[0]
       if (action.value === 'register') {
         const card = takeCard(context, player, cardId)
-        if (card) player.sideCards.push({ ...card, campusAgent: true })
+        if (card) player.sideCards.push({ ...card, campusAgent: true, public: true })
         return
       }
       const card = agents(player).find(card => card.id === cardId)
@@ -197,7 +198,8 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
       takeCard(context, player, card.id)
       delete card.campusAgent
       delete card.exhausted
-      player.hand.push(card)
+      delete card.public
+      api.gainHandCards(state, player, card)
       player.flags.paidTokens = (player.flags.paidTokens || 0) + 1
       if (player.flags.paidTokens % 4 === 0 && (player.flags.agentUpgrades || 0) < 3) {
         player.flags.agentUpgrades = (player.flags.agentUpgrades || 0) + 1

@@ -75,7 +75,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         if (api.rankValue(first) <= api.rankValue(second) && !owner.flipped) api.flip(state, owner)
         api.discard(state, first)
         api.discard(state, second)
-        for (const card of cardsInPlay(player)) owner.hand.push(take(context, player, card.id))
+        api.gainHandCards(state, owner, ...cardsInPlay(player).map(card => take(context, player, card.id)))
         owner.flags.decibel = player.id
         return
       }
@@ -96,7 +96,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!target?.alive) return
       delete player.flags.decibel
       const given = action.cardIds.map(cardId => take(context, player, cardId)).filter(Boolean)
-      target.hand.push(...given)
+      api.gainHandCards(state, target, ...given)
       if (given.length < data.count) {
         api.loseHp(state, player, data.count - given.length)
         if (!player.flipped) api.flip(state, player)
@@ -105,19 +105,20 @@ module.exports = ({ register, offer, skillEffect }) => {
   })
 
   function patrolMore(context, id, data) {
-    const { api, state, player } = context
+    const { api, state } = context
     const inspector = api.player(state, data.inspectorId)
     const target = api.player(state, data.targetId)
     if (!inspector?.alive || !target?.alive) return
-    const options = cardOptions(player.hand.filter(card => !data.suits.includes(card.suit)), 'discard')
-    const skip = { value: 'stop' }
-    api.queue(state, offer(player, id, options, '巡查：可弃一张尚未出现过的花色，或结束巡查。', { ...data, step: 'discard' }),
-      skillEffect(inspector, id, skip, { ...data, step: 'fallback', ticket: data.ticket }))
+    const participant = data.targetChoosing ? target : inspector
+    const options = cardOptions(cardsInPlay(participant).filter(card => !data.suits.includes(card.suit)), 'discard')
+    const next = skillEffect(inspector, id, {}, { ...data, step: data.targetChoosing ? 'settle' : 'target' })
+    api.queue(state, offer(participant, id, options,
+      '巡查：可弃一张花色与已弃置的牌不同的牌，或结束你的弃置。', { ...data, step: 'discard', onPass: next }) || next)
   }
 
   register(45, '巡查', {
     kind: 'active',
-    note: '在你的出牌阶段发起。两人轮流选择花色各异的牌，任一方放弃后按已弃置张数结算。',
+    note: '在你的出牌阶段发起。你先弃置牌，随后目标可继续弃置尚未出现的花色。',
     actions(context, id) {
       return unused(context, id) ? targetOptions(context.api.inOrder(context.state, context.player.id)) : []
     },
@@ -137,27 +138,28 @@ module.exports = ({ register, offer, skillEffect }) => {
       const target = api.player(state, data.targetId)
       if (!inspector?.alive || !target?.alive) return
       if (data.step === 'start') {
-        patrolMore(context, id, { ...data, ticket: ++state.createdCardCount, privateCards: undefined })
+        const { privateCards, ...progress } = data
+        patrolMore(context, id, progress)
+        return
+      }
+      if (data.step === 'target') {
+        patrolMore(context, id, { ...data, targetChoosing: true })
         return
       }
       if (data.step === 'discard') {
         const card = take(context, player, action.cardIds[0])
         if (!card) return
         api.discard(state, card)
-        inspector.flags.patrolTicket = data.ticket
         const progress = {
-          ...data, suits: [...data.suits, card.suit],
+          inspectorId: data.inspectorId, targetId: data.targetId, targetChoosing: data.targetChoosing,
+          suits: [...data.suits, card.suit],
           inspectorCount: data.inspectorCount + Number(player.id === inspector.id),
         }
         if (progress.suits.length === 4) api.queue(state, skillEffect(inspector, id, {}, { ...progress, step: 'settle' }))
-        else {
-          const next = player.id === inspector.id ? target : inspector
-          patrolMore({ ...context, player: next }, id, { ...progress, ticket: ++state.createdCardCount })
-        }
+        else patrolMore(context, id, progress)
         return
       }
-      if (data.step === 'fallback' && inspector.flags.patrolTicket >= data.ticket) return
-      if (data.inspectorCount === 0 && data.suits.length) api.draw(state, target, data.suits.length + 1)
+      if (data.inspectorCount === 0) api.draw(state, target, data.suits.length + 1)
       if (data.inspectorCount === 1) api.draw(state, target, 1)
       if (data.inspectorCount === 3) api.heal(state, inspector, 1, inspector.id)
       if (data.inspectorCount === 4) api.draw(state, inspector, 4)
@@ -298,7 +300,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!effect || effect.virtual || !cost) return
       state.effects.splice(state.effects.indexOf(effect), 1)
       api.discard(state, take(context, player, cost.id))
-      if (action.value === 'obtain') player.hand.push(effect.card)
+      if (action.value === 'obtain') api.gainHandCards(state, player, effect.card)
       else state.deck.push(effect.card)
       if (player.flags.flagCapture && player.flags.flagCapture !== action.value) api.draw(state, player, 1, true)
       player.flags.flagCapture = action.value
@@ -366,13 +368,14 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!target?.alive) return
       if (!data.step) {
         mark(context, action.skillId)
-        const suits = []
-        for (const cardId of action.cardIds) {
-          api.discard(state, take(context, player, cardId))
-          const revealed = api.judge(state, player, '傲谦')
-          if (revealed) suits.push(revealed.suit)
-          api.discard(state, revealed)
+        const costs = action.cardIds.map(cardId => take(context, player, cardId)).filter(Boolean)
+        for (const card of costs) api.discard(state, card)
+        const revealed = costs.map(() => api.takeTop(state)).filter(Boolean)
+        for (const card of revealed) {
+          api.log(state, 'reveal', player.name + '为傲谦展示 ' + card.name + '。', player.id, { card })
+          api.discard(state, card)
         }
+        const suits = revealed.map(card => card.suit)
         const split = { ...data, step: 'split', suits }
         api.queue(state, offer(player, action.skillId, [{ value: 'pride' }, { value: 'modesty' }],
           '傲谦：弃置所有「傲」并造成伤害，或取得所有「谦」并摸牌。', split))
@@ -388,10 +391,10 @@ module.exports = ({ register, offer, skillEffect }) => {
         take(context, player, card.id)
         delete card.arrogance
         if (pride) api.discard(state, card)
-        else player.hand.push(card)
       }
       if (pride) api.damage(state, target, matches.length, player.id)
       else {
+        api.gainHandCards(state, player, ...matches)
         api.draw(state, player, matches.length)
         player.flags.modesty = { turn: state.turn.number, count: matches.length }
         if (matches.length) api.queue(state, offer(player, action.skillId, [{ value: 'share' }],
@@ -490,7 +493,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const rescuer = api.player(state, data.rescuerId)
       const card = take(context, player, action.cardIds[0])
       if (card && rescuer?.alive) {
-        rescuer.hand.push(card)
+        api.gainHandCards(state, rescuer, card)
         if (state.turn.playerId === player.id) mark(context, action.skillId)
       }
     },
@@ -626,7 +629,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const card = player.flags.knownPoison
       if (!card) return
       delete player.flags.knownPoison
-      if (action.value === 'keep') player.hand.push(card)
+      if (action.value === 'keep') api.gainHandCards(state, player, card)
       else api.player(state, action.targetIds[0]).sideCards.push({ ...card, poison: true, hidden: true })
     },
   })
