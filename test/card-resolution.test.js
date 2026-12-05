@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { createGame, applyAction, getLegalActions, getPlayerView } = require('../game')
+const { createGame, applyAction, chooseBotAction, getLegalActions, getPlayerView } = require('../game')
 const { makeCard } = require('../game/cards')
 
 function game(heroes, mode = 'duel') {
@@ -183,6 +183,18 @@ test('虚拟 Agent 闪也触发升迁和应答结算', () => {
   assert.equal(owner.hp, owner.maxHp)
   assert.equal(principal.markers.升迁, before + 1)
   assert.equal(owner.sideCards.find(({ id }) => id === 'dodge')?.exhausted, true)
+})
+
+test('陪练能处理执教的新目标转移窗口', () => {
+  const state = game(['hero_013', 'hero_071', 'hero_076'], 'free')
+  const [source, principal] = state.players
+  source.hand = [card('attack')]
+  principal.hand = [card('duel', 'spade')]
+  act(state, source, (action) => action.cardId === 'attack' && action.targetIds[0] === principal.id)
+  assert.equal(state.pending?.skillId, 'hero_071:执教')
+  assert.ok(getLegalActions(state, principal.id).some((action) => action.type === 'skill'))
+  const action = chooseBotAction(state, principal.id)
+  assert.doesNotThrow(() => applyAction(state, principal.id, action))
 })
 
 test('旧存档的无目标实体铁索继续按重铸处理', () => {

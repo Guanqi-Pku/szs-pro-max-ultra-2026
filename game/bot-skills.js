@@ -201,7 +201,10 @@ function skillScore(c, action) {
     case 'hero_069:赋卡': return aid() * (actor.maxHp - actor.hp) * 0.6 - (actor.flipped ? -3 : 4)
     case 'hero_070:求援': return data.step === 'give' ? 8 - price : 4 - rel * 2
     case 'hero_071:执教':
-      if (data.step === 'redirect') return ['lab', 'groupHeal', 'supplyDraft'].includes(data.kind) ? -1 : hit() - price + 3
+      if (data.step === 'redirect' || data.step === 'redirectTarget') {
+        return ['lab', 'groupHeal', 'supplyDraft'].includes(data.kind) ? -1 : hit() - price + 3
+      }
+      if (typeof v !== 'string') return -1
       return c.damage(c.player(v.replace(/^bonus:/, '')), v.startsWith('bonus:') ? 2 : 1) + rel * 1.8 - price - Number(v.startsWith('bonus:'))
     case 'hero_071:师道': return data.step === 'answer' ? v === 'immune' && actor.hp <= 2 && !['lab', 'groupHeal', 'supplyDraft'].includes(data.kind) ? 8 : v === 'draw' ? 6 : 1 : aid()
     case 'hero_071:铁腕治校': return v === 'school' ? c.play('raid', action, null) : hit() - price + 3
