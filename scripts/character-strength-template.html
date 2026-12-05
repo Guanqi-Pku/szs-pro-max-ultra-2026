@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三中杀 · 角色强度分析</title>
+<style>
+  :root{color-scheme:light;--ink:#202e36;--muted:#536672;--blue:#114f60;--accent:#146d71;--warm:#ae4e35;--paper:#f2f4ef;--line:#dce4dd;--white:#fff;--radius:15px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #167b82;outline-offset:2px}
+  .frame{max-width:1370px;margin:auto;padding:0 28px}
+  .mast{background:#123a43;color:#f5f7f0;border-bottom:4px solid #c9aa73}
+  .mast .frame{padding-top:37px;padding-bottom:34px}
+  .project{font-weight:650;letter-spacing:.18em;color:#d4e5df;font-size:13px}
+  h1{font-size:clamp(31px,5.5vw,57px);letter-spacing:-.045em;line-height:1.12;margin:8px 0 13px}
+  h2{font-size:20px;margin:0;letter-spacing:-.035em}
+  h3{font-size:15px;margin:0 0 6px}
+  p{margin:0}
+  .mast p{color:#d0e4df;font-size:15px}
+  .controls{display:flex;gap:13px;align-items:end;justify-content:space-between;margin:23px 0 15px;flex-wrap:wrap}
+  .modes{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#e6eee8}
+  .modes button{background:transparent;border:0;border-radius:8px;padding:8px 18px;font-weight:650;white-space:nowrap}
+  .modes button[aria-pressed="true"]{background:var(--blue);color:white}
+  .ine-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+  select,input,button.outline{background:#fbfcfa;border:1px solid #cbd9d3;border-radius:8px;padding:7px 9px;min-height:38px}
+  input[type=search]{min-width:200px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
+  .stat{padding:14px 17px}
+  .stat small{color:var(--muted);font-size:12px}
+  .stat strong{display:block;font-variant-numeric:tabular-nums;font-size:24px;line-height:1.2;margin:5px 0 4px}
+  .stat span{color:var(--muted);font-size:12px}
+  .versus{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;gap:14px;align-items:center;margin:0 0 15px;padding:14px 17px}
+  .versus[hidden]{display:none}
+  .versus-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .highlights{display:flex;flex-wrap:wrap;gap:8px 21px;margin:0 0 16px;padding:10px 15px;background:#e5eee8;border-radius:10px;color:#334f51;font-size:13px}
+  .highlights span{display:inline-flex;flex-wrap:wrap;gap:6px}
+  .highlights b{font-variant-numeric:tabular-nums}
+  .analysis{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(285px,1fr);gap:15px;align-items:start}
+  .panel-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;padding:16px 18px 7px}
+  .sub{font-size:13px;color:var(--muted)}
+  .chart-shell{position:relative;margin:0 12px;height:365px}
+  canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+  .tip{position:absolute;pointer-events:none;max-width:210px;padding:8px 10px;border-radius:8px;background:#1a3f46;color:white;font-size:12px;box-shadow:0 4px 15px #26383d35;z-index:1}
+  .chart-foot{display:flex;gap:15px;padding:2px 18px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .key{display:inline-block;height:9px;width:9px;margin-inline-end:5px;border-radius:50%;background:#117a7a}
+  .key.t{background:var(--warm)}
+  .detail{padding:16px 18px}
+  .detail-heading{font-size:21px;font-weight:750;overflow-wrap:anywhere}
+  .detail-meta{margin:1px 0 13px;color:var(--muted);font-size:12px}
+  .detail .numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 14px}
+  .mini{background:#edf4f0;padding:8px 8px;border-radius:8px;font-size:11px;color:var(--muted)}
+  .mini b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .detail table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+  .detail th,.detail td{padding:6px 3px;border-bottom:1px solid #edf0eb;font-weight:400}
+  .detail th{font-weight:600}
+  .detail td:last-child{text-align:right}
+  .details-section{margin-top:12px}
+  .table-panel{margin-top:16px}
+  .rail{max-height:600px;overflow:auto;margin-top:8px}
+  .ranking{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+  .ranking th,.ranking td{padding:8px 10px;border-bottom:1px solid #e8eee9}
+  .ranking th{position:sticky;top:0;z-index:2;background:#edf3ef;font-size:12px;color:#375a5c}
+  .ranking td{font-size:13px}
+  .ranking td.name,.ranking th.name{text-align:left}
+  .ranking th.name,.ranking td.name{position:sticky;left:0;z-index:1;background:#fff}
+  .ranking th.name{z-index:3;background:#edf3ef}
+  .ranking th button,.hero-link{background:transparent;border:0;padding:0;font-weight:650}
+  .ranking tr:nth-child(even) td{background:#fafcf9}
+  .ranking tr.selected td{background:#e4f2eb}
+  .hero-link{color:var(--blue);text-align:left}
+  .positive{color:#12675e;font-weight:700}
+  .negative{color:#993e2e;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:25px}
+  .count{padding:10px 17px;color:var(--muted);font-size:12px}
+  .method{margin:16px 0 28px;padding:13px 18px}
+  .method summary{font-weight:700;cursor:pointer}
+  .method dl{display:grid;grid-template-columns:115px 1fr;gap:10px 14px;font-size:13px}
+  .method dt{font-weight:650}.method dd{margin:0;color:var(--muted)}
+  .method footer{border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:12px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:920px){.analysis{grid-template-columns:1fr}.chart-shell{height:330px}}
+  @media(max-width:590px){.frame{padding:0 12px}.mast .frame{padding-top:24px;padding-bottom:22px}.controls{margin-top:13px}.modes button{padding:7px 12px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px 12px}.stat strong{font-size:20px}.panel-head{padding-inline:12px}.detail{padding:12px}.chart-shell{height:320px;margin-inline:3px}.method dl{grid-template-columns:1fr;gap:4px}.method dd{margin-bottom:8px}input[type=search]{min-width:155px}.versus{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="frame">
+  <div class="project">三中杀对局模拟</div>
+  <h1 id="report-title">角色强度分析</h1>
+  <p id="subtitle"></p>
+</div></header>
+<main class="frame">
+  <div class="controls">
+    <nav class="modes" aria-label="对局模式" id="modes"></nav>
+    <div class="ine-line">
+      <label id="tier-field" hidden style="display:none">自对弈档位 <select id="tier"><option value="expert">大师</option><option value="hard">进阶</option></select></label>
+      <label>身份或座位 <select id="scope"></select></label>
+      <label>伤害统计 <select id="unit">
+        <option value="game">每局平均</option><option value="own">每自身回合</option><option value="table">每全场回合</option><option value="total">总计</option>
+      </select></label>
+    </div>
+  </div>
+  <section class="panel versus" id="versus" aria-label="大师和进阶互换档位的胜率" hidden></section>
+  <section class="stats" id="stats" aria-label="当前模式的数据概况"></section>
+  <section class="highlights" id="highlights" aria-label="当前筛选领先角色"></section>
+  <div class="analysis">
+    <section class="panel" aria-label="强度散点图">
+      <div class="panel-head">
+        <div><h2>强度与对局表现</h2><p class="sub">每个点代表一名角色。点击查看该角色的三种模式数据。</p></div>
+        <label>横轴 <select id="axis"><option value="dealt">造成伤害</option><option value="taken">承受伤害</option><option value="kills">每局击杀</option><option value="wins">原始胜率</option></select></label>
+      </div>
+      <div class="chart-shell" id="chart-shell">
+        <canvas id="chart" aria-label="角色对局表现与校正胜率差散点图" role="img">请使用下方的角色排行榜查看数据。</canvas>
+        <div id="chart-tip" class="tip" hidden></div>
+      </div>
+      <p class="chart-foot"><span><i class="key"></i>S 势力</span><span><i class="key t"></i>T 势力</span><span>横虚线表示该身份或座位的全池基准</span></p>
+    </section>
+    <aside class="panel detail" id="detail" aria-label="选中角色数据" aria-live="polite"></aside>
+  </div>
+  <section class="panel table-panel" aria-label="角色排行榜">
+    <div class="panel-head">
+      <div><h2>角色排行榜</h2><p class="sub">点击列标题排序，点击角色名称展开详细数据。</p></div>
+      <div class="ine-line">
+        <label><span class="sr-only">搜索角色</span><input id="search" type="search" placeholder="搜索角色姓名或编号"></label>
+        <button class="outline" id="export">下载当前榜单 CSV</button>
+      </div>
+    </div>
+    <div class="rail" tabindex="0"><table class="ranking"><thead id="head"></thead><tbody id="body"></tbody></table></div>
+    <div class="count" id="count"></div>
+  </section>
+  <details class="panel method">
+    <summary>样本设计、统计口径与限制</summary>
+    <dl id="methods"></dl>
+    <footer id="stamp"></footer>
+  </details>
+  <noscript>此报告需要浏览器启用 JavaScript 才能搜索和查看图表。</noscript>
+</main>
+<script type="application/json" id="report-data"><!-- ANALYSIS_DATA --></script>
+<script>
+  const reportData = JSON.parse(document.getElementById('report-data').textContent);
+  let tier = 'expert';
+  let data = reportData.tiers?.[tier] || reportData;
+  const $ = id => document.getElementById(id);
+  const number = new Intl.NumberFormat('zh-CN');
+  const percent = n => n == null ? '—' : (100*n).toFixed(1) + '%';
+  const fixed = n => n == null ? '—' : n.toFixed(2);
+  const delta = n => n == null ? '—' : (n > 0 ? '+' : '') + n.toFixed(1);
+  const rate = (n, d) => d ? n/d : null;
+  const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
+  const modeKeys = Object.keys(data.modes);
+  const roles = { lord:'主忠方', rebel:'反贼方', renegade:'内奸', red:'红队', blue:'蓝队', fighter:'胜负已分', draw:'平局' };
+  const units = { game:'每局', own:'每自身回合', table:'每全场回合', total:'总计' };
+  let mode = 'identity', scope = 'all', unit = 'game', axis = 'dealt', hero = null, query = '';
+  let orderedBy = 'strength', descending = true;
+  let points = [];
+
+  function rectifiedDamage(row, key) {
+    if (unit === 'total') return row[key];
+    const denominator = unit === 'own' ? row.turns : unit === 'table' ? row.turnsAtTable : row.complete;
+    return rate(row[key], denominator);
+  }
+  function listRows() {
+    const selected = data.modes[mode].scopes.find(item => item.id === scope).rows;
+    return selected.map((row, index) => ({ row, index, character: data.characters[index] }));
+  }
+  function metric(item, key) {
+    const {row, character} = item;
+    switch (key) {
+      case 'name': return character.name;
+      case 'wins': return rate(row.wins,row.complete);
+      case 'dealt': case 'taken': return rectifiedDamage(row,key);
+      case 'kills': case 'deaths': return rate(row[key],row.complete);
+      default: return row[key];
+    }
+  }
+  function sortedRows() {
+    return listRows().filter(item => (item.character.name + ' ' + item.character.id).toLowerCase().includes(query)).sort((a,b) => {
+      const one = metric(a,orderedBy), two = metric(b,orderedBy);
+      if (one == null || two == null) return (one == null) - (two == null) || a.index-b.index;
+      const order = typeof one === 'string' ? one.localeCompare(two,'zh-CN') : one-two;
+      return (descending ? -order : order) || a.index-b.index;
+    });
+  }
+  function className(n) { return n > 0 ? 'positive' : n < 0 ? 'negative' : ''; }
+  function interval(row) { return row.ci ? delta(row.ci[0]) + ' 至 ' + delta(row.ci[1]) : '—'; }
+  function htmlStat(label,value,caption) {
+    return '<div class="stat"><small>'+label+'</small><strong>'+value+'</strong><span>'+caption+'</span></div>';
+  }
+  function renderVersus() {
+    const result = reportData.versus?.[mode];
+    if (!result) return;
+    $('versus').hidden=false;
+    $('versus').innerHTML='<div><h2>大师与进阶对换档位</h2><p class="sub">'+number.format(result.pairs)+' 组两局均完成的同阵容对照 · '+number.format(result.planned)+' 局计划</p></div>'+
+      '<div class="versus-data"><div class="mini">大师胜率<b>'+percent(rate(result.expert.wins,result.expert.complete))+'</b></div>'+
+      '<div class="mini">进阶胜率<b>'+percent(rate(result.hard.wins,result.hard.complete))+'</b></div>'+
+      '<div class="mini">大师胜率差<b class="'+className(result.strength)+'">'+delta(result.strength)+'</b>'+interval(result)+' pp（95% 区间）</div></div>';
+  }
+  function renderStats() {
+    const sum = data.modes[mode].summary;
+    const gap = sum.scheduled-sum.complete;
+    const counts = listRows().map(({row})=>row.complete);
+    const min = Math.min(...counts), max = Math.max(...counts);
+    const outcomes = mode==='duel'
+      ? data.modes[mode].baseline.map(cell=>(cell.label==='fighter:0'?'先手':'后手')+' '+percent(cell.score)).join(' · ')
+      : Object.entries(sum.winners).map(([key,n])=>roles[key]+' '+percent(n/sum.complete)).join(' · ');
+    $('stats').innerHTML =
+      htmlStat((reportData.tierLabels?.[tier] || '')+'自对弈完成',number.format(sum.complete),'计划 '+number.format(sum.scheduled)+' 局')+
+      htmlStat('当前筛选每角样本',min===max?number.format(min):number.format(min)+'–'+number.format(max),'每名角色的已完成对局数')+
+      htmlStat('平均全场回合',fixed(rate(sum.turns,sum.complete)),outcomes||'每次角色回合开始计一次')+
+      htmlStat('未纳入统计',number.format(gap),'上限 '+sum.limit+' · 异常或停滞 '+(sum.stalled+sum.error));
+    const available=listRows().filter(item=>item.row.complete);
+    const highlightMetrics=[
+      ['校正差领先',item=>item.row.strength,value=>delta(value)+' 个百分点'],
+      ['场均输出领先',item=>rate(item.row.dealt,item.row.complete),fixed],
+      ['场均击杀领先',item=>rate(item.row.kills,item.row.complete),fixed],
+    ];
+    $('highlights').innerHTML=highlightMetrics.map(([label,value,format])=>{
+      const best=available.reduce((top,item)=>!top||value(item)>value(top)?item:top,null);
+      return best?'<span>'+label+' <button class="hero-link" data-hero="'+best.index+'">'+escape(best.character.name)+'</button> <b>'+format(value(best))+'</b></span>':'';
+    }).join('');
+  }
+  function renderDetail() {
+    const item = listRows()[hero];
+    const { character:c, row:r } = item;
+    const byMode = modeKeys.map(key => {
+      const row=data.modes[key].scopes[0].rows[hero];
+      return '<tr><th scope="row">'+data.modeNames[key]+'</th><td>'+percent(rate(row.wins,row.complete))+'</td><td class="'+className(row.strength)+'">'+delta(row.strength)+'</td></tr>';
+    }).join('');
+    const byScope = data.modes[mode].scopes.slice(1).map(group => {
+      const row=group.rows[hero];
+      return '<tr><th scope="row">'+group.label+'</th><td>'+number.format(row.complete)+'</td><td>'+percent(rate(row.wins,row.complete))+'</td><td class="'+className(row.strength)+'">'+delta(row.strength)+'</td></tr>';
+    }).join('');
+    $('detail').innerHTML='<div class="detail-heading">'+escape(c.name)+'</div><div class="detail-meta">'+escape(c.id.toUpperCase())+' · '+escape(c.nation)+' 势力 · '+c.initialHp+'/'+c.maxHp+' 体力</div>'+
+      '<div class="numbers"><div class="mini">原始胜率<b>'+percent(rate(r.wins,r.complete))+'</b></div><div class="mini">校正胜率差<b class="'+className(r.strength)+'">'+delta(r.strength)+'</b></div><div class="mini">击杀 / 局<b>'+fixed(rate(r.kills,r.complete))+'</b></div></div>'+
+      '<p class="sub">95% 区间 '+interval(r)+' 个百分点 · '+number.format(r.wins)+' 胜 / '+number.format(r.complete)+' 局 · '+number.format(r.draws)+' 平'+
+      (r.scheduled-r.complete?' · '+(r.scheduled-r.complete)+' 局达上限或异常':'')+'</p>'+
+      '<div class="details-section"><h3>当前筛选的伤害与击杀</h3><table><thead><tr><th>口径</th><th>造成</th><th>承受</th></tr></thead><tbody>'+
+      '<tr><th>总计</th><td>'+number.format(r.dealt)+'</td><td>'+number.format(r.taken)+'</td></tr>'+
+      '<tr><th>每局</th><td>'+fixed(rate(r.dealt,r.complete))+'</td><td>'+fixed(rate(r.taken,r.complete))+'</td></tr>'+
+      '<tr><th>每自身回合</th><td>'+fixed(rate(r.dealt,r.turns))+'</td><td>'+fixed(rate(r.taken,r.turns))+'</td></tr>'+
+      '<tr><th>每全场回合</th><td>'+fixed(rate(r.dealt,r.turnsAtTable))+'</td><td>'+fixed(rate(r.taken,r.turnsAtTable))+'</td></tr></tbody></table>'+
+      '<p class="sub" style="margin-top:6px">累计击杀 '+r.kills+' · 阵亡 '+r.deaths+' · 另计流失体力 '+r.healthLoss+' · 受到无来源伤害 '+r.unattributed+
+      (reportData.tiers?' · 每局主动选择技能 '+fixed(rate(r.activeSkillActions,r.complete)):'')+'</p></div>'+
+      '<div class="details-section"><h3>'+data.modeNames[mode]+' · 身份或座位</h3><table><thead><tr><th>身份或座位</th><th>场次</th><th>胜率</th><th>校正差</th></tr></thead><tbody>'+byScope+'</tbody></table></div>'+
+      '<div class="details-section"><h3>跨模式比较</h3><table><thead><tr><th>模式</th><th>胜率</th><th>校正差</th></tr></thead><tbody>'+byMode+'</tbody></table></div>';
+  }
+  function columns() {
+    return [['name','角色'],['complete','场次'],['wins','胜率'],['strength','校正差（百分点）'],['ci','95% 区间'],
+      ['dealt','造成 · '+units[unit]],['taken','承受 · '+units[unit]],['kills','击杀 / 局'],['deaths','阵亡 / 局']];
+  }
+  function renderTable() {
+    $('head').innerHTML='<tr>'+columns().map(([id,label])=>{
+      const sort=id===orderedBy ? (descending?'descending':'ascending') : 'none';
+      return '<th scope="col" class="'+(id==='name'?'name':'')+'" aria-sort="'+sort+'">'+(id==='ci'?label:
+        '<button data-order="'+id+'">'+label+(id===orderedBy?(descending?' ↓':' ↑'):'')+'</button>')+'</th>';
+    }).join('')+'</tr>';
+    const rows=sortedRows();
+    $('body').innerHTML=rows.map(item=>{
+      const { row:r, index, character:c }=item;
+      return '<tr'+(index===hero?' class="selected"':'')+'><td class="name"><button class="hero-link" data-hero="'+index+'" aria-label="查看 '+escape(c.name)+'">'+escape(c.name)+'</button></td>'+
+        '<td>'+number.format(r.complete)+'</td><td>'+percent(metric(item,'wins'))+'</td><td class="'+className(r.strength)+'">'+delta(r.strength)+'</td>'+
+        '<td>'+interval(r)+'</td><td>'+fixed(metric(item,'dealt'))+'</td><td>'+fixed(metric(item,'taken'))+'</td>'+
+        '<td>'+fixed(metric(item,'kills'))+'</td><td>'+fixed(metric(item,'deaths'))+'</td></tr>';
+    }).join('') || '<tr><td class="empty" colspan="9">没有符合搜索条件的角色。</td></tr>';
+    $('count').textContent='显示 '+rows.length+' / '+data.characters.length+' 名角色';
+    $('export').disabled=!rows.length;
+  }
+  function axisLabel() {
+    if(axis==='wins') return '原始胜率（%）';
+    if(axis==='kills') return '每局击杀数';
+    return (axis==='dealt'?'造成伤害':'承受伤害')+' · '+units[unit];
+  }
+  function drawChart() {
+    const c=$('chart'), bounds=c.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=bounds.width, h=bounds.height;
+    if(w<50||h<50) return;
+    c.width=w*dpr; c.height=h*dpr;
+    const ctx=c.getContext('2d');
+    ctx.scale(dpr,dpr);
+    ctx.font='11px system-ui, sans-serif';
+    const rowset=listRows();
+    const xVal=item=>axis==='wins' ? (metric(item,'wins')==null?null:metric(item,'wins')*100) : metric(item,axis);
+    const available=rowset.filter(item=>xVal(item)!=null&&item.row.strength!=null);
+    const maxX=Math.max(0.01,...available.map(xVal));
+    const stepX=10**Math.floor(Math.log10(maxX))/2;
+    const xmax=Math.ceil(maxX/stepX)*stepX;
+    const heightMax=Math.max(4,...available.map(item=>Math.abs(item.row.strength)));
+    const stepY=Math.max(2,Math.ceil(heightMax/4/2)*2);
+    const ymax=Math.ceil(heightMax/stepY)*stepY;
+    const left=47, right=w-16, top=28, bottom=h-43;
+    const X=x=>left+x/xmax*(right-left);
+    const Y=y=>top+(ymax-y)/(2*ymax)*(bottom-top);
+    ctx.fillStyle='#3d5e63';ctx.textAlign='left';
+    ctx.fillText('校正胜率差（百分点）',left,14);
+    for(let i=-ymax;i<=ymax;i+=stepY) {
+      const y=Y(i);
+      ctx.beginPath(); ctx.setLineDash(i===0?[5,4]:[]); ctx.strokeStyle=i===0?'#8aa6a5':'#e8eeea';
+      ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+      ctx.textAlign='right';ctx.fillStyle='#536672';ctx.fillText(String(i),left-7,y+4);
+    }
+    ctx.setLineDash([]);
+    for(let i=0;i<=5;i++) {
+      const value=i/5*xmax,x=X(value);
+      ctx.strokeStyle='#e8eeea';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+      ctx.textAlign='center';ctx.fillStyle='#536672';ctx.fillText(Number(value.toPrecision(3)).toString(),x,bottom+16);
+    }
+    ctx.textAlign='center';ctx.fillStyle='#3d5e63';ctx.fillText(axisLabel(),(left+right)/2,h-8);
+    points=available.map(item=>({item,x:X(xVal(item)),y:Y(item.row.strength)}));
+    points.sort((a,b)=>Number(a.item.index===hero)-Number(b.item.index===hero));
+    for(const point of points) {
+      const selected=point.item.index===hero;
+      const matched=!query || (point.item.character.name+' '+point.item.character.id).toLowerCase().includes(query);
+      ctx.globalAlpha=selected||matched?0.9:0.15;
+      ctx.fillStyle=point.item.character.nation==='S'?'#147979':'#ab4d37';
+      ctx.beginPath();ctx.arc(point.x,point.y,selected?7:4.1,0,Math.PI*2);ctx.fill();
+      if(selected) { ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();ctx.strokeStyle='#173a3d';ctx.beginPath();ctx.arc(point.x,point.y,9,0,Math.PI*2);ctx.stroke(); }
+    }
+    ctx.globalAlpha=1;
+  }
+  function nearest(event) {
+    const bounds=$('chart').getBoundingClientRect();
+    let nearestPoint, distance=14**2;
+    for(const pt of points) {
+      const score=(pt.x-(event.clientX-bounds.left))**2+(pt.y-(event.clientY-bounds.top))**2;
+      if(score<=distance){distance=score;nearestPoint=pt;}
+    }
+    return nearestPoint;
+  }
+  function selectHero(index, move=false) {
+    hero=index;
+    renderDetail();renderTable();drawChart();
+    if(move && innerWidth<=920) $('detail').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function render() {
+    $('modes').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.mode===mode));
+    $('scope').innerHTML=data.modes[mode].scopes.map(item=>'<option value="'+item.id+'">'+item.label+'</option>').join('');
+    $('scope').value=scope;
+    if(hero==null) hero=sortedRows()[0]?.index??0;
+    renderVersus();renderStats();renderDetail();renderTable();drawChart();renderMethod();
+  }
+  function exportRows() {
+    const current=data.modes[mode].scopes.find(item=>item.id===scope);
+    const headings=['角色编号','角色','档位','模式','身份或座位','计划场次','完成场次','胜场','和局','原始胜率','校正胜率差（百分点）','区间下限','区间上限',
+      '总造成伤害','总承受伤害','每局造成','每局承受','每自身回合造成','每自身回合承受','每全场回合造成','每全场回合承受','自身回合','全场回合','总击杀','每局击杀','总阵亡','体力流失','主动选择技能数'];
+    const rows=sortedRows().map(({character:c,row:r})=>[c.id,c.name,reportData.tierLabels?.[tier] || '进阶',data.modeNames[mode],current.label,r.scheduled,r.complete,r.wins,r.draws,
+      rate(r.wins,r.complete),r.strength,r.ci?.[0],r.ci?.[1],r.dealt,r.taken,rate(r.dealt,r.complete),rate(r.taken,r.complete),
+      rate(r.dealt,r.turns),rate(r.taken,r.turns),rate(r.dealt,r.turnsAtTable),rate(r.taken,r.turnsAtTable),r.turns,r.turnsAtTable,r.kills,rate(r.kills,r.complete),r.deaths,r.healthLoss,r.activeSkillActions]);
+    const csvCell=value=>{
+      let out=String(value??'');
+      if(typeof value==='string'&&/^[\s]*[=+\-@]/.test(out)) out="'"+out;
+      return '"'+out.replaceAll('"','""')+'"';
+    };
+    const csv='\ufeff'+[headings,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='三中杀-'+(reportData.tierLabels?.[tier] || '进阶')+'-'+data.modeNames[mode]+'-'+current.label+'.csv';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function renderMethod() {
+    const sample = data.quick ? '本页是小规模验收样本。' : '1v1 覆盖全部 2,926 个无序角色配对，每组用两个种子各互换先后手一次。2v2 每组轮换四个座位。身份局每组轮换主公、忠臣、两个反贼和内奸，并随机安排座次。';
+    const method = [
+      ['试验配置',data.characters.length+' 个角色 · '+(reportData.tierLabels?.[tier] || '进阶')+'自对弈 · 默认卡包（'+data.packNames.join('、')+'） · 无手动裁定。'+sample],
+      ['原始胜率','胜局 ÷ 已完成对局。沿用引擎判定的胜者，阵营获胜时仍按原规则给符合条件的阵亡角色记胜。平局保留在分母中。'],
+      ['校正胜率差','每个出场位按相同初始身份和相对主公座次计算全池基准。1v1 与 2v2 按座位计算全池基准。角色得分减去该基准后取平均，单位是百分点。胜、平、负分别计 1、0.5、0 分。各模式独立排名。'],
+      ['95% 区间','按重复使用同一组阵容的批次重抽样 '+data.bootstrapRuns+' 次，保留同组镜像局的相关性，已估计的全池基准固定。区间反映这一模拟设计的抽样波动。'],
+      ['伤害与回合','按规则引擎实际扣血的伤害事件计分，包含濒死前的溢出点数。技能直接流失的体力另计，无来源伤害只计入承受方。自身回合按引擎开始回合计数，包含翻面跳过与额外回合。全场回合用该角色所在对局的全部回合做分母。'],
+      ['击杀与阵亡','最终死亡才计阵亡，救回的濒死不计。有可归属来源且来源与阵亡者不同时，给来源记一次击杀。继续以鬼魂行动的阵亡按死亡记录计入。'],
+      ['样本边界','上限 '+number.format(data.maxActions)+' 步。'+(data.retryMaxActions?'达到上限的 '+data.retried+' 局按原阵容和种子复跑至 '+number.format(data.retryMaxActions)+' 步。':'')+'未完成局只计入样本损失。结果衡量当前规则和所选陪练的组合表现，取牌、技能选择及身份推断均由陪练策略决定。']
+    ];
+    if (reportData.versus) method.splice(3,0,['档位对换','每组两局采用相同角色、座位、身份和种子，将所有座位的大师与进阶互换。1v1 与 2v2 以个人或全队为单位对打，5 人身份局每局分配两或三名大师。只统计两局都结算的配对，胜率按该档位的出场位计算。上限 '+number.format(reportData.mixedMaxActions)+' 步。']);
+    if (reportData.tiers) method.push(['主动选择技能','提交技能操作及使用技能转化牌的次数。锁定技能和自动触发效果由引擎自行执行。']);
+    $('methods').innerHTML=method.map(([label,body])=>'<dt>'+escape(label)+'</dt><dd>'+escape(body)+'</dd>').join('');
+    $('stamp').textContent='生成时间 '+new Intl.DateTimeFormat('zh-CN',{ dateStyle:'medium', timeStyle:'short',timeZone:'Asia/Shanghai' }).format(new Date(reportData.generatedAt))+'（北京时间）'+
+      (reportData.sourceDigest?' · 规则与策略校验 '+reportData.sourceDigest.slice(0,12):'');
+  }
+  const completed=Object.values(data.modes).reduce((total,value)=>total+value.summary.complete,0);
+  if (reportData.tiers) {
+    document.title='三中杀 · 陪练强度复测';
+    $('report-title').textContent='陪练强度复测';
+    $('tier-field').hidden=false;
+    $('tier-field').style.display='';
+    $('subtitle').textContent=data.characters.length+' 名角色 · 大师与进阶 · 三种常用模式';
+    $('tier').addEventListener('change',event=>{tier=event.target.value;data=reportData.tiers[tier];render();});
+    $('tier').value=tier;
+  } else $('subtitle').textContent=data.characters.length+' 名角色 · '+number.format(completed)+' 场有效对局 · 三种常用模式';
+  $('modes').innerHTML=modeKeys.map(key=>'<button type="button" data-mode="'+key+'" aria-pressed="false">'+data.modeNames[key]+'</button>').join('');
+  $('modes').addEventListener('click',event=>{const button=event.target.closest('button[data-mode]');if(button){mode=button.dataset.mode;scope='all';render();}});
+  $('scope').addEventListener('change',event=>{scope=event.target.value;render();});
+  $('axis').addEventListener('change',event=>{axis=event.target.value;drawChart();});
+  $('unit').addEventListener('change',event=>{unit=event.target.value;render();});
+  $('search').addEventListener('input',event=>{query=event.target.value.trim().toLowerCase();renderTable();drawChart();});
+  $('head').addEventListener('click',event=>{
+    const button=event.target.closest('[data-order]');
+    if(button){const key=button.dataset.order;descending=key===orderedBy?!descending:key!=='name';orderedBy=key;renderTable();}
+  });
+  $('body').addEventListener('click',event=>{const button=event.target.closest('[data-hero]');if(button)selectHero(Number(button.dataset.hero),true);});
+  $('highlights').addEventListener('click',event=>{const button=event.target.closest('[data-hero]');if(button)selectHero(Number(button.dataset.hero),true);});
+  $('chart').addEventListener('pointermove',event=>{
+    const pt=nearest(event),tip=$('chart-tip');
+    tip.hidden=!pt;
+    if(pt) {
+      tip.innerHTML='<b>'+escape(pt.item.character.name)+'</b><br>校正差 '+delta(pt.item.row.strength)+' 个百分点<br>'+axisLabel()+' '+fixed(axis==='wins'?100*metric(pt.item,'wins'):metric(pt.item,axis));
+      tip.style.left=Math.max(3,Math.min(pt.x+8,$('chart').clientWidth-tip.offsetWidth-5))+'px';
+      tip.style.top=Math.max(4,pt.y-tip.offsetHeight-8)+'px';
+    }
+  });
+  $('chart').addEventListener('pointerleave',()=>{$('chart-tip').hidden=true;});
+  $('chart').addEventListener('click',event=>{const point=nearest(event);if(point)selectHero(point.item.index);});
+  $('export').addEventListener('click',exportRows);
+  new ResizeObserver(drawChart).observe($('chart-shell'));
+  render();
+</script>
+</body>
+</html>
