@@ -29,6 +29,41 @@ function pass(state) {
   act(state, state.pending.playerId, (action) => action.type === 'pass')
 }
 
+test('陈永乐使用最后一张藏书，先靠跑步摸至体力上限并翻面，再结算藏书', () => {
+  const state = game(['hero_054', 'hero_013'])
+  const [owner, opponent] = state.players
+  owner.hand = [card('drawTwo', 'heart', '7')]
+  opponent.hand = []
+  const before = state.lastLogId
+
+  act(state, owner.id, (action) => action.cardId === 'fixture-drawTwo')
+
+  assert.equal(owner.hand.length, owner.maxHp + 2)
+  assert.equal(owner.flipped, true)
+  const events = state.log.filter(({ id, type }) => id > before && ['draw', 'status'].includes(type))
+  assert.deepEqual(events.map(({ type, count }) => count ?? type), [owner.maxHp, 'status', 2])
+  assert.equal(state.turn.playerId, owner.id)
+  assert.equal(state.turn.phase, 'play')
+})
+
+test('最后一张藏书被反制时，陈永乐仍先结算跑步', () => {
+  const state = game(['hero_054', 'hero_013'])
+  const [owner, opponent] = state.players
+  owner.hand = [card('drawTwo', 'heart', '7')]
+  opponent.hand = [card('counter', 'club', 'K')]
+  const draws = Array.from({ length: owner.maxHp }, (_, index) => card('attack', 'spade', '5', `running-${index}`))
+  state.deck.push(...draws)
+
+  act(state, owner.id, (action) => action.cardId === 'fixture-drawTwo')
+
+  assert.equal(state.pending?.kind, 'counter')
+  assert.equal(state.pending?.playerId, opponent.id)
+  assert.equal(owner.hand.length, owner.maxHp)
+  assert.equal(owner.flipped, true)
+  act(state, opponent.id, (action) => action.cardId === 'fixture-counter')
+  assert.equal(owner.hand.length, owner.maxHp)
+})
+
 test('伏雷将真实雷暴伤害减为一点，并将伤害来源改为技能发动者', () => {
   const state = game(['hero_010', 'hero_013'])
   const [owner, receiver] = state.players

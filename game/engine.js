@@ -80,7 +80,34 @@ function event(state, name, entry, details = {}) {
   queue(state, ...getEvents(name, contextFor(state, entry, details)))
 }
 
+function discardUnfinishedCards(state) {
+  const inZones = new Set([...state.deck, ...state.discard, ...state.players.flatMap((entry) =>
+    [...entry.hand, ...entry.equipment, ...entry.judgment, ...entry.sideCards])].map((card) => card.id))
+  const putInDiscard = (card) => {
+    if (!card?.id || inZones.has(card.id)) return
+    inZones.add(card.id)
+    discard(state, card, { discarded: false, notify: false })
+  }
+  const settleCards = (effect) => {
+    if (!effect) return
+    const byUse = ['cardPlay', 'finishCard', 'recast'].includes(effect.type) && !effect.virtual && !effect.retainCard
+    if (byUse || effect.physicalCard && !effect.retainCard || effect.delayed) putInDiscard(effect.card)
+    if (effect.type === 'judgeCard' || effect.type === 'finishJudgment') putInDiscard(effect.verdict)
+    if (effect.type === 'draft') effect.cards.forEach(putInDiscard)
+    settleCards(effect.draft)
+    settleCards(effect.continuation)
+    settleCards(effect.pending?.effect)
+  }
+  state.effects.forEach(settleCards)
+  settleCards(state.pending?.effect)
+}
+
 function win(state, side, winners, reason) {
+  if (state.resultAfterDeath) {
+    state.resultAfterDeath.result ??= { side, winnerIds: winners.map((entry) => entry.id), reason }
+    return
+  }
+  discardUnfinishedCards(state)
   state.result = { side, winnerIds: winners.map((entry) => entry.id), reason }
   state.finishedAt = new Date().toISOString()
   state.turn.phase = 'finished'
@@ -139,7 +166,7 @@ function startTurn(state, entry) {
     log(state, 'turn', `${next.name}跳过了此回合。`, next.id)
     return
   }
-  queue(state, { type: 'judgeTurn' })
+  queue(state, { type: 'afterPrepare' })
   event(state, 'prepare', next)
 }
 
@@ -149,7 +176,8 @@ function judgeTurn(state, entry) {
     return
   }
   state.turn.phase = 'judge'
-  const card = entry.judgment.pop()
+  const last = entry.judgment.at(-1)
+  const card = last && removeZoneCard(state, entry, 'judgment', last.id)
   if (card) {
     queue(state, {
       type: 'trick', kind: card.effectiveKind || card.kind, card, sourceId: card.originId,
@@ -169,6 +197,7 @@ function drawTurn(state, entry) {
 
 function applyDraw(state, entry) {
   const context = contextFor(state, entry)
+  queue(state, { type: 'skillEvent', name: 'afterDraw', playerId: entry.id }, { type: 'beginPlay' })
   if (!state.turn.skipDraw) {
     const workload = entry.markers.homework || 0
     let amount = modify('drawCount', context, Math.max(0, 2 - workload))
@@ -176,8 +205,6 @@ function applyDraw(state, entry) {
     if (workload) delete entry.markers.homework
     draw(state, entry, Math.max(0, amount))
   }
-  queue(state, { type: 'beginPlay' })
-  event(state, 'afterDraw', entry)
 }
 
 function beginPlay(state, entry) {
@@ -185,7 +212,9 @@ function beginPlay(state, entry) {
     queue(state, { type: 'beginDiscard' })
     return
   }
+  const previousPlayPhase = state.turn.playPhaseNumber ?? (state.turn.phase === 'end' ? 1 : 0)
   state.turn.phase = 'play'
+  state.turn.playPhaseNumber = previousPlayPhase + 1
   event(state, 'playStart', entry)
 }
 
@@ -211,10 +240,19 @@ function endTurn(state, entry) {
 
 function play(state, actor, action) {
   const zone = api.findZoneCard(actor, action.cardId)
+  const targets = action.targetIds || []
+  const useId = state.lastCardUseId = (state.lastCardUseId || 0) + 1
+  const effect = { type: 'cardPlay', targets, sourceId: actor.id, converted: action.skillId || null, useId }
+  // Moving the card out of hand can queue reactions that resolve before its effect.
+  queue(state, effect)
   const card = removeZoneCard(state, actor, zone, action.cardId)
   const kind = action.as || card.kind
+  if (kind === 'link' && !targets.length) {
+    Object.assign(effect, { type: 'recast', card })
+    log(state, 'recast', `${actor.name}重铸了${card.name}。`, actor.id, { card, kind })
+    return
+  }
   const definition = cardDefinitions[kind]
-  const targets = action.targetIds || []
   const context = contextFor(state, actor, { card, kind })
   const damageBonus = isAttack(kind) ? actor.flags.focus : 0
   if (isAttack(kind)) {
@@ -224,21 +262,18 @@ function play(state, actor, action) {
   state.turn.plays++
   log(state, 'play', `${actor.name}使用了${definition.name}。`, actor.id,
     { card, kind, targetIds: targets, skillId: action.skillId })
-  const effect = {
-    type: 'cardPlay', card, kind, targets, sourceId: actor.id, damageBonus, converted: action.skillId || null,
-  }
-  if (card.aidFrom) effect.damageBonus++
-  queue(state, effect)
+  Object.assign(effect, { card, kind, damageBonus: damageBonus + Number(Boolean(card.aidFrom)) })
   if (action.as) onConversion(context, action, card)
-  event(state, 'cardUsed', actor, { card, kind, targets, action })
+  event(state, 'cardUsed', actor, { card, kind, targets, action, effect })
   actor.flags.previousCard = { suit: card.suit, rank: card.rank, kind }
 }
 
 function cardPlay(state, effect) {
   const { card, kind, targets, sourceId } = effect
+  const ownsCard = !effect.virtual || effect.physicalCard
   const source = player(state, sourceId)
   if (!source?.alive) {
-    if (!effect.virtual) discard(state, card)
+    if (ownsCard) discard(state, card, { discarded: false })
     return
   }
   if (isAttack(kind) && !effect.interruptChecked) {
@@ -246,25 +281,35 @@ function cardPlay(state, effect) {
     return
   }
   if (effect.canceled) {
-    if (!effect.virtual) discard(state, card)
+    if (ownsCard) discard(state, card, { discarded: false })
+    return
+  }
+  // Older saves can have a reforge waiting in the ordinary card-use queue.
+  if (kind === 'link' && !targets.length) {
+    if (!effect.virtual) queue(state, { ...effect, type: 'recast' })
+    else if (ownsCard) discard(state, card, { discarded: false })
     return
   }
   const definition = cardDefinitions[kind]
   if (definition.type === 'equipment') {
-    if (!effect.virtual) putEquipment(state, source, card)
-    return
-  }
-  if (definition.type === 'delayed') {
-    if (effect.virtual) return
-    const target = player(state, targets[0] || sourceId)
-    if (!target?.alive || hasDelay(target, kind)) {
-      discard(state, card)
-    } else {
-      target.judgment.push({ ...card, effectiveKind: kind, originId: sourceId })
+    if (ownsCard) {
+      queue(state, { ...effect, type: 'finishCard', retainCard: true })
+      putEquipment(state, source, card)
     }
     return
   }
-  if (!effect.virtual) queue(state, { ...effect, type: 'finishCard' })
+  if (definition.type === 'delayed') {
+    if (!ownsCard) return
+    const target = player(state, targets[0] || sourceId)
+    if (!target?.alive || hasDelay(target, kind)) {
+      discard(state, card, { discarded: false })
+    } else {
+      target.judgment.push({ ...card, effectiveKind: kind, originId: sourceId })
+      queue(state, { ...effect, type: 'finishCard', retainCard: true })
+    }
+    return
+  }
+  queue(state, { ...effect, type: 'finishCard', retainCard: !ownsCard })
   if (definition.type === 'basic') {
     if (kind === 'heal') {
       const gained = heal(state, source, 1, source.id)
@@ -277,10 +322,6 @@ function cardPlay(state, effect) {
     }
     return
   }
-  if (kind === 'link' && targets.length === 0) {
-    draw(state, source, 1)
-    return
-  }
   let targetIds = targets.length ? targets : [sourceId]
   if (definition.target === 'all' || definition.target === 'allOthers') {
     targetIds = inOrder(state, sourceId, definition.target === 'all').map((entry) => entry.id)
@@ -288,6 +329,7 @@ function cardPlay(state, effect) {
   }
   if (kind === 'supplyDraft') {
     const available = targetIds.map(() => takeTop(state)).filter(Boolean)
+    log(state, 'reveal', `${source.name}翻开了 ${available.length} 张失物。`, sourceId, { cards: available })
     queue(state, { type: 'draft', cards: available, targets: targetIds, sourceId, card })
     return
   }
@@ -321,13 +363,14 @@ function attack(state, effect) {
     event(state, 'beforeTarget', target, { source, target, card: effect.card, kind: effect.kind, effect })
     return
   }
-  if (modify('cancelTarget', contextFor(state, target, { source, target, card: effect.card, kind: effect.kind, effect }), false)) return
+  const targetContext = contextFor(state, target, { source, target, card: effect.card, kind: effect.kind, effect })
+  if (modifyGlobal('cancelTarget', targetContext, modify('cancelTarget', targetContext, false))) return
   const ignoreArmor = effect.ignoreArmor || mitigatesArmor(state, effect)
   if (!ignoreArmor && effect.kind === 'attack' && hasEquipment(target, 'vest')) {
     log(state, 'equipment', `${target.name}的隔热服挡住了突袭。`, target.id)
     return
   }
-  const context = contextFor(state, source, { target, card: effect.card, kind: effect.kind })
+  const context = contextFor(state, source, { target, card: effect.card, kind: effect.kind, effect })
   const damage = {
     ...effect, type: 'damage', amount: 1 + effect.damageBonus, ignoreArmor,
     element: cardDefinitions[effect.kind].element || null,
@@ -374,7 +417,7 @@ function tryCounter(state, effect, order, canceled = false) {
 function trick(state, effect) {
   const target = player(state, effect.targetId)
   if (!target?.alive) {
-    if (effect.delayed) discard(state, effect.card)
+    if (effect.delayed) discard(state, effect.card, { discarded: false })
     if (effect.draft) queue(state, effect.draft)
     return
   }
@@ -384,7 +427,8 @@ function trick(state, effect) {
     event(state, 'beforeTarget', target, { source, target, card: effect.card, kind: effect.kind, effect })
     return
   }
-  if (!effect.delayed && modify('cancelTarget', contextFor(state, target, { source, target, card: effect.card, kind: effect.kind, effect }), false)) {
+  const targetContext = contextFor(state, target, { source, target, card: effect.card, kind: effect.kind, effect })
+  if (!effect.delayed && modifyGlobal('cancelTarget', targetContext, modify('cancelTarget', targetContext, false))) {
     if (effect.draft) queue(state, effect.draft)
     return
   }
@@ -415,7 +459,7 @@ function resolveTrick(state, effect) {
   const target = player(state, targetId)
   const source = player(state, sourceId)
   if (!target?.alive) {
-    if (effect.delayed) discard(state, card)
+    if (effect.delayed) discard(state, card, { discarded: false })
     if (effect.draft) queue(state, effect.draft)
     return
   }
@@ -428,7 +472,7 @@ function resolveTrick(state, effect) {
     case 'duel': {
       if (!source?.alive) return
       const context = contextFor(state, source, { target, card, kind })
-      demand(state, 'attack', targetId, { ...effect, type: 'damage', amount: 1, duel: true },
+      demand(state, 'attack', targetId, { ...effect, type: 'damage', amount: 1 + (effect.damageBonus || 0), duel: true },
         modify('duelRequired', context, 1))
       break
     }
@@ -444,7 +488,7 @@ function resolveTrick(state, effect) {
     case 'raid':
     case 'volley':
       if (!hasEquipment(target, 'vest')) {
-        demand(state, kind === 'raid' ? 'attack' : 'dodge', targetId, { ...effect, type: 'damage', amount: 1 })
+        demand(state, kind === 'raid' ? 'attack' : 'dodge', targetId, { ...effect, type: 'damage', amount: 1 + (effect.damageBonus || 0) })
       }
       break
     case 'groupHeal': heal(state, target, 1, sourceId); break
@@ -483,8 +527,8 @@ function resolveTrick(state, effect) {
       const first = takeOwnedCard(state, source, ['hand'])
       const second = takeOwnedCard(state, target, ['hand'])
       if (first && second) {
-        source.hand.push(second)
-        target.hand.push(first)
+        api.gainHandCards(state, source, second)
+        api.gainHandCards(state, target, first)
       }
       break
     }
@@ -505,7 +549,7 @@ function completeDelayed(state, effect, verdict) {
   const target = player(state, effect.targetId)
   const { kind, card, sourceId } = effect
   if (!target?.alive) {
-    discard(state, card)
+    discard(state, card, { discarded: false })
     return
   }
   if (kind === 'skipPlay' && verdict && verdict.suit !== 'heart') state.turn.skipPlay = true
@@ -524,7 +568,7 @@ function completeDelayed(state, effect, verdict) {
       }
     }
   }
-  discard(state, card)
+  discard(state, card, { discarded: false })
 }
 
 function settleChoice(state, actor, pending, action) {
@@ -538,7 +582,7 @@ function settleChoice(state, actor, pending, action) {
     if (card && effect.kind === 'steal') {
       delete card.effectiveKind
       delete card.originId
-      actor.hand.push(card)
+      api.gainHandCards(state, actor, card)
       log(state, 'move', `${actor.name}从${target.name}处获得一张牌。`, actor.id)
     } else if (card) {
       discard(state, card)
@@ -556,20 +600,20 @@ function settleChoice(state, actor, pending, action) {
     }
   }
   if (effect.selection === 'fireDiscard' && action.type !== 'pass') {
+    queue(state, { ...effect, type: 'damage', amount: 1 + (effect.damageBonus || 0), element: 'fire' })
     discard(state, removeZoneCard(state, actor, 'hand', action.cardId))
-    api.damage(state, target, 1, actor.id, { kind: effect.kind, card: effect.card, element: 'fire' })
   }
   if (effect.selection === 'draft') {
+    queue(state, effect.draft)
     const card = api.removeCard(effect.draft.cards, action.cardId)
     if (card) {
-      actor.hand.push(card)
+      api.gainHandCards(state, actor, card)
       log(state, 'pick', `${actor.name}挑选了${card.name}。`, actor.id, { card })
     }
-    queue(state, effect.draft)
   }
   if (effect.selection === 'axe' && action.type !== 'pass') {
-    for (const id of action.cardIds) discard(state, removeZoneCard(state, actor, api.findZoneCard(actor, id), id))
     queue(state, { ...effect, type: 'damage' })
+    for (const id of action.cardIds) discard(state, removeZoneCard(state, actor, api.findZoneCard(actor, id), id))
   }
 }
 
@@ -620,45 +664,57 @@ function respond(state, actor, action) {
   let kind
   let card
   if (action.type === 'skill') {
+    const continuation = { type: 'assistedResponse', pending }
+    queue(state, continuation)
     const resolved = resolveSkill(contextFor(state, actor, { pending }), action)
-    if (resolved === 'handled') return
-    if (resolved) kind = typeof resolved === 'string' ? resolved : pending.kind === 'rescue' ? 'heal' : pending.kind
-    else {
-      state.pending = pending
+    if (!resolved || resolved === 'handled') {
+      const index = state.effects.indexOf(continuation)
+      if (index >= 0) state.effects.splice(index, 1)
+      if (!resolved) state.pending = pending
       return
     }
+    kind = typeof resolved === 'string' ? resolved : pending.kind === 'rescue' ? 'heal' : pending.kind
+    const agent = actor.sideCards.find((item) => item.campusAgent && action.cardIds?.includes(item.id))
+    card = agent ? { ...agent } : { kind, suit: null, rank: null }
+    Object.assign(continuation, { kind, card })
+    event(state, 'cardResponded', actor, { pending, card, kind, action, virtual: true })
+    return
   } else if (action.type !== 'pass') {
     if (action.equipment === 'shield') {
       api.beginJudgment(state, actor, '折射盾', { type: 'finishShield', pending: { ...pending, usedArmor: true } })
       return
     } else {
+      const continuation = { type: 'assistedResponse', pending, physicalCard: true }
+      queue(state, continuation)
       card = removeZoneCard(state, actor, api.findZoneCard(actor, action.cardId), action.cardId)
       kind = action.as || card.kind
+      Object.assign(continuation, { kind, card })
       log(state, 'respond', `${actor.name}打出了${cardDefinitions[kind].name}。`, actor.id, { card, kind, skillId: action.skillId })
       const context = contextFor(state, actor, { pending, card, kind })
       if (action.as) onConversion(context, action, card)
       event(state, 'cardResponded', actor, { pending, card, kind, action })
-      discard(state, card)
+      return
     }
   }
   checkResponseInterrupt(state, actor, pending, kind, card)
 }
 
-function checkResponseInterrupt(state, actor, pending, kind, card) {
+function checkResponseInterrupt(state, actor, pending, kind, card, physicalCard = false) {
   if (kind === 'dodge' || isAttack(kind)) {
     const next = {
-      type: 'finishResponse', pending, kind, card,
+      type: 'finishResponse', pending, kind, card, physicalCard,
       interruptId: state.lastInterruptId = (state.lastInterruptId || 0) + 1,
     }
     queue(state, next)
     event(state, 'interruptCard', actor, next)
     return
   }
-  finishResponse(state, actor, pending, kind)
+  finishResponse(state, actor, pending, kind, physicalCard ? card : null)
 }
 
-function finishResponse(state, actor, pending, kind) {
-  const { effect, usedArmor } = pending
+function finishResponse(state, actor, pending, kind, physicalCard = null) {
+  if (physicalCard) discard(state, physicalCard, { discarded: false })
+  const { effect } = pending
   if (pending.kind === 'counter') {
     const order = kind ? inOrder(state, actor.id, true).map((entry) => entry.id) : pending.remaining
     tryCounter(state, effect, order, kind ? !pending.canceled : pending.canceled)
@@ -673,7 +729,7 @@ function finishResponse(state, actor, pending, kind) {
     return
   }
   if (pending.required > 1) {
-    demand(state, pending.kind, actor.id, effect, pending.required - 1, { usedArmor })
+    demand(state, pending.kind, actor.id, effect, pending.required - 1)
     return
   }
   if (pending.kind === 'dodge') {
@@ -694,6 +750,7 @@ function previewDamage(state, effect) {
   let target = player(state, effect.targetId)
   if (!target?.alive) return
   const next = { ...effect, type: 'damageReaction', damageId: state.lastDamageId = (state.lastDamageId || 0) + 1 }
+  if (next.damageSourceId && next.damageSourceTargetId === next.targetId) next.sourceId = next.damageSourceId
   if (!next.healthLoss) {
     const targetId = modifyGlobal('redirectDamage', contextFor(state, target, damageDetails(state, next, target)), target.id)
     const redirect = player(state, targetId)
@@ -704,9 +761,8 @@ function previewDamage(state, effect) {
     }
   }
   if (target.flags.ghost) return
-  const source = player(state, effect.sourceId)
   const details = damageDetails(state, next, target)
-  if (modify('healthLoss', contextFor(state, target, details), false) || modify('healthLoss', contextFor(state, source, details), false)) {
+  if (modify('healthLoss', contextFor(state, target, details), false) || modify('healthLoss', contextFor(state, details.source, details), false)) {
     next.healthLoss = true
   }
   queue(state, next)
@@ -731,7 +787,7 @@ function dealDamage(state, effect) {
     amount = modify('damageDealt', contextFor(state, source, { ...details, amount }), amount)
     amount = modifyGlobal('damage', contextFor(state, target, { ...details, amount }), amount)
     amount = modify('damageReceived', contextFor(state, target, { ...details, amount }), amount)
-    if (!effect.ignoreArmor && element === 'fire' && hasEquipment(target, 'vest')) amount++
+    if (amount > 0 && !effect.ignoreArmor && element === 'fire' && hasEquipment(target, 'vest')) amount++
     if (!effect.ignoreArmor && hasEquipment(target, 'barrier')) amount = Math.min(1, amount)
     if (target.markers.shield && amount > 0) {
       amount--
@@ -751,7 +807,6 @@ function dealDamage(state, effect) {
       target.linked = false
       if (!effect.chain) {
         const chained = inOrder(state, target.id).filter((entry) => entry.linked)
-        for (const entry of chained) entry.linked = false
         queue(state, ...chained.map((entry) => ({ ...effect, type: 'damage', targetId: entry.id, amount, chain: true, ignoreArmor: false })))
       }
     }
@@ -770,6 +825,7 @@ function dealDamage(state, effect) {
     log(state, 'dying', `${target.name}进入濒死。`, target.id, { targetId: target.id })
     event(state, 'dying', target, { ...details, amount })
   }
+  if (!effect.healthLoss) event(state, 'damageApplied', target, { ...details, amount })
 }
 
 function beginRescue(state, effect) {
@@ -781,10 +837,21 @@ function beginRescue(state, effect) {
 
 function markDead(state, effect) {
   const target = player(state, effect.targetId)
-  if (!target?.alive || target.hp > 0) return
+  const deferred = state.resultAfterDeath?.playerId === effect.targetId ? state.resultAfterDeath.result : null
+  if (deferred) delete state.resultAfterDeath
+  if (!target?.alive || target.hp > 0) {
+    if (deferred) win(state, deferred.side, deferred.winnerIds.map((id) => player(state, id)), deferred.reason)
+    return
+  }
+  if (!deferred && !state.resultAfterDeath && effect.deathBeforeId &&
+      state.effects.some((queued) => queued.type === 'markDead' && queued.targetId === effect.deathBeforeId)) {
+    state.resultAfterDeath = { playerId: effect.deathBeforeId }
+  }
   if (target.flags.ghost) {
     event(state, 'death', target, damageDetails(state, effect, target))
-    checkResult(state)
+    if (deferred) win(state, deferred.side, deferred.winnerIds.map((id) => player(state, id)), deferred.reason)
+    else checkResult(state)
+    if (!state.resultAfterDeath?.result) delete state.resultAfterDeath
     return
   }
   const source = player(state, effect.sourceId)
@@ -797,8 +864,13 @@ function markDead(state, effect) {
   }
   log(state, 'death', `${target.name}阵亡。`, effect.sourceId, { targetId: target.id, role: target.role })
   event(state, 'death', target, damageDetails(state, effect, target))
+  if (deferred) {
+    win(state, deferred.side, deferred.winnerIds.map((id) => player(state, id)), deferred.reason)
+    return
+  }
   checkResult(state)
-  if (state.result) return
+  if (state.result || state.resultAfterDeath?.result) return
+  delete state.resultAfterDeath
   if (state.mode === 'identity' && source?.alive && source.id !== target.id) {
     if (source.role === 'lord' && target.role === 'guard') {
       for (const zone of ['hand', 'equipment']) {
@@ -825,13 +897,17 @@ function validChoice(state, pending, actor, option) {
 
 function resolveEffect(state, effect) {
   const turnPlayer = player(state, state.turn.playerId)
-  const phaseEffects = ['judgeTurn', 'drawTurn', 'applyDraw', 'beginPlay', 'beginDiscard', 'applyDiscard', 'endTurn']
+  const phaseEffects = ['afterPrepare', 'judgeTurn', 'drawTurn', 'applyDraw', 'beginPlay', 'beginDiscard', 'applyDiscard', 'endTurn']
   if (phaseEffects.includes(effect.type) && !turnPlayer?.alive) {
     queue(state, { type: 'nextTurn' })
     return
   }
   switch (effect.type) {
     case 'startTurn': startTurn(state, player(state, effect.playerId)); break
+    case 'afterPrepare':
+      queue(state, { type: 'judgeTurn' })
+      if (!state.turn.skipWholeTurn) event(state, 'afterPrepare', turnPlayer)
+      break
     case 'judgeTurn': judgeTurn(state, turnPlayer); break
     case 'drawTurn': drawTurn(state, turnPlayer); break
     case 'applyDraw': applyDraw(state, turnPlayer); break
@@ -848,6 +924,18 @@ function resolveEffect(state, effect) {
       } else if (!effect.turnClosed) {
         queue(state, { ...effect, turnClosed: true })
         event(state, 'turnClosed', turnPlayer)
+      } else if (!effect.cardsReturned && living(state).some((entry) =>
+        entry.sideCards.some((card) => card.returnToHandAtTurnClose === state.turn.number))) {
+        queue(state, { ...effect, cardsReturned: true })
+        for (const entry of living(state)) {
+          const returning = entry.sideCards.filter((card) => card.returnToHandAtTurnClose === state.turn.number)
+            .map((card) => removeZoneCard(state, entry, 'sideCards', card.id))
+          for (const card of returning) {
+            delete card.hidden
+            delete card.returnToHandAtTurnClose
+          }
+          api.gainHandCards(state, entry, ...returning)
+        }
       } else if (state.turn.extraTurnId && player(state, state.turn.extraTurnId)?.alive) {
         state.nextNormalTurnId = inOrder(state, state.turn.playerId)[0]?.id
         queue(state, { type: 'startTurn', playerId: state.turn.extraTurnId })
@@ -858,9 +946,28 @@ function resolveEffect(state, effect) {
       }
       break
     }
+    case 'virtualCardUse': {
+      const source = player(state, effect.sourceId)
+      const definition = cardDefinitions[effect.kind]
+      if (!source?.alive || !definition || !effect.physicalCard && ['equipment', 'delayed'].includes(definition.type)) {
+        if (effect.physicalCard) discard(state, effect.card, { discarded: false })
+        break
+      }
+      const playEffect = { ...effect, type: 'cardPlay' }
+      queue(state, playEffect)
+      log(state, 'play', `${source.name}视为使用了${definition.name}。`, source.id,
+        { card: effect.card, kind: effect.kind, targetIds: effect.targets, skillId: effect.converted, virtual: true })
+      event(state, 'cardUsed', source, { card: effect.card, kind: effect.kind, targets: effect.targets, effect: playEffect })
+      source.flags.previousCard = { suit: effect.card.suit, rank: effect.card.rank, kind: effect.kind }
+      break
+    }
     case 'cardPlay': cardPlay(state, effect); break
+    case 'recast':
+      discard(state, effect.card, { discarded: false })
+      draw(state, player(state, effect.sourceId), 1)
+      break
     case 'finishCard': {
-      discard(state, effect.card)
+      if (!effect.retainCard) discard(state, effect.card, { discarded: false })
       const source = player(state, effect.sourceId)
       if (source?.alive) event(state, 'afterCard', source, { card: effect.card, kind: effect.kind, targets: effect.targets, effect })
       break
@@ -885,7 +992,7 @@ function resolveEffect(state, effect) {
           log(state, 'judge', `${subject.name}的判定结果为 ${verdict.name} ${verdict.rank}。`, subject.id, { card: verdict, reason })
           event(state, 'judged', subject, { card: verdict })
         }
-        discard(state, verdict)
+        discard(state, verdict, { discarded: false })
       }
       break
     }
@@ -893,18 +1000,20 @@ function resolveEffect(state, effect) {
     case 'finishShield': {
       const actor = player(state, effect.pending.playerId)
       if (actor?.alive && effect.verdict && isRed(effect.verdict)) {
-        checkResponseInterrupt(state, actor, effect.pending, 'dodge')
+        const card = { kind: 'dodge', suit: null, rank: null }
+        queue(state, { type: 'assistedResponse', pending: effect.pending, kind: 'dodge', card })
+        event(state, 'cardResponded', actor, { pending: effect.pending, card, kind: 'dodge', virtual: true })
       } else queue(state, { type: 'resumePending', pending: effect.pending })
       break
     }
     case 'assistedResponse': {
       const actor = player(state, effect.pending.playerId)
-      if (actor) checkResponseInterrupt(state, actor, effect.pending, effect.kind, effect.card)
+      if (actor) checkResponseInterrupt(state, actor, effect.pending, effect.kind, effect.card, effect.physicalCard)
       break
     }
     case 'finishResponse': {
       const actor = player(state, effect.pending.playerId)
-      if (actor) finishResponse(state, actor, effect.pending, effect.canceled ? null : effect.kind)
+      if (actor) finishResponse(state, actor, effect.pending, effect.canceled ? null : effect.kind, effect.physicalCard ? effect.card : null)
       break
     }
     case 'damage': previewDamage(state, effect); break
@@ -1058,12 +1167,16 @@ function forceAction(state, actorId, action, hostId) {
   log(state, 'force', `${host?.name || '房主'}手动裁定：${descriptions[operation]}${entry}${reason ? `。 ${reason}` : '。'}`,
     actorId, { operation, targetId, amount, reason })
   switch (operation) {
-    case 'draw': draw(state, target, amount); break
+    case 'draw':
+      parkPending()
+      draw(state, target, amount)
+      break
     case 'damage':
       parkPending()
       api.damage(state, target, amount, source?.id || null)
       break
     case 'heal':
+      parkPending()
       heal(state, target, amount, source?.id || host?.id)
       break
     case 'setHp':
@@ -1076,7 +1189,10 @@ function forceAction(state, actorId, action, hostId) {
         api.loseHp(state, target)
       }
       break
-    case 'adjustMaxHp': changeMaxHp(state, target, amount); break
+    case 'adjustMaxHp':
+      parkPending()
+      changeMaxHp(state, target, amount)
+      break
     case 'discard':
     case 'reveal': {
       let chosen
@@ -1090,11 +1206,13 @@ function forceAction(state, actorId, action, hostId) {
         if (!target) state.deck.push(card)
         log(state, 'reveal', `${target?.name || '牌堆'}的${card.name}已公开。`, actorId, { card })
       } else if (chosen) {
+        parkPending()
         discard(state, removeZoneCard(state, target, chosen.zone, chosen.card.id))
       }
       break
     }
     case 'moveCard': {
+      parkPending()
       const card = ['deck', 'discard'].includes(fromZone) ? api.removeCard(state[fromZone], cardId) :
         removeZoneCard(state, source, fromZone, cardId)
       if (toZone !== 'judgment') {
@@ -1103,13 +1221,14 @@ function forceAction(state, actorId, action, hostId) {
       }
       if (toZone === 'equipment') putEquipment(state, target, card)
       else if (toZone === 'discard') discard(state, card)
+      else if (toZone === 'hand') api.gainHandCards(state, target, card)
       else zoneList(target, toZone).push(card)
       break
     }
     case 'print': {
       const card = makeCard(cardKind, `printed-${++state.createdCardCount}`, suit, rank)
-      target.hand.push(card)
       parkPending()
+      api.gainHandCards(state, target, card)
       api.cardLifecycle(state, target, card, 'cardCreated')
       break
     }
@@ -1117,7 +1236,10 @@ function forceAction(state, actorId, action, hostId) {
       if (amount) target.markers[marker] = amount
       else delete target.markers[marker]
       break
-    case 'flip': flip(state, target); break
+    case 'flip':
+      parkPending()
+      flip(state, target)
+      break
     case 'link': target.linked = !target.linked; break
     case 'swapSeats': {
       const index = state.players.indexOf(target)

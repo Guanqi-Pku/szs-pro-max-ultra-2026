@@ -1,6 +1,6 @@
 const { cardDefinitions, isAttack, isRed } = require('./cards')
 const { api } = require('./state')
-const { getSkillActions, getTransforms, modify } = require('./skills')
+const { getSkillActions, getTransforms, modify, modifyGlobal } = require('./skills')
 
 const { attackLimit, attackRange, distance, handLimit, ownedCount } = api
 
@@ -27,7 +27,8 @@ function canUseCard(context) {
   const { state, player, card, kind } = context
   if (player.flags.ghostEquipmentSpent && cardDefinitions[kind]?.type === 'equipment') return false
   const restriction = player.flags.baldRestriction
-  return restriction?.turn !== state.turn.number || !restriction.colors.includes(isRed(card))
+  if (restriction?.turn === state.turn.number && restriction.colors.includes(isRed(card))) return false
+  return modify('canUseCard', context, true)
 }
 
 function hasDelay(player, kind) {
@@ -73,7 +74,7 @@ function targetSets(state, player, card, kind, skillId) {
     }
     case 'link': {
       const targets = [player, ...others]
-      const results = [[], ...pick(targets)]
+      const results = [...(card.kind === 'link' && !skillId ? [[]] : []), ...pick(targets)]
       for (const [index, target] of targets.entries()) {
         for (const other of targets.slice(index + 1)) results.push([target.id, other.id])
       }
@@ -99,7 +100,7 @@ function responseActions(state, player, pending) {
     return [...(pending.optional || !options.length ? [{ type: 'pass' }] : []), ...options]
   }
   const context = contextFor(state, player, { pending })
-  if (!modify('canRespond', context, true)) return [{ type: 'pass' }]
+  if (!modifyGlobal('canRespond', context, modify('canRespond', context, true))) return [{ type: 'pass' }]
   const actions = [{ type: 'pass' }, ...getSkillActions(context, true)]
   const wanted = pending.kind === 'rescue' ? 'heal' : pending.kind
   for (const card of playableCards(player)) {

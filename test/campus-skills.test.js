@@ -230,6 +230,12 @@ test('新食堂依次向两人征询拼点，结算赢家的攻击，只有经�
     assert.equal(other.hand.length, 1);
     assert.equal(other.hp, hp - 2);
     force(state, 'draw', 'a', 1);
+    assert.ok(!getLegalActions(state, 'a').some((a) => a.skillId === 'hero_076:新食堂'));
+    applyAction(state, 'a', { type: 'end' });
+    settle(state);
+    applyAction(state, 'b', { type: 'end' });
+    if (state.turn.phase === 'discard') choose(state, 'b', ({ type }) => type === 'discard');
+    settle(state);
     assert.ok(getLegalActions(state, 'a').some((a) => a.skillId === 'hero_076:新食堂'));
     const previous = manager.hp;
     force(state, 'damage', 'a', 1);

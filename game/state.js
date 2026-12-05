@@ -1,6 +1,6 @@
 const { randomInt } = require('node:crypto')
 const { isRed, rankValue } = require('./cards')
-const { modify } = require('./skills')
+const { modify, modifyGlobal } = require('./skills')
 
 class RuleError extends Error {
   constructor(message) {
@@ -72,7 +72,7 @@ function removeCard(cards, id) {
   return index < 0 ? undefined : cards.splice(index, 1)[0]
 }
 
-function discard(state, card) {
+function discard(state, card, { discarded = true, notify = true } = {}) {
   if (!card) return
   const ownerId = card.lastOwnerId
   delete card.effectiveKind
@@ -87,9 +87,14 @@ function discard(state, card) {
   delete card.safeDiscard
   delete card.public
   delete card.hidden
+  delete card.returnToHandAtTurnClose
   delete card.pledgeTurn
   state.discard.push(card)
-  if (ownerId) queue(state, { type: 'skillEvent', name: 'cardDiscarded', playerId: ownerId, card: { ...card, fromZone, safeDiscard } })
+  if (ownerId && notify) {
+    const entry = { type: 'skillEvent', playerId: ownerId, card: { ...card, fromZone, safeDiscard } }
+    queue(state, { ...entry, name: 'cardEnteredDiscard' }, discarded ?
+      { ...entry, name: 'cardDiscarded', discardEntryEmitted: true } : null)
+  }
 }
 
 function takeTop(state, bottom = false) {
@@ -101,6 +106,17 @@ function takeTop(state, bottom = false) {
   return bottom ? state.deck.shift() : state.deck.pop()
 }
 
+function gainHandCards(state, target, ...cards) {
+  const gained = cards.filter(Boolean)
+  if (!target?.alive || !gained.length) return
+  target.hand.push(...gained)
+  if (state.turn.number > 0) {
+    queue(state, { type: 'skillEvent', name: 'handGained', playerId: target.id,
+      cards: gained, card: gained[0], amount: gained.length,
+      originPhase: state.turn.phase, originTurnPlayerId: state.turn.playerId })
+  }
+}
+
 function draw(state, target, requested, bottom = false) {
   if (!target?.alive || requested <= 0) return []
   const cards = []
@@ -109,7 +125,7 @@ function draw(state, target, requested, bottom = false) {
     if (!card) break
     cards.push(card)
   }
-  target.hand.push(...cards)
+  gainHandCards(state, target, ...cards)
   if (cards.length) log(state, 'draw', `${target.name}摸了 ${cards.length} 张牌。`, target.id, { count: cards.length })
   return cards
 }
@@ -126,6 +142,7 @@ function heal(state, target, amount = 1, sourceId = null, reason = '') {
         heal(state, partner, gained, null, 'bond')
       }
     }
+    queue(state, { type: 'skillEvent', name: 'healed', playerId: target.id, amount: gained, reason, sourceId })
   }
   return gained
 }
@@ -185,7 +202,7 @@ function putEquipment(state, entry, card) {
   }
   const allowMultiple = modify('multipleEquipment', { state, player: entry, card, api }, false)
   const previous = entry.equipment.find((item) => item.slot === card.slot)
-  if (previous && !allowMultiple) discard(state, removeZoneCard(state, entry, 'equipment', previous.id))
+  if (previous && !allowMultiple) discard(state, removeZoneCard(state, entry, 'equipment', previous.id), { discarded: false })
   entry.equipment.push(card)
 }
 
@@ -232,11 +249,12 @@ function attackLimit(state, entry, card) {
 function handLimit(state, entry) {
   if (entry.flags.ghost) return 0
   const base = Math.max(0, entry.hp) + equipCards(entry, 'accessory').filter((card) => card.kind === 'badge').length
-  return Math.max(0, modify('handLimit', { state, player: entry, api }, base))
+  const context = { state, player: entry, api }
+  return Math.max(0, modifyGlobal('handLimit', context, modify('handLimit', context, base)))
 }
 
-function loseHp(state, target, amount = 1, sourceId = null) {
-  queue(state, { type: 'damage', targetId: target.id, sourceId, amount, healthLoss: true })
+function loseHp(state, target, amount = 1, sourceId = null, { deathBeforeId } = {}) {
+  queue(state, { type: 'damage', targetId: target.id, sourceId, amount, healthLoss: true, deathBeforeId })
 }
 
 function damage(state, target, amount = 1, sourceId = null, details = {}) {
@@ -247,20 +265,19 @@ function pendingDamage(state, damageId) {
   return state.effects.find((effect) => effect.damageId === damageId && ['damageReaction', 'dealDamage'].includes(effect.type))
 }
 
-function virtualAttack(state, source, target, { element, amount = 1, card, ignoreArmor = false } = {}) {
+function virtualAttack(state, source, target, { element, amount = 1, card, ignoreArmor = false, physicalCard = false } = {}) {
   if (!source?.alive || !target?.alive || source.id === target.id) return
   const kind = element === 'fire' ? 'fireAttack' : element === 'thunder' ? 'thunderAttack' : 'attack'
-  const effective = card || { kind, suit: null, rank: null }
-  log(state, 'skill', `${source.name}通过技能向${target.name}发起突袭。`, source.id, { kind, targetId: target.id })
-  queue(state, { type: 'attack', virtual: true, card: effective, kind, sourceId: source.id, targetId: target.id,
-    damageBonus: amount - 1, ignoreArmor })
+  return virtualCard(state, source, kind, [target.id], { card, damageBonus: amount - 1, ignoreArmor, physicalCard })
 }
 
-function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0 } = {}) {
+function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0, ignoreArmor = false, physicalCard = false } = {}) {
   if (!source?.alive) return
-  const effective = card || { kind, suit: null, rank: null }
-  queue(state, { type: 'cardPlay', virtual: true, card: effective, kind, targets: targetIds,
-    sourceId: source.id, damageBonus, converted: skillId || null })
+  const effective = physicalCard ? card : card ? { ...card } : { kind, suit: null, rank: null }
+  const useId = state.lastCardUseId = (state.lastCardUseId || 0) + 1
+  queue(state, { type: 'virtualCardUse', virtual: true, physicalCard, card: effective, kind, targets: targetIds,
+    sourceId: source.id, damageBonus, converted: skillId || null, ignoreArmor, useId })
+  return useId
 }
 
 function flip(state, target) {
@@ -271,7 +288,7 @@ function flip(state, target) {
 
 const api = {
   player, living, inOrder, log, queue, cardLifecycle, random, discard, removeCard, removeZoneCard, findZoneCard, randomOwnedCard, takeOwnedCard, takeTop,
-  draw, heal, changeMaxHp, judge, beginJudgment, ownedCount, distance, attackRange, attackLimit, handLimit, hasEquipment, equipCards,
+  draw, gainHandCards, heal, changeMaxHp, judge, beginJudgment, ownedCount, distance, attackRange, attackLimit, handLimit, hasEquipment, equipCards,
   putEquipment, loseHp, damage, pendingDamage, virtualAttack, virtualCard, flip, isRed, rankValue,
 }
 

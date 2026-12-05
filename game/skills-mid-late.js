@@ -75,7 +75,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         if (api.rankValue(first) <= api.rankValue(second) && !owner.flipped) api.flip(state, owner)
         api.discard(state, first)
         api.discard(state, second)
-        for (const card of cardsInPlay(player)) owner.hand.push(take(context, player, card.id))
+        api.gainHandCards(state, owner, ...cardsInPlay(player).map(card => take(context, player, card.id)))
         owner.flags.decibel = player.id
         return
       }
@@ -96,7 +96,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!target?.alive) return
       delete player.flags.decibel
       const given = action.cardIds.map(cardId => take(context, player, cardId)).filter(Boolean)
-      target.hand.push(...given)
+      api.gainHandCards(state, target, ...given)
       if (given.length < data.count) {
         api.loseHp(state, player, data.count - given.length)
         if (!player.flipped) api.flip(state, player)
@@ -105,19 +105,20 @@ module.exports = ({ register, offer, skillEffect }) => {
   })
 
   function patrolMore(context, id, data) {
-    const { api, state, player } = context
+    const { api, state } = context
     const inspector = api.player(state, data.inspectorId)
     const target = api.player(state, data.targetId)
     if (!inspector?.alive || !target?.alive) return
-    const options = cardOptions(player.hand.filter(card => !data.suits.includes(card.suit)), 'discard')
-    const skip = { value: 'stop' }
-    api.queue(state, offer(player, id, options, '巡查：可弃一张尚未出现过的花色，或结束巡查。', { ...data, step: 'discard' }),
-      skillEffect(inspector, id, skip, { ...data, step: 'fallback', ticket: data.ticket }))
+    const participant = data.targetChoosing ? target : inspector
+    const options = cardOptions(cardsInPlay(participant).filter(card => !data.suits.includes(card.suit)), 'discard')
+    const next = skillEffect(inspector, id, {}, { ...data, step: data.targetChoosing ? 'settle' : 'target' })
+    api.queue(state, offer(participant, id, options,
+      '巡查：可弃一张花色与已弃置的牌不同的牌，或结束你的弃置。', { ...data, step: 'discard', onPass: next }) || next)
   }
 
   register(45, '巡查', {
     kind: 'active',
-    note: '在你的出牌阶段发起。两人轮流选择花色各异的牌，任一方放弃后按已弃置张数结算。',
+    note: '在你的出牌阶段发起。你先弃置牌，随后目标可继续弃置尚未出现的花色。',
     actions(context, id) {
       return unused(context, id) ? targetOptions(context.api.inOrder(context.state, context.player.id)) : []
     },
@@ -137,27 +138,28 @@ module.exports = ({ register, offer, skillEffect }) => {
       const target = api.player(state, data.targetId)
       if (!inspector?.alive || !target?.alive) return
       if (data.step === 'start') {
-        patrolMore(context, id, { ...data, ticket: ++state.createdCardCount, privateCards: undefined })
+        const { privateCards, ...progress } = data
+        patrolMore(context, id, progress)
+        return
+      }
+      if (data.step === 'target') {
+        patrolMore(context, id, { ...data, targetChoosing: true })
         return
       }
       if (data.step === 'discard') {
         const card = take(context, player, action.cardIds[0])
         if (!card) return
         api.discard(state, card)
-        inspector.flags.patrolTicket = data.ticket
         const progress = {
-          ...data, suits: [...data.suits, card.suit],
+          inspectorId: data.inspectorId, targetId: data.targetId, targetChoosing: data.targetChoosing,
+          suits: [...data.suits, card.suit],
           inspectorCount: data.inspectorCount + Number(player.id === inspector.id),
         }
         if (progress.suits.length === 4) api.queue(state, skillEffect(inspector, id, {}, { ...progress, step: 'settle' }))
-        else {
-          const next = player.id === inspector.id ? target : inspector
-          patrolMore({ ...context, player: next }, id, { ...progress, ticket: ++state.createdCardCount })
-        }
+        else patrolMore(context, id, progress)
         return
       }
-      if (data.step === 'fallback' && inspector.flags.patrolTicket >= data.ticket) return
-      if (data.inspectorCount === 0 && data.suits.length) api.draw(state, target, data.suits.length + 1)
+      if (data.inspectorCount === 0) api.draw(state, target, data.suits.length + 1)
       if (data.inspectorCount === 1) api.draw(state, target, 1)
       if (data.inspectorCount === 3) api.heal(state, inspector, 1, inspector.id)
       if (data.inspectorCount === 4) api.draw(state, inspector, 4)
@@ -189,14 +191,16 @@ module.exports = ({ register, offer, skillEffect }) => {
     resolve(context, action) {
       const { api, state, player, data, pending } = context
       if (data?.step === 'refresh') {
+        api.beginJudgment(state, player, '任怨', skillEffect(player, action.skillId, {}, { step: 'verdict' }))
+        return
+      }
+      if (data?.step === 'verdict') {
         const exhausted = player.equipment.filter(card => card.exhausted)
-        const judge = api.judge(state, player, '任怨')
-        if (!judge || api.rankValue(judge) <= 2 * exhausted.length) {
+        if (!data.verdict || api.rankValue(data.verdict) <= 2 * exhausted.length) {
           for (const card of exhausted) api.discard(state, take(context, player, card.id))
         } else {
           for (const card of exhausted) delete card.exhausted
         }
-        api.discard(state, judge)
         return
       }
       const card = player.equipment.find(card => card.id === action.cardIds[0])
@@ -214,18 +218,24 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'passive',
     note: '装备牌离开本人区域或被弃置时公开并摸牌。',
     events: {
+      handLost({ player, card, api, state }, id) {
+        if (card.type !== 'equipment' || api.findZoneCard(player, card.id)) return null
+        const play = upcomingCard(state, { sourceId: player.id, cardId: card.id })
+        if (cardDefinitions[play?.kind]?.type === 'equipment') return null
+        return skillEffect(player, id, {}, { card })
+      },
       equipmentLost({ player, card }, id) {
         return skillEffect(player, id, {}, { card })
       },
       cardDiscarded({ player, card }, id) {
-        return card.type === 'equipment' && card.fromZone !== 'equipment'
+        return card.type === 'equipment' && !['hand', 'equipment'].includes(card.fromZone)
           ? skillEffect(player, id, {}, { card }) : null
       },
     },
     resolve({ api, state, player, data }) {
       const card = data.card
       api.log(state, 'skill', player.name + '因报酬展示 ' + card.name + '。', player.id, { card })
-      api.draw(state, player, api.equipCards(player, card.slot).length ? 1 : 2)
+      api.draw(state, player, player.equipment.some((item) => item.slot === card.slot) ? 1 : 2)
     },
   })
 
@@ -270,14 +280,18 @@ module.exports = ({ register, offer, skillEffect }) => {
     resolve(context, action) {
       const { api, state, player, data } = context
       const target = api.player(state, data.targetId)
-      api.discard(state, take(context, player, action.cardIds[0]))
-      const judge = api.judge(state, player, '名医')
-      if (judge && api.isRed(judge)) api.heal(state, target, 1, player.id)
-      else if (judge) {
+      if (action.value !== 'verdict') {
+        const cost = take(context, player, action.cardIds[0])
+        if (!cost) return
+        api.discard(state, cost)
+        api.beginJudgment(state, player, '名医', skillEffect(player, action.skillId, { value: 'verdict' }, data))
+        return
+      }
+      if (data.verdict && api.isRed(data.verdict)) api.heal(state, target, 1, player.id)
+      else if (data.verdict) {
         api.draw(state, player, 1)
         api.draw(state, target, 1)
       }
-      api.discard(state, judge)
     },
   })
 
@@ -298,7 +312,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!effect || effect.virtual || !cost) return
       state.effects.splice(state.effects.indexOf(effect), 1)
       api.discard(state, take(context, player, cost.id))
-      if (action.value === 'obtain') player.hand.push(effect.card)
+      if (action.value === 'obtain') api.gainHandCards(state, player, effect.card)
       else state.deck.push(effect.card)
       if (player.flags.flagCapture && player.flags.flagCapture !== action.value) api.draw(state, player, 1, true)
       player.flags.flagCapture = action.value
@@ -366,13 +380,14 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!target?.alive) return
       if (!data.step) {
         mark(context, action.skillId)
-        const suits = []
-        for (const cardId of action.cardIds) {
-          api.discard(state, take(context, player, cardId))
-          const revealed = api.judge(state, player, '傲谦')
-          if (revealed) suits.push(revealed.suit)
-          api.discard(state, revealed)
+        const costs = action.cardIds.map(cardId => take(context, player, cardId)).filter(Boolean)
+        for (const card of costs) api.discard(state, card)
+        const revealed = costs.map(() => api.takeTop(state)).filter(Boolean)
+        for (const card of revealed) {
+          api.log(state, 'reveal', player.name + '为傲谦展示 ' + card.name + '。', player.id, { card })
+          api.discard(state, card)
         }
+        const suits = revealed.map(card => card.suit)
         const split = { ...data, step: 'split', suits }
         api.queue(state, offer(player, action.skillId, [{ value: 'pride' }, { value: 'modesty' }],
           '傲谦：弃置所有「傲」并造成伤害，或取得所有「谦」并摸牌。', split))
@@ -388,10 +403,10 @@ module.exports = ({ register, offer, skillEffect }) => {
         take(context, player, card.id)
         delete card.arrogance
         if (pride) api.discard(state, card)
-        else player.hand.push(card)
       }
       if (pride) api.damage(state, target, matches.length, player.id)
       else {
+        api.gainHandCards(state, player, ...matches)
         api.draw(state, player, matches.length)
         player.flags.modesty = { turn: state.turn.number, count: matches.length }
         if (matches.length) api.queue(state, offer(player, action.skillId, [{ value: 'share' }],
@@ -426,15 +441,18 @@ module.exports = ({ register, offer, skillEffect }) => {
           ? skillEffect(player, id, {}, { sourceId: subject.id, cardId: card.id }) : null
       },
     },
-    resolve({ api, state, player, data }) {
+    resolve({ api, state, player, data }, action) {
       const effect = upcomingCard(state, data)
       if (!effect) return
-      const judge = api.judge(state, player, '冷漠')
-      if (judge && api.isRed(judge) !== api.isRed(effect.card)) {
-        state.effects.splice(state.effects.indexOf(effect), 1)
-        if (!effect.virtual) api.discard(state, effect.card)
+      if (action.value !== 'verdict') {
+        const source = api.player(state, effect.sourceId)
+        api.beginJudgment(state, source, '冷漠', skillEffect(player, action.skillId, { value: 'verdict' }, data))
+        return
       }
-      api.discard(state, judge)
+      if (data.verdict && api.isRed(data.verdict) !== api.isRed(effect.card)) {
+        state.effects.splice(state.effects.indexOf(effect), 1)
+        if (!effect.virtual) api.discard(state, effect.card, { discarded: false })
+      }
     },
   })
 
@@ -490,7 +508,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const rescuer = api.player(state, data.rescuerId)
       const card = take(context, player, action.cardIds[0])
       if (card && rescuer?.alive) {
-        rescuer.hand.push(card)
+        api.gainHandCards(state, rescuer, card)
         if (state.turn.playerId === player.id) mark(context, action.skillId)
       }
     },
@@ -565,17 +583,18 @@ module.exports = ({ register, offer, skillEffect }) => {
     globalEvents: {
       beforeDamage({ source, target, player, effect }, id) {
         const count = Number(source?.id === player.id) + Number(target.id === player.id)
-        return count ? skillEffect(player, id, { value: count }, { damageId: effect.damageId }) : null
+        return count ? skillEffect(player, id, { value: 'judge' }, { damageId: effect.damageId, count }) : null
       },
     },
     resolve(context, action) {
       const { api, state, player, data } = context
       const effect = api.pendingDamage(state, data.damageId)
       if (!effect) return
-      for (let index = 0; index < action.value; index++) {
-        const judge = api.judge(state, player, '火候')
-        if (judge) effect.amount += api.isRed(judge) ? -1 : 1
-        api.discard(state, judge)
+      if (action.value === 'verdict' && data.verdict) effect.amount += api.isRed(data.verdict) ? -1 : 1
+      if (data.count > 0) {
+        api.beginJudgment(state, player, '火候', skillEffect(player, action.skillId, { value: 'verdict' },
+          { damageId: data.damageId, count: data.count - 1 }))
+        return
       }
       if (player.sideCards.filter(card => card.poison).length < 3) {
         api.queue(state, offer(player, 'hero_055:下毒', [{ value: 'prepare' }], '火候已结算，是否发动下毒？'))
@@ -626,7 +645,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       const card = player.flags.knownPoison
       if (!card) return
       delete player.flags.knownPoison
-      if (action.value === 'keep') player.hand.push(card)
+      if (action.value === 'keep') api.gainHandCards(state, player, card)
       else api.player(state, action.targetIds[0]).sideCards.push({ ...card, poison: true, hidden: true })
     },
   })

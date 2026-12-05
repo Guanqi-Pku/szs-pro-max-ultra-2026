@@ -1,3 +1,6 @@
+const { contextFor, responseActions } = require('./actions')
+const { onConversion } = require('./skills')
+
 const ELEMENTS = [
   { value: 'normal', element: null, label: '普通' },
   { value: 'fire', element: 'fire', label: '火焰' },
@@ -8,8 +11,12 @@ const TOKEN_SUITS = ['spade', 'club', 'heart', 'diamond']
 const TOKEN_RANKS = 'A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ')
 const LITERACY_ID = 'hero_074:杨明轩小盆友'
 
-module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
-  markUsed, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack }) => {
+function teachPayments(player) {
+  return [...player.hand, ...player.equipment]
+}
+
+module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedInPlayPhase,
+  markUsedInPlayPhase, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack }) => {
   function promotion(context, amount) {
     const { api, state, player } = context
     const nextLevel = (player.markers.升迁 || 0) + amount
@@ -44,11 +51,10 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
 
   register(71, '执教', {
     kind: 'active',
-    note: '转移目标时保留原来的牌来源；主任的伤害强化已自动结算。',
     actions(context, id) {
       const { api, state, player } = context
-      if (!unused(context, id)) return []
-      return player.hand.filter(api.isRed).flatMap(card => api.inOrder(state, player.id).filter(isStudent).flatMap(student => (
+      if (!unusedInPlayPhase(context, id)) return []
+      return teachPayments(player).filter(api.isRed).flatMap(card => api.inOrder(state, player.id).filter(isStudent).flatMap(student => (
         api.inOrder(state, student.id).filter(target => inRange(context, student, target)).flatMap(target => {
           const details = { cardIds: [card.id], targetIds: [student.id], value: target.id }
           return player.markers.升迁 >= 4 ? [details, { ...details, value: 'bonus:' + target.id }] : [details]
@@ -56,17 +62,15 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       )))
     },
     globalEvents: {
+      beforeTarget(context, id) {
+        const { player, target, effect } = context
+        if (target.id !== player.id) return null
+        return teachRedirect(context, id, effect, 'redirectTarget')
+      },
       cardUsed(context, id) {
-        const { api, state, player, subject, targets, kind } = context
-        const key = id + ':redirect'
-        if (!targets.includes(player.id) || subject.id === player.id || !unused(context, key)) return null
-        const teachers = api.inOrder(state, player.id).filter(target =>
-          !isStudent(target) && target.id !== subject.id && !targets.includes(target.id))
-        const choices = Array.from(player.hand).filter(card => !api.isRed(card)).flatMap(card =>
-          teachers.map(teacher => ({ targetIds: [teacher.id], cardIds: [card.id] })))
-        return offer(player, id, choices, '执教：可交给一名老师一张黑色牌，将目标转给该老师。', {
-          step: 'redirect', sourceId: subject.id, kind,
-        })
+        const { player, targets, kind, effect } = context
+        if (!targets.includes(player.id) || cardDefinitions[kind]?.type !== 'delayed' || !effect) return null
+        return teachRedirect(context, id, effect, 'redirect')
       },
     },
     resolve(context, action) {
@@ -78,18 +82,30 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
         }
         return
       }
-      if (data?.step === 'redirect') {
-        const effect = state.effects.find(effect => effect.type === 'cardPlay'
-          && effect.sourceId === data.sourceId && effect.kind === data.kind)
+      if (data?.step === 'redirect' || data?.step === 'redirectTarget') {
+        const isTargetEffect = data.step === 'redirectTarget'
+        const effect = state.effects.find(effect => effect.sourceId === data.sourceId && effect.kind === data.kind
+          && (data.useId === undefined || effect.useId === data.useId)
+          && (isTargetEffect ? effect.targetChecked && effect.targetId === player.id
+            : effect.type === 'cardPlay' && effect.targets.includes(player.id)))
         const teacher = api.player(state, action.targetIds[0])
-        const card = takeCard(context, player, action.cardIds[0])
+        const card = teachPayments(player).find(card => card.id === action.cardIds[0] && !api.isRed(card))
         if (!effect || !teacher?.alive || !card) return
-        teacher.hand.push(card)
-        effect.targets = effect.targets.map(targetId => targetId === player.id ? teacher.id : targetId)
-        markUsed(context, action.skillId + ':redirect')
+        api.gainHandCards(state, teacher, takeCard(context, player, card.id))
+        effect.damageSourceId = player.id
+        effect.damageSourceTargetId = teacher.id
+        if (isTargetEffect) {
+          effect.teachPreviousTargets = [...(effect.teachPreviousTargets || []), player.id]
+          effect.targetId = teacher.id
+          effect.targetChecked = false
+          delete effect.campusImmune
+          delete effect.campusAnswers
+        } else {
+          effect.targets = effect.targets.map(targetId => targetId === player.id ? teacher.id : targetId)
+        }
         return
       }
-      markUsed(context, action.skillId)
+      markUsedInPlayPhase(context, action.skillId)
       const student = api.player(state, action.targetIds[0])
       const bonus = action.value.startsWith('bonus:')
       const target = api.player(state, bonus ? action.value.slice(6) : action.value)
@@ -103,16 +119,32 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     },
   })
 
+  function teachRedirect(context, id, effect, step) {
+    const { api, state, player } = context
+    if (effect.sourceId === player.id) return null
+    const alreadyTargeted = [...(effect.targets || []), ...(effect.teachPreviousTargets || [])]
+    const targetType = cardDefinitions[effect.kind]?.target
+    if (!effect.targets?.length && ['all', 'allOthers'].includes(targetType)) return null
+    const teachers = api.inOrder(state, player.id).filter(target =>
+      !isStudent(target) && target.id !== effect.sourceId && !alreadyTargeted.includes(target.id))
+    const choices = teachPayments(player).filter(card => !api.isRed(card)).flatMap(card =>
+      teachers.map(teacher => ({ targetIds: [teacher.id], cardIds: [card.id] })))
+    return offer(player, id, choices, '执教：可交给一名老师一张黑色牌，将目标转给该老师。', {
+      step, sourceId: effect.sourceId, kind: effect.kind, useId: effect.useId,
+    })
+  }
+
   register(71, '师道', {
     kind: 'reactive',
+    globalHooks: {
+      cancelTarget: ({ effect }, canceled) => canceled || Boolean(effect.campusImmune),
+    },
     globalEvents: {
-      cardUsed(context, id) {
-        const { api, state, player, subject, targets, kind } = context
-        if ((player.markers.升迁 || 0) < 2 || !(isAttack(kind) || cardDefinitions[kind]?.type === 'trick')) return null
-        const teachers = targets.map(targetId => api.player(state, targetId))
-          .filter(teacher => teacher?.alive && teacher.id !== player.id && !isStudent(teacher))
-        return offer(player, id, targetOptions(teachers), '师道：可消耗 1 点升迁标记，援助一名老师。', {
-          step: 'ask', sourceId: subject.id, kind,
+      beforeTarget({ player, target, kind, effect }, id) {
+        if ((player.markers.升迁 || 0) < 2 || target.id === player.id || isStudent(target)
+          || !(isAttack(kind) || cardDefinitions[kind]?.type === 'trick')) return null
+        return offer(player, id, targetOptions([target]), '师道：可消耗 1 点升迁标记，援助这名老师。', {
+          step: 'ask', sourceId: effect.sourceId, kind, useId: effect.useId,
         })
       },
     },
@@ -128,13 +160,15 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
         skillEffect(teacher, action.skillId, { value: 'draw' }, { ...response, step: 'fallback' }))
         return
       }
-      const effect = state.effects.find(effect => effect.type === 'cardPlay'
-        && effect.sourceId === data.sourceId && effect.kind === data.kind)
+      const effect = state.effects.find(effect => effect.sourceId === data.sourceId && effect.kind === data.kind
+        && (data.useId === undefined || effect.useId === data.useId)
+        && (effect.targetChecked ? effect.targetId === data.teacherId : effect.type === 'cardPlay' && effect.targets.includes(data.teacherId)))
       if (!effect) return
       const answered = effect.campusAnswers ||= []
       if (answered.includes(player.id)) return
       answered.push(player.id)
       if (action.value === 'draw') api.draw(state, player, 2)
+      else if (effect.targetChecked) effect.campusImmune = true
       else effect.targets = effect.targets.filter(targetId => targetId !== player.id)
       const principal = api.player(state, data.principalId)
       if (data.promoted && principal?.alive) {
@@ -146,8 +180,16 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
 
   register(71, '铁腕治校', {
     kind: 'active',
-    note: '当前直接识别原本为杀的手牌。出杀后造成伤害时，出杀者摸两张。',
     actions: ({ player }) => player.markers.升迁 >= 8 ? [{ value: 'school' }] : [],
+    globalEvents: {
+      damageApplied({ state, player, effect }, id) {
+        if (effect.useId === undefined) return null
+        const reward = state.effects.find(next => next.type === 'skillEffect' && next.skillId === id
+          && next.data?.step === 'reward' && next.data.principalId === player.id && next.data.useId === effect.useId)
+        if (reward) reward.data.dealtDamage = true
+        return null
+      },
+    },
     resolve(context, action) {
       const { api, state, player, data } = context
       const id = action.skillId
@@ -160,10 +202,11 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       const principal = api.player(state, data.principalId)
       if (data.step === 'demand') {
         delete player.flags.schoolAttack
-        const options = player.hand.filter(card => isAttack(card.kind)).flatMap(card => (
-          targetOptions(api.inOrder(state, player.id).filter(target => inRange(context, player, target)))
-            .map(option => ({ ...option, cardIds: [card.id] }))
-        ))
+        const targets = api.inOrder(state, player.id).filter(target => inRange(context, player, target))
+        const options = targets.flatMap(target => responseActions(state, player, schoolDemand(player, principal, target))
+          .filter(action => action.type === 'respond' && action.cardId)
+          .map(action => ({ targetIds: [target.id], cardIds: [action.cardId],
+            as: action.as, value: action.skillId })))
         api.queue(state, offer(player, id, options, '铁腕治校：对攻击范围内的一人出杀，否则受到 1 点伤害。', {
           ...data, step: 'strike',
         }), skillEffect(player, id, {}, { ...data, step: 'fallback' }))
@@ -171,19 +214,35 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
         if (!player.flags.schoolAttack) api.damage(state, player, 1, principal.id)
         delete player.flags.schoolAttack
       } else if (data.step === 'reward') {
-        const target = api.player(state, data.targetId)
-        if (target.hp < data.hp) api.draw(state, player, 2)
+        if (data.dealtDamage || (data.useId === undefined && data.hp !== undefined && api.player(state, data.targetId)?.hp < data.hp)) {
+          api.draw(state, player, 2)
+        }
       } else {
         const target = api.player(state, action.targetIds[0])
-        const card = takeCard(context, player, action.cardIds[0])
+        const cardId = action.cardIds[0]
+        const zone = api.findZoneCard(player, cardId)
+        const card = player[zone]?.find(entry => entry.id === cardId)
         if (!target?.alive || !card) return
         player.flags.schoolAttack = true
-        api.discard(state, card)
-        api.queue(state, skillEffect(player, id, {}, { ...data, step: 'reward', targetId: target.id, hp: target.hp }))
-        api.virtualAttack(state, player, target, { element: cardDefinitions[card.kind].element, card })
+        const kind = action.as || card.kind
+        const reward = skillEffect(player, id, {}, { ...data, step: 'reward' })
+        api.queue(state, reward)
+        reward.data.useId = api.virtualAttack(state, player, target, {
+          element: cardDefinitions[kind].element, amount: 1 + Number(Boolean(card.aidFrom)), card, physicalCard: true,
+        })
+        takeCard(context, player, cardId)
+        if (action.as) {
+          const pending = schoolDemand(player, principal, target)
+          onConversion(contextFor(state, player, { card, kind, pending }), { ...action, skillId: action.value }, card)
+        }
       }
     },
   })
+
+  function schoolDemand(player, principal, target) {
+    return { kind: 'attack', playerId: player.id, sourceId: principal.id, targetId: target.id,
+      effect: { sourceId: principal.id, targetId: target.id }, noRecruit: true }
+  }
 
   function contraband(state, api) {
     return {
@@ -207,12 +266,13 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       },
     },
     globalEvents: {
-      cardDiscarded({ player, subject, card }, id) {
-        if (card.kind !== 'contraband') return null
-        if (card.safeDiscard) {
-          delete card.safeDiscard
-          return null
-        }
+      cardEnteredDiscard({ player, subject, card }, id) {
+        if (card.kind !== 'contraband' || card.safeDiscard || !['hand', 'judgment', 'sideCards'].includes(card.fromZone)) return null
+        return skillEffect(subject, id, {}, { step: 'demand', suit: card.suit, ownerId: player.id })
+      },
+      cardDiscarded({ player, subject, card, discardEntryEmitted }, id) {
+        if (discardEntryEmitted || card.kind !== 'contraband' || card.safeDiscard ||
+            !['hand', 'judgment', 'sideCards'].includes(card.fromZone)) return null
         return skillEffect(subject, id, {}, { step: 'demand', suit: card.suit, ownerId: player.id })
       },
     },
@@ -379,10 +439,11 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
   register(74, '文数', {
     kind: 'active',
     transforms({ player, state }, card) {
-      if (!BASIC_FORMS.includes(card.kind)) return []
+      const originalForm = isAttack(card.kind) ? 'attack' : card.kind
+      if (!BASIC_FORMS.includes(originalForm)) return []
       const usage = literacy(player, state.turn)
       if (usage.forms.length >= 2) return []
-      return BASIC_FORMS.filter(kind => kind !== card.kind && !usage.forms.includes(kind))
+      return BASIC_FORMS.filter(kind => kind !== originalForm && !usage.forms.includes(kind))
     },
     onConversion(context, action) {
       const { state, player, api, pending } = context
@@ -447,9 +508,9 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     globalEvents: {
       prepare(context, id) {
         const { player, subject } = context
-        if (subject.id === player.id || inRange(context, player, subject) || !inRange(context, subject, player)) return null
-        return offer(player, id, singleCards(player.hand), '神观：查看该角色的手牌，并可交给其一张手牌。', {
-          step: 'gift', targetId: subject.id, privateCards: subject.hand,
+        if (!player.hand.length || subject.id === player.id || inRange(context, player, subject) || !inRange(context, subject, player)) return null
+        return offer(player, id, [{ value: 'look' }], '神观：可观看该角色的手牌，然后交给其一张手牌。', {
+          step: 'look', targetId: subject.id,
         })
       },
       end(context, id) {
@@ -468,10 +529,19 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       }
       const target = api.player(state, data.targetId)
       if (!target?.alive) return
+      if (data.step === 'look') {
+        const choices = singleCards(player.hand)
+        if (!choices.length) return
+        const gift = { step: 'gift', targetId: target.id }
+        api.queue(state, offer(player, action.skillId, choices, '神观：请选择要交给该角色的一张手牌。', {
+          ...gift, privateCards: [...target.hand], onPass: skillEffect(player, action.skillId, choices[0], gift),
+        }))
+        return
+      }
       if (data.step === 'gift') {
         const card = takeCard(context, player, action.cardIds[0])
         if (card) {
-          target.hand.push(card)
+          api.gainHandCards(state, target, card)
           player.flags.divineLook = target.id
         }
       } else {
@@ -487,7 +557,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     actions(context, id) {
       const { api, state, player } = context
       return targetOptions(api.inOrder(state, player.id)
-        .filter(target => api.ownedCount(target) && unused(context, id + target.id)
+        .filter(target => api.ownedCount(target) && unusedInPlayPhase(context, id + target.id)
           && inRange(context, player, target) && !inRange(context, target, player)))
     },
     resolve(context, action) {
@@ -495,7 +565,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
       const target = api.player(state, action.targetIds[0])
       const card = api.takeOwnedCard(state, target)
       if (card) player.hand.push(card)
-      markUsed(context, action.skillId + target.id)
+      markUsedInPlayPhase(context, action.skillId + target.id)
     },
   })
 
@@ -533,6 +603,6 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unused,
     },
   })
 
-  require('./skills-late-studio')({ register, offer, skillEffect, ownedCards, takeCard, unused,
-    markUsed, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
+  require('./skills-late-studio')({ register, offer, skillEffect, ownedCards, takeCard, unusedInPlayPhase,
+    markUsedInPlayPhase, logSkill, inRange, isStudent, targetOptions, singleCards, cardDefinitions, isAttack })
 }
