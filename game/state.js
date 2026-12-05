@@ -265,22 +265,19 @@ function pendingDamage(state, damageId) {
   return state.effects.find((effect) => effect.damageId === damageId && ['damageReaction', 'dealDamage'].includes(effect.type))
 }
 
-function virtualAttack(state, source, target, { element, amount = 1, card, ignoreArmor = false } = {}) {
+function virtualAttack(state, source, target, { element, amount = 1, card, ignoreArmor = false, physicalCard = false } = {}) {
   if (!source?.alive || !target?.alive || source.id === target.id) return
   const kind = element === 'fire' ? 'fireAttack' : element === 'thunder' ? 'thunderAttack' : 'attack'
-  const effective = card || { kind, suit: null, rank: null }
-  log(state, 'skill', `${source.name}通过技能向${target.name}发起突袭。`, source.id, { kind, targetId: target.id })
-  const useId = state.lastCardUseId = (state.lastCardUseId || 0) + 1
-  queue(state, { type: 'attack', virtual: true, card: effective, kind, sourceId: source.id, targetId: target.id,
-    damageBonus: amount - 1, ignoreArmor, useId })
+  return virtualCard(state, source, kind, [target.id], { card, damageBonus: amount - 1, ignoreArmor, physicalCard })
 }
 
-function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0 } = {}) {
+function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0, ignoreArmor = false, physicalCard = false } = {}) {
   if (!source?.alive) return
-  const effective = card || { kind, suit: null, rank: null }
+  const effective = physicalCard ? card : card ? { ...card } : { kind, suit: null, rank: null }
   const useId = state.lastCardUseId = (state.lastCardUseId || 0) + 1
-  queue(state, { type: 'cardPlay', virtual: true, card: effective, kind, targets: targetIds,
-    sourceId: source.id, damageBonus, converted: skillId || null, useId })
+  queue(state, { type: 'virtualCardUse', virtual: true, physicalCard, card: effective, kind, targets: targetIds,
+    sourceId: source.id, damageBonus, converted: skillId || null, ignoreArmor, useId })
+  return useId
 }
 
 function flip(state, target) {

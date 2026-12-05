@@ -27,6 +27,151 @@ function pass(state, actorId = state.pending.playerId) {
   act(state, actorId, ({ type }) => type === 'pass')
 }
 
+test('月亮取走红桃判定牌并重判，同一判定只发动一次', () => {
+  const state = game(['hero_001', 'hero_013'])
+  const [owner, opponent] = state.players
+  opponent.judgment = [card('skipPlay', 'club', '8', 'moon-delay')]
+  state.deck.push(card('dodge', 'heart', '8', 'moon-redraw'), card('attack', 'heart', '9', 'moon-first'))
+  act(state, owner.id, ({ type }) => type === 'end')
+  assert.equal(state.pending?.skillId, 'hero_001:月亮')
+  act(state, owner.id, ({ value }) => value === 'redraw')
+
+  assert.equal(state.turn.phase, 'play')
+  assert.ok(owner.hand.some(({ id }) => id === 'fixture-moon-first'))
+  assert.ok(state.discard.some(({ id }) => id === 'fixture-moon-redraw'))
+})
+
+test('月亮可用红桃牌交换非红桃判定牌', () => {
+  const state = game(['hero_001', 'hero_013'])
+  const [owner, opponent] = state.players
+  owner.hand = [card('dodge', 'heart', '5', 'moon-payment')]
+  opponent.judgment = [card('skipPlay', 'club', '8', 'moon-delay')]
+  state.deck.push(card('attack', 'spade', '9', 'moon-first'))
+  act(state, owner.id, ({ type }) => type === 'end')
+  assert.equal(state.pending?.skillId, 'hero_001:月亮')
+  act(state, owner.id, ({ cardIds }) => cardIds?.[0] === 'fixture-moon-payment')
+
+  assert.equal(state.turn.phase, 'play')
+  assert.deepEqual(owner.hand.map(({ id }) => id), ['fixture-moon-first'])
+  assert.ok(state.discard.some(({ id }) => id === 'fixture-moon-payment'))
+})
+
+test('起舞以改判后的花色决定是否再次使用刚结算的牌', () => {
+  const state = game(['hero_035', 'hero_025'])
+  const [owner, judge] = state.players
+  owner.hand = [card('drawTwo', 'heart', '5')]
+  judge.hand = [card('dodge', 'heart', 'Q', 'dance-replacement')]
+  state.deck.push(card('attack', 'spade', 'K', 'replay-a'), card('attack', 'club', 'J', 'replay-b'),
+    card('dodge', 'club', '8', 'dance-verdict'), card('attack', 'spade', '6', 'first-a'), card('attack', 'club', '4', 'first-b'))
+
+  act(state, owner.id, ({ cardId }) => cardId === 'fixture-drawTwo')
+  act(state, owner.id, ({ value }) => value === 'judge')
+  assert.equal(state.pending?.skillId, 'hero_025:贤助')
+  act(state, judge.id, ({ cardIds }) => cardIds?.[0] === 'fixture-dance-replacement')
+  assert.deepEqual(owner.hand.map(({ id }) => id), ['fixture-first-b', 'fixture-first-a', 'fixture-replay-b', 'fixture-replay-a'])
+})
+
+test('鸡汤按下家开始逐个判定，并按改判结果结算', () => {
+  const state = game(['hero_005', 'hero_013', 'hero_025'])
+  const [owner, first, judge] = state.players
+  first.hp = 3
+  judge.hand = [card('dodge', 'heart', 'Q', 'soup-replacement')]
+  state.deck.push(card('attack', 'diamond', 'J', 'soup-second'), card('attack', 'club', '8', 'soup-first'))
+
+  act(state, owner.id, ({ skillId }) => skillId === 'hero_005:鸡汤')
+  assert.equal(state.pending?.skillId, 'hero_025:贤助')
+  act(state, judge.id, ({ cardIds }) => cardIds?.[0] === 'fixture-soup-replacement')
+  assert.equal(first.hp, first.maxHp)
+  if (state.pending?.skillId === 'hero_025:贤助') pass(state, judge.id)
+  assert.deepEqual(state.log.filter(({ reason, type, message }) => reason === '鸡汤' && type === 'judge' && message.includes('结果')).map(({ actorId }) => actorId), [first.id, judge.id])
+})
+
+test('反咬判成方块时取得最终判定牌', () => {
+  const state = game(['hero_013', 'hero_017', 'hero_025'])
+  const [source, owner, judge] = state.players
+  owner.hand = [card('attack', 'spade', '5'), card('dodge', 'club', '7')]
+  judge.hand = [card('dodge', 'diamond', 'Q', 'bite-replacement')]
+  state.deck.push(card('attack', 'club', '8', 'bite-verdict'))
+  applyAction(state, source.id, { type: 'force', operation: 'damage', targetId: owner.id, sourceId: source.id }, { hostId: source.id })
+  act(state, owner.id, ({ skillId }) => skillId === 'hero_017:反咬')
+  assert.equal(state.pending?.skillId, 'hero_025:贤助')
+  act(state, judge.id, ({ cardIds }) => cardIds?.[0] === 'fixture-bite-replacement')
+
+  assert.ok(owner.hand.some(({ id }) => id === 'fixture-bite-replacement'))
+  assert.ok(judge.hand.some(({ id }) => id === 'fixture-bite-verdict'))
+})
+
+test('八卦可用改判后的红色判定响应突袭', () => {
+  const state = game(['hero_041', 'hero_007', 'hero_025'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('attack', 'club', '5')]
+  judge.hand = [card('dodge', 'heart', 'Q', 'bagua-replacement')]
+  state.deck.push(card('attack', 'club', '8', 'bagua-verdict'))
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'fixture-attack' && targetIds?.[0] === owner.id)
+  act(state, owner.id, ({ skillId }) => skillId === 'hero_007:八卦')
+  assert.equal(state.pending?.skillId, 'hero_025:贤助')
+  act(state, judge.id, ({ cardIds }) => cardIds?.[0] === 'fixture-bagua-replacement')
+
+  assert.equal(owner.hp, owner.maxHp)
+  assert.equal(state.pending, null)
+})
+
+test('化解按改判后的红桃结果扣减一点体力上限', () => {
+  const state = game(['hero_041', 'hero_002', 'hero_025'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('attack', 'club', '5')]
+  owner.hand = [card('focus', 'club', 'J', 'dissolve-cost')]
+  judge.hand = [card('dodge', 'heart', 'Q', 'dissolve-replacement')]
+  state.deck.push(card('attack', 'club', '8', 'dissolve-verdict'))
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'fixture-attack' && targetIds?.[0] === owner.id)
+  act(state, owner.id, ({ cardId, as }) => cardId === 'fixture-dissolve-cost' && as === 'dodge')
+  assert.equal(state.pending?.skillId, 'hero_025:贤助')
+  act(state, judge.id, ({ cardIds }) => cardIds?.[0] === 'fixture-dissolve-replacement')
+
+  assert.equal(owner.hp, 5)
+  assert.equal(owner.maxHp, 5)
+})
+
+test('白嫖可在出牌阶段选择任意两张 piao 当作急救，并以判定补充新花色', () => {
+  const state = game(['hero_038', 'hero_013'])
+  const [owner] = state.players
+  if (state.pending?.skillId === 'hero_038:白嫖') pass(state, owner.id)
+  owner.hp = 2
+  owner.sideCards = [
+    { ...card('dodge', 'heart', '5', 'piao-heart'), piao: true },
+    { ...card('focus', 'club', 'J', 'piao-club'), piao: true },
+    { ...card('attack', 'spade', '2', 'piao-spade'), piao: true },
+  ]
+  state.deck.push(card('dodge', 'diamond', 'Q', 'piao-verdict'))
+
+  act(state, owner.id, ({ skillId, value, cardIds }) => skillId === 'hero_038:白嫖' && value === 'heal' &&
+    cardIds.includes('fixture-piao-club') && cardIds.includes('fixture-piao-spade'))
+
+  assert.equal(owner.hp, 3)
+  assert.deepEqual(owner.sideCards.map(({ id }) => id), ['fixture-piao-heart', 'fixture-piao-verdict'])
+  assert.ok(state.discard.some(({ id }) => id === 'fixture-piao-club'))
+  assert.ok(state.discard.some(({ id }) => id === 'fixture-piao-spade'))
+})
+
+test('白嫖凑齐四种花色后可以保留 piao', () => {
+  const state = game(['hero_013', 'hero_038'])
+  const [opponent, owner] = state.players
+  if (state.pending?.skillId === 'hero_038:白嫖') pass(state, owner.id)
+  opponent.hand = []
+  owner.hand = [card('dodge', 'heart', '5', 'piao-heart')]
+  owner.sideCards = [
+    { ...card('focus', 'club', 'J', 'piao-club'), piao: true },
+    { ...card('attack', 'spade', '2', 'piao-spade'), piao: true },
+    { ...card('dodge', 'diamond', 'Q', 'piao-diamond'), piao: true },
+  ]
+  act(state, opponent.id, ({ type }) => type === 'end')
+  act(state, owner.id, ({ cardIds }) => cardIds?.[0] === 'fixture-piao-heart')
+  assert.equal(state.pending?.skillId, 'hero_038:白嫖')
+  assert.ok(getLegalActions(state, owner.id).some(({ value }) => value === 'claim'))
+  pass(state, owner.id)
+  assert.equal(owner.sideCards.length, 4)
+})
+
 test('规矩选改判后可用手牌替换本回合判定牌', () => {
   const state = game(['hero_044', 'hero_013'])
   const [owner] = state.players

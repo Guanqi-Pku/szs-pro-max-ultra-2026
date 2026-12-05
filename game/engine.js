@@ -91,7 +91,7 @@ function discardUnfinishedCards(state) {
   const settleCards = (effect) => {
     if (!effect) return
     const byUse = ['cardPlay', 'finishCard', 'recast'].includes(effect.type) && !effect.virtual && !effect.retainCard
-    if (byUse || effect.physicalCard || effect.delayed) putInDiscard(effect.card)
+    if (byUse || effect.physicalCard && !effect.retainCard || effect.delayed) putInDiscard(effect.card)
     if (effect.type === 'judgeCard' || effect.type === 'finishJudgment') putInDiscard(effect.verdict)
     if (effect.type === 'draft') effect.cards.forEach(putInDiscard)
     settleCards(effect.draft)
@@ -270,9 +270,10 @@ function play(state, actor, action) {
 
 function cardPlay(state, effect) {
   const { card, kind, targets, sourceId } = effect
+  const ownsCard = !effect.virtual || effect.physicalCard
   const source = player(state, sourceId)
   if (!source?.alive) {
-    if (!effect.virtual) discard(state, card, { discarded: false })
+    if (ownsCard) discard(state, card, { discarded: false })
     return
   }
   if (isAttack(kind) && !effect.interruptChecked) {
@@ -280,24 +281,25 @@ function cardPlay(state, effect) {
     return
   }
   if (effect.canceled) {
-    if (!effect.virtual) discard(state, card, { discarded: false })
+    if (ownsCard) discard(state, card, { discarded: false })
     return
   }
   // Older saves can have a reforge waiting in the ordinary card-use queue.
   if (kind === 'link' && !targets.length) {
     if (!effect.virtual) queue(state, { ...effect, type: 'recast' })
+    else if (ownsCard) discard(state, card, { discarded: false })
     return
   }
   const definition = cardDefinitions[kind]
   if (definition.type === 'equipment') {
-    if (!effect.virtual) {
+    if (ownsCard) {
       queue(state, { ...effect, type: 'finishCard', retainCard: true })
       putEquipment(state, source, card)
     }
     return
   }
   if (definition.type === 'delayed') {
-    if (effect.virtual) return
+    if (!ownsCard) return
     const target = player(state, targets[0] || sourceId)
     if (!target?.alive || hasDelay(target, kind)) {
       discard(state, card, { discarded: false })
@@ -307,7 +309,7 @@ function cardPlay(state, effect) {
     }
     return
   }
-  if (!effect.virtual) queue(state, { ...effect, type: 'finishCard' })
+  queue(state, { ...effect, type: 'finishCard', retainCard: !ownsCard })
   if (definition.type === 'basic') {
     if (kind === 'heal') {
       const gained = heal(state, source, 1, source.id)
@@ -662,13 +664,21 @@ function respond(state, actor, action) {
   let kind
   let card
   if (action.type === 'skill') {
+    const continuation = { type: 'assistedResponse', pending }
+    queue(state, continuation)
     const resolved = resolveSkill(contextFor(state, actor, { pending }), action)
-    if (resolved === 'handled') return
-    if (resolved) kind = typeof resolved === 'string' ? resolved : pending.kind === 'rescue' ? 'heal' : pending.kind
-    else {
-      state.pending = pending
+    if (!resolved || resolved === 'handled') {
+      const index = state.effects.indexOf(continuation)
+      if (index >= 0) state.effects.splice(index, 1)
+      if (!resolved) state.pending = pending
       return
     }
+    kind = typeof resolved === 'string' ? resolved : pending.kind === 'rescue' ? 'heal' : pending.kind
+    const agent = actor.sideCards.find((item) => item.campusAgent && action.cardIds?.includes(item.id))
+    card = agent ? { ...agent } : { kind, suit: null, rank: null }
+    Object.assign(continuation, { kind, card })
+    event(state, 'cardResponded', actor, { pending, card, kind, action, virtual: true })
+    return
   } else if (action.type !== 'pass') {
     if (action.equipment === 'shield') {
       api.beginJudgment(state, actor, '折射盾', { type: 'finishShield', pending: { ...pending, usedArmor: true } })
@@ -740,6 +750,7 @@ function previewDamage(state, effect) {
   let target = player(state, effect.targetId)
   if (!target?.alive) return
   const next = { ...effect, type: 'damageReaction', damageId: state.lastDamageId = (state.lastDamageId || 0) + 1 }
+  if (next.damageSourceId && next.damageSourceTargetId === next.targetId) next.sourceId = next.damageSourceId
   if (!next.healthLoss) {
     const targetId = modifyGlobal('redirectDamage', contextFor(state, target, damageDetails(state, next, target)), target.id)
     const redirect = player(state, targetId)
@@ -750,9 +761,8 @@ function previewDamage(state, effect) {
     }
   }
   if (target.flags.ghost) return
-  const source = player(state, effect.sourceId)
   const details = damageDetails(state, next, target)
-  if (modify('healthLoss', contextFor(state, target, details), false) || modify('healthLoss', contextFor(state, source, details), false)) {
+  if (modify('healthLoss', contextFor(state, target, details), false) || modify('healthLoss', contextFor(state, details.source, details), false)) {
     next.healthLoss = true
   }
   queue(state, next)
@@ -936,6 +946,21 @@ function resolveEffect(state, effect) {
       }
       break
     }
+    case 'virtualCardUse': {
+      const source = player(state, effect.sourceId)
+      const definition = cardDefinitions[effect.kind]
+      if (!source?.alive || !definition || !effect.physicalCard && ['equipment', 'delayed'].includes(definition.type)) {
+        if (effect.physicalCard) discard(state, effect.card, { discarded: false })
+        break
+      }
+      const playEffect = { ...effect, type: 'cardPlay' }
+      queue(state, playEffect)
+      log(state, 'play', `${source.name}视为使用了${definition.name}。`, source.id,
+        { card: effect.card, kind: effect.kind, targetIds: effect.targets, skillId: effect.converted, virtual: true })
+      event(state, 'cardUsed', source, { card: effect.card, kind: effect.kind, targets: effect.targets, effect: playEffect })
+      source.flags.previousCard = { suit: effect.card.suit, rank: effect.card.rank, kind: effect.kind }
+      break
+    }
     case 'cardPlay': cardPlay(state, effect); break
     case 'recast':
       discard(state, effect.card, { discarded: false })
@@ -967,7 +992,7 @@ function resolveEffect(state, effect) {
           log(state, 'judge', `${subject.name}的判定结果为 ${verdict.name} ${verdict.rank}。`, subject.id, { card: verdict, reason })
           event(state, 'judged', subject, { card: verdict })
         }
-        discard(state, verdict)
+        discard(state, verdict, { discarded: false })
       }
       break
     }
@@ -975,7 +1000,9 @@ function resolveEffect(state, effect) {
     case 'finishShield': {
       const actor = player(state, effect.pending.playerId)
       if (actor?.alive && effect.verdict && isRed(effect.verdict)) {
-        checkResponseInterrupt(state, actor, effect.pending, 'dodge')
+        const card = { kind: 'dodge', suit: null, rank: null }
+        queue(state, { type: 'assistedResponse', pending: effect.pending, kind: 'dodge', card })
+        event(state, 'cardResponded', actor, { pending: effect.pending, card, kind: 'dodge', virtual: true })
       } else queue(state, { type: 'resumePending', pending: effect.pending })
       break
     }

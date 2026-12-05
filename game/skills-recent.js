@@ -9,7 +9,6 @@ module.exports = ({ register, offer, skillEffect }) => {
   const take = (c, id) => c.api.removeZoneCard(c.state, c.player, c.api.findZoneCard(c.player, id), id)
   const discard = (c, card) => c.api.discard(c.state, card)
   const give = (c, p, ...cards) => c.api.gainHandCards(c.state, p, ...cards)
-  const judges = (c, name) => c.api.judge(c.state, c.player, name)
   const stack = (c, flag) => c.player.sideCards.filter((card) => card[flag])
 
   register(56, '蛰伏', {
@@ -98,7 +97,20 @@ module.exports = ({ register, offer, skillEffect }) => {
   })
   register(57, '爱信不信', {
     kind: 'active',
-    note: '当前自动支持主动出牌的质疑轮次，回合外声明仍由房主裁定。',
+    hooks: {
+      canUseCard(c, allowed) {
+        const blocked = c.player.flags.bluffBlocked
+        return allowed && !(blocked?.turn === c.state.turn.number && blocked.kind === c.kind)
+      },
+    },
+    responses(c, id) {
+      if (!ready(c, id) || !c.player.hand.length) return []
+      const { kind, targetId } = c.pending
+      let declarations = [kind]
+      if (kind === 'attack') declarations = Object.keys(cardDefinitions).filter(isAttack)
+      if (kind === 'rescue') declarations = targetId === c.player.id ? ['heal', 'focus'] : ['heal']
+      return c.player.hand.flatMap((card) => declarations.map((value) => ({ value, cardIds: [card.id] })))
+    },
     actions(c, id) {
       if (!ready(c, id) || !c.player.hand.length) return []
       const { targetSets } = require('./actions')
@@ -111,20 +123,28 @@ module.exports = ({ register, offer, skillEffect }) => {
       const { state, player, api } = c
       if (!c.data?.bluff) {
         use(c, a.skillId)
-        const bluff = { card: take(c, a.cardIds[0]), kind: a.value, sourceId: player.id, targets: a.targetIds, order: others(c).map((p) => p.id) }
+        const bluff = {
+          card: take(c, a.cardIds[0]), kind: a.value, sourceId: player.id, targets: a.targetIds,
+          response: c.pending, order: others(c).map((p) => p.id),
+        }
         if (!bluff.card) return
         api.log(state, 'skill', `${player.name}声明一张${cardDefinitions[bluff.kind].name}。`, player.id)
         nextBluff(c, a.skillId, bluff)
-        return
+        return c.pending ? 'handled' : undefined
       }
       const { bluff } = c.data
       if (a.value === 'continue') { nextBluff(c, a.skillId, bluff); return }
       api.log(state, 'reveal', `质疑翻开了${bluff.card.name}。`, player.id, { card: bluff.card })
       if (bluff.kind === bluff.card.kind) {
-        resolveBluff(c, bluff)
+        resolveBluff(c, a.skillId, bluff)
         api.loseHp(state, player, 1)
       } else {
-        discard(c, bluff.card)
+        const source = api.player(state, bluff.sourceId)
+        if (source?.alive && state.turn.playerId !== source.id) {
+          source.flags.bluffBlocked = { turn: state.turn.number, kind: bluff.kind }
+        }
+        if (bluff.response) api.queue(state, { type: 'resumePending', pending: bluff.response })
+        api.discard(state, bluff.card, { discarded: false })
         api.draw(state, player, 1)
       }
     },
@@ -132,19 +152,26 @@ module.exports = ({ register, offer, skillEffect }) => {
   function nextBluff(c, id, bluff) {
     const next = bluff.order.shift()
     const peer = c.api.player(c.state, next)
-    if (!next) { resolveBluff(c, bluff); return }
+    if (!next) { resolveBluff(c, id, bluff); return }
     if (!peer?.alive) { nextBluff(c, id, bluff); return }
     const host = c.api.player(c.state, bluff.sourceId)
     c.api.queue(c.state, offer(peer, id, [{ value: 'challenge' }], `是否质疑${host.name}声明的${cardDefinitions[bluff.kind].name}？`,
       { bluff, onPass: skillEffect(host, id, { value: 'continue' }, { bluff }) }))
   }
-  function resolveBluff(c, bluff) {
+  function resolveBluff(c, id, bluff) {
+    const { api, state } = c
+    const source = api.player(state, bluff.sourceId)
+    if (bluff.response) {
+      const { response, card, kind } = bluff
+      api.queue(state, { type: 'skillEvent', name: 'cardResponded', playerId: source.id, pending: response, card, kind },
+        { type: 'assistedResponse', pending: response, kind, card, physicalCard: true })
+      return
+    }
     if (isAttack(bluff.kind)) c.state.turn.attacks++
     c.state.turn.plays++
-    const bonus = isAttack(bluff.kind) && c.api.player(c.state, bluff.sourceId)?.flags.focus || 0
-    if (bonus) c.api.player(c.state, bluff.sourceId).flags.focus = 0
-    c.api.virtualCard(c.state, c.api.player(c.state, bluff.sourceId), bluff.kind, bluff.targets, { card: bluff.card, damageBonus: bonus })
-    discard(c, bluff.card)
+    const bonus = isAttack(bluff.kind) ? source.flags.focus || 0 : 0
+    if (bonus) source.flags.focus = 0
+    api.virtualCard(state, source, bluff.kind, bluff.targets, { card: bluff.card, skillId: id, damageBonus: bonus, physicalCard: true })
   }
   register(58, '舞王', {
     kind: 'reactive',
@@ -364,10 +391,15 @@ module.exports = ({ register, offer, skillEffect }) => {
         skillEffect(c.player, id, {}, { suit: c.card.suit }) : null,
     },
     note: '原文将颜色和花色混写，按判定牌与失去牌的颜色一致解释。',
-    resolve(c) {
-      const card = judges(c, '脊梁')
-      if (card && isRed(card) === isRed({ suit: c.data.suit })) give(c, c.player, card)
-      else discard(c, card)
+    resolve(c, a) {
+      if (a.value !== 'verdict') {
+        c.api.beginJudgment(c.state, c.player, '脊梁', skillEffect(c.player, a.skillId, { value: 'verdict' }, c.data))
+        return
+      }
+      const { verdict, suit } = c.data
+      if (verdict && isRed(verdict) === isRed({ suit })) {
+        give(c, c.player, c.api.removeCard(c.state.discard, verdict.id))
+      }
     },
   })
   function brilliant(c, id) {
@@ -512,8 +544,9 @@ module.exports = ({ register, offer, skillEffect }) => {
         for (const card of stack(c, 'hair')) discard(c, take(c, card.id))
         return
       }
-      const card = judges(c, '生发')
+      const card = c.api.takeTop(c.state)
       if (!card) return
+      c.api.log(c.state, 'reveal', `${c.player.name}为生发翻开${card.name} ${card.rank}。`, c.player.id, { card })
       const count = rankValue(card)
       discard(c, card)
       for (let i = 0; i < count; i++) {

@@ -156,6 +156,35 @@ test('虚拟 Agent 铁索只能指定目标，不能拿来重铸', () => {
   assert.ok(links.every(({ targetIds }) => targetIds.length > 0))
 })
 
+test('虚拟 Agent 桃触发升迁，实体 Agent 仍留在武将牌旁', () => {
+  const state = game(['hero_077', 'hero_071'])
+  const [owner, principal] = state.players
+  owner.hp--
+  owner.hand = [card('heal')]
+  act(state, owner, (action) => action.skillId === 'hero_077:Vibe Research' && action.value === 'register')
+  const before = principal.markers.升迁 || 0
+  act(state, owner, (action) => action.skillId === 'hero_077:Vibe Research' && action.value === 'use')
+  assert.equal(owner.hp, owner.maxHp)
+  assert.equal(principal.markers.升迁, before + 1)
+  assert.equal(owner.sideCards.find(({ id }) => id === 'heal')?.exhausted, true)
+  assert.equal(state.discard.some(({ id }) => id === 'heal'), false)
+})
+
+test('虚拟 Agent 闪也触发升迁和应答结算', () => {
+  const state = game(['hero_007', 'hero_077', 'hero_071'], 'free')
+  const [source, owner, principal] = state.players
+  source.hand = [card('attack')]
+  owner.hand = []
+  owner.sideCards = [{ ...card('dodge'), campusAgent: true, public: true }]
+  principal.hand = []
+  act(state, source, (action) => action.cardId === 'attack' && action.targetIds[0] === owner.id)
+  const before = principal.markers.升迁 || 0
+  act(state, owner, (action) => action.skillId === 'hero_077:Vibe Research' && action.value === 'respond')
+  assert.equal(owner.hp, owner.maxHp)
+  assert.equal(principal.markers.升迁, before + 1)
+  assert.equal(owner.sideCards.find(({ id }) => id === 'dodge')?.exhausted, true)
+})
+
 test('旧存档的无目标实体铁索继续按重铸处理', () => {
   const state = game(['hero_024', 'hero_007'])
   const [source] = state.players

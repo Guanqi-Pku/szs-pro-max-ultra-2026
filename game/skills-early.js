@@ -8,7 +8,6 @@ module.exports = ({ register, offer, skillEffect }) => {
   const get = (c, a) => c.api.player(c.state, a.targetIds?.[0] || c.data?.targetId)
   const take = (c, id) => c.api.removeZoneCard(c.state, c.player, 'hand', id)
   const trash = (c, card) => c.api.discard(c.state, card)
-  const judge = (c, name, target = c.player) => c.api.judge(c.state, target, name)
   const transfer = (c, target, ...cards) => c.api.gainHandCards(c.state, target, ...cards)
   const automatic = (id, handler, name, kind = 'passive') => ({
     kind, events: { [name]: (c) => skillEffect(c.player, id) }, resolve: handler,
@@ -19,25 +18,57 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(1, '玩乐', { kind: 'active', transforms: (c, card) => card.suit === 'diamond' ? ['skipPlay'] : [] })
   register(1, '月亮', {
     kind: 'reactive',
-    note: '当前自动结算黑桃 Q 的体力流失。交换判定牌和重新判定由房主裁定。',
     globalEvents: {
-      judged: (c, id) => c.card.suit === 'spade' && c.card.rank === 'Q' ?
+      judgmentRevealed(c, id) {
+        const judgment = moonJudgment(c.state, c.judgmentId)
+        if (!judgment || judgment.moonOwners?.includes(c.player.id)) return null
+        const options = []
+        if (moonCard(c.card)) options.push({ value: 'redraw', label: '月亮：获得此牌并重新判定' })
+        if (c.card.suit !== 'heart') {
+          for (const card of [...c.player.hand, ...c.player.equipment].filter(moonCard)) options.push({ cardIds: [card.id] })
+        }
+        return offer(c.player, id, options, '可获得判定牌并重新判定，或用牌交换当前判定牌。', { judgmentId: c.judgmentId, cards: [c.card] })
+      },
+      judged: (c, id) => blackQueen(c.card) ?
         skillEffect(c.player, id, {}, { targetId: c.subject.id }) : null,
     },
-    resolve(c) {
-      const target = get(c, {})
-      if (target?.alive) c.api.loseHp(c.state, target, 2)
+    resolve(c, a) {
+      if (c.data.judgmentId == null) {
+        const target = get(c, {})
+        if (target?.alive) c.api.loseHp(c.state, target, 2)
+        return
+      }
+      const judgment = moonJudgment(c.state, c.data.judgmentId)
+      const previous = judgment?.verdict
+      if (!previous || judgment.moonOwners?.includes(c.player.id)) return
+      if (a.value === 'redraw' ? !moonCard(previous) : previous.suit === 'heart') return
+      const cardId = a.cardIds?.[0]
+      const zone = c.api.findZoneCard(c.player, cardId)
+      const payment = ['hand', 'equipment'].includes(zone) ? c.player[zone].find((card) => card.id === cardId) : null
+      if (a.value !== 'redraw' && (!payment || !moonCard(payment))) return
+      judgment.verdict = a.value === 'redraw' ? c.api.takeTop(c.state) : c.api.removeZoneCard(c.state, c.player, zone, cardId)
+      judgment.moonOwners = [...(judgment.moonOwners || []), c.player.id]
+      c.api.log(c.state, 'reveal', `${c.player.name}发动月亮改变了判定牌。`, c.player.id, { card: judgment.verdict })
+      if (a.value === 'redraw') {
+        // Re-open the reveal window with the new card and invalidate offers made for the original reveal.
+        c.state.effects = c.state.effects.filter((effect) => effect.type !== 'skillOffer' || effect.data.judgmentId !== judgment.judgmentId)
+        if (judgment.verdict) c.api.queue(c.state, { type: 'skillEvent', name: 'judgmentRevealed', playerId: judgment.playerId, card: judgment.verdict, judgmentId: judgment.judgmentId })
+      }
+      transfer(c, c.player, previous)
     },
   })
+  const blackQueen = (card) => card.suit === 'spade' && card.rank === 'Q'
+  const moonCard = (card) => card.suit === 'heart' || blackQueen(card)
+  const moonJudgment = (state, id) => state.effects.find((effect) => effect.type === 'finishJudgment' && effect.judgmentId === id)
+
   register(2, '化解', {
     kind: 'reactive',
     transforms: (c) => ['dodge', 'counter'].includes(c.pending?.kind) ? [c.pending.kind] : [],
     onConversion(c, a, card) {
       if (card.suit === 'heart') return
-      const verdict = judge(c, '化解')
-      if (verdict?.suit === 'heart' && c.player.maxHp > 2) c.api.changeMaxHp(c.state, c.player, -1)
-      trash(c, verdict)
+      c.api.beginJudgment(c.state, c.player, '化解', skillEffect(c.player, a.skillId))
     },
+    resolve(c) { if (c.data.verdict?.suit === 'heart' && c.player.maxHp > 2) c.api.changeMaxHp(c.state, c.player, -1) },
   })
   register(2, '牌上限', { kind: 'passive', hooks: { handLimit: (c) => c.player.maxHp * 2 } })
   register(3, '贴贴', {
@@ -87,13 +118,20 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(5, '鸡汤', {
     kind: 'active', actions: (c, id) => ready(c, id) ? [{}] : [],
     resolve(c, a) {
-      use(c, a.skillId)
-      for (const target of others(c)) {
-        const verdict = judge(c, '鸡汤', target)
-        if (verdict && isRed(verdict)) c.api.heal(c.state, target, 1)
-        if (verdict && !isRed(verdict)) c.api.damage(c.state, target, 1)
-        trash(c, verdict)
+      if (a.value === 'judge') {
+        const target = get(c, a)
+        if (target?.alive) c.api.beginJudgment(c.state, target, '鸡汤', skillEffect(c.player, a.skillId, { value: 'verdict' }, c.data))
+        return
       }
+      if (a.value === 'verdict') {
+        const target = get(c, a)
+        if (!target?.alive || !c.data.verdict) return
+        if (isRed(c.data.verdict)) c.api.heal(c.state, target, 1)
+        else c.api.damage(c.state, target, 1)
+        return
+      }
+      use(c, a.skillId)
+      c.api.queue(c.state, ...others(c).map((target) => skillEffect(c.player, a.skillId, { value: 'judge' }, { targetId: target.id })))
     },
   })
   register(5, '秃头', { kind: 'passive', hooks: { handLimit: () => 1 } })
@@ -153,11 +191,13 @@ module.exports = ({ register, offer, skillEffect }) => {
       (c.pending.kind === 'dodge' || (c.pending.kind === 'attack' && c.state.turn.playerId !== c.player.id)) &&
       c.pending.failedSkills?.[id] !== true ? [{}] : [],
     resolve(c, a) {
-      const card = judge(c, '八卦')
-      const success = card && isRed(card)
-      trash(c, card)
-      if (!success) c.pending.failedSkills = { ...c.pending.failedSkills, [a.skillId]: true }
-      return Boolean(success)
+      if (a.value !== 'verdict') {
+        c.api.beginJudgment(c.state, c.player, '八卦', skillEffect(c.player, a.skillId, { value: 'verdict' }, { pending: c.pending }))
+        return 'handled'
+      }
+      const { verdict, pending } = c.data
+      if (verdict && isRed(verdict)) c.api.queue(c.state, { type: 'assistedResponse', pending, kind: pending.kind })
+      else c.api.queue(c.state, { type: 'resumePending', pending: { ...pending, failedSkills: { ...pending.failedSkills, [a.skillId]: true } } })
     },
   })
   register(7, '估分', {
@@ -424,16 +464,19 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'reactive',
     events: { afterDamage: (c, id) => offer(c.player, id, [{}], '判定并结算反咬。', { targetId: c.source?.id }) },
     resolve(c, a) {
+      if (a.value !== 'verdict') {
+        c.api.beginJudgment(c.state, c.player, '反咬', skillEffect(c.player, a.skillId, { value: 'verdict' }, c.data))
+        return
+      }
       const target = get(c, a)
-      const card = judge(c, '反咬')
+      const card = c.data.verdict
       if (!card) return
       if (card.suit === 'heart') c.api.heal(c.state, c.player, 1)
-      if (card.suit === 'diamond') { transfer(c, c.player, card); return }
+      if (card.suit === 'diamond') transfer(c, c.player, c.api.removeCard(c.state.discard, card.id))
       if (card.suit === 'spade' && target?.alive && target.id !== c.player.id) {
         c.api.damage(c.state, target, 1, c.player.id, { retaliated: true })
       }
       if (card.suit === 'club' && target?.alive) trash(c, c.api.takeOwnedCard(c.state, target))
-      trash(c, card)
     },
   })
   register(18, '统筹', {

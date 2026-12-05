@@ -196,3 +196,124 @@ test('神观先确认发动，再展示手牌并完成赠牌', () => {
   assert.ok(subject.hand.some(({ id }) => id === gift.id))
   assert.equal(seer.hand.length, 0)
 })
+
+test('执教可以在同一回合转移两张牌并承担其造成的伤害', () => {
+  let state = game('hero_013', 'hero_071', 'hero_076')
+  const [source, principal, teacher] = state.players
+  source.equipment = [card('repeater', 'spade', 'A')]
+  source.hand = [card('attack', 'diamond', '4', 'first-attack'), card('attack', 'diamond', '5', 'second-attack')]
+  principal.hand = [card('duel', 'club', '8', 'gift-one'), card('duel', 'spade', '9', 'gift-two')]
+  teacher.hand = []
+  teacher.maxHp = teacher.hp = 6
+  const before = principal.hp
+  for (const attackId of ['audit-first-attack', 'audit-second-attack']) {
+    choose(state, source.id, ({ cardId, targetIds }) => cardId === attackId && targetIds.includes(principal.id))
+    state = JSON.parse(JSON.stringify(state))
+    choose(state, principal.id, ({ skillId, targetIds }) => skillId === 'hero_071:执教' && targetIds.includes(teacher.id))
+    settle(state)
+    const hit = state.log.findLast(({ type, amount }) => type === 'damage' && amount > 0)
+    assert.equal(hit.actorId, principal.id)
+    assert.equal(hit.targetId, teacher.id)
+  }
+  assert.equal(state.players[1].hp, before)
+  assert.equal(state.players[2].hp, 2)
+  assert.deepEqual(state.players[2].hand.map(({ id }) => id), ['audit-gift-one', 'audit-gift-two'])
+})
+
+test('铁腕治校按实际伤害奖励出杀者，即使目标随即恢复体力', () => {
+  const state = game('hero_071', 'hero_013', 'hero_017')
+  const [principal, attacker, target] = state.players
+  principal.markers.升迁 = 8
+  principal.hand = []
+  target.hand = []
+  attacker.hand = [card('attack', 'diamond', '4')]
+  state.deck = [card('duel', 'club', '6', 'draw-one'), card('duel', 'club', '7', 'draw-two'), card('dodge', 'heart', '8', 'verdict')]
+  choose(state, principal.id, ({ skillId }) => skillId === 'hero_071:铁腕治校')
+  choose(state, attacker.id, ({ skillId, targetIds }) => skillId === 'hero_071:铁腕治校' && targetIds.includes(target.id))
+  let recovered = false
+  settle(state, (pending, choices) => {
+    if (pending.skillId !== 'hero_017:反咬' || recovered) return null
+    recovered = true
+    return choices.find(({ type }) => type === 'skill')
+  })
+  assert.equal(recovered, true)
+  assert.deepEqual(attacker.hand.map(({ id }) => id).sort(), ['audit-draw-one', 'audit-draw-two'])
+})
+
+test('铁腕治校允许可合法转化的牌作为杀，并消耗转化次数', () => {
+  const state = game('hero_071', 'hero_074', 'hero_013')
+  const [principal, attacker, target] = state.players
+  principal.markers.升迁 = 8
+  principal.hand = []
+  target.hand = []
+  const original = card('dodge', 'diamond', '4')
+  attacker.hand = [original]
+  choose(state, principal.id, ({ skillId }) => skillId === 'hero_071:铁腕治校')
+  choose(state, attacker.id, ({ as, cardIds, targetIds }) => as === 'attack'
+    && cardIds.includes(original.id) && targetIds.includes(target.id))
+  settle(state)
+  assert.deepEqual(attacker.flags.literacy.forms, ['attack'])
+  assert.ok(state.discard.some(({ id }) => id === original.id))
+})
+
+test('铁腕治校的两张牌交给出杀者，即使执教改变了伤害来源', () => {
+  const state = game('hero_071', 'hero_013', 'hero_005')
+  const [principal, attacker, teacher] = state.players
+  principal.markers.升迁 = 8
+  principal.hand = [card('duel', 'club', '8')]
+  attacker.hand = [card('attack', 'diamond', '4')]
+  teacher.hand = []
+  choose(state, principal.id, ({ skillId }) => skillId === 'hero_071:铁腕治校')
+  choose(state, attacker.id, ({ skillId, targetIds }) => skillId === 'hero_071:铁腕治校' && targetIds.includes(principal.id))
+  choose(state, principal.id, ({ skillId, targetIds }) => skillId === 'hero_071:执教' && targetIds.includes(teacher.id))
+  settle(state)
+  assert.equal(attacker.hand.length, 2)
+  assert.ok(state.log.some(({ type, actorId, targetId }) => type === 'damage' && actorId === principal.id && targetId === teacher.id))
+})
+
+test('铁腕治校用掉最后一张手牌时，跑步先于该杀生效', () => {
+  const state = game('hero_071', 'hero_054', 'hero_013')
+  const [principal, runner, target] = state.players
+  principal.markers.升迁 = 8
+  principal.hand = target.hand = []
+  const strike = card('attack', 'spade', '3')
+  runner.hand = [strike]
+  const cursor = state.lastLogId
+  choose(state, principal.id, ({ skillId }) => skillId === 'hero_071:铁腕治校')
+  choose(state, runner.id, ({ skillId, targetIds }) => skillId === 'hero_071:铁腕治校' && targetIds.includes(target.id))
+  settle(state)
+  const events = state.log.filter(({ id }) => id > cursor)
+  const run = events.find(({ type, actorId, count }) => type === 'draw' && actorId === runner.id && count === runner.maxHp)
+  const hit = events.find(({ type, actorId, targetId }) => type === 'damage' && actorId === runner.id && targetId === target.id)
+  assert.ok(run && hit && run.id < hit.id)
+  assert.ok(state.discard.some(({ id }) => id === strike.id))
+})
+
+test('执教的黑色费用可以交出装备区内的牌', () => {
+  const state = game('hero_013', 'hero_071', 'hero_005')
+  const [source, principal, teacher] = state.players
+  const strike = card('attack', 'diamond', '4')
+  const equipment = card('badge', 'club', '8')
+  source.hand = [strike]
+  principal.hand = teacher.hand = []
+  principal.equipment = [equipment]
+  choose(state, source.id, ({ cardId, targetIds }) => cardId === strike.id && targetIds.includes(principal.id))
+  choose(state, principal.id, ({ skillId, cardIds }) => skillId === 'hero_071:执教' && cardIds.includes(equipment.id))
+  settle(state)
+  assert.equal(principal.equipment.length, 0)
+  assert.ok(teacher.hand.some(({ id }) => id === equipment.id))
+})
+
+test('执教的红色费用可以弃置装备区内的牌', () => {
+  const state = game('hero_071', 'hero_013', 'hero_005')
+  const [principal, student, target] = state.players
+  const equipment = card('badge', 'heart', '8')
+  principal.hand = target.hand = []
+  principal.equipment = [equipment]
+  choose(state, principal.id, ({ skillId, cardIds, targetIds, value }) => skillId === 'hero_071:执教'
+    && cardIds.includes(equipment.id) && targetIds.includes(student.id) && value === target.id)
+  settle(state)
+  assert.equal(principal.equipment.length, 0)
+  assert.ok(state.discard.some(({ id }) => id === equipment.id))
+  assert.equal(target.hp, target.maxHp - 1)
+})

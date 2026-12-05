@@ -191,14 +191,16 @@ module.exports = ({ register, offer, skillEffect }) => {
     resolve(context, action) {
       const { api, state, player, data, pending } = context
       if (data?.step === 'refresh') {
+        api.beginJudgment(state, player, '任怨', skillEffect(player, action.skillId, {}, { step: 'verdict' }))
+        return
+      }
+      if (data?.step === 'verdict') {
         const exhausted = player.equipment.filter(card => card.exhausted)
-        const judge = api.judge(state, player, '任怨')
-        if (!judge || api.rankValue(judge) <= 2 * exhausted.length) {
+        if (!data.verdict || api.rankValue(data.verdict) <= 2 * exhausted.length) {
           for (const card of exhausted) api.discard(state, take(context, player, card.id))
         } else {
           for (const card of exhausted) delete card.exhausted
         }
-        api.discard(state, judge)
         return
       }
       const card = player.equipment.find(card => card.id === action.cardIds[0])
@@ -216,18 +218,24 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'passive',
     note: '装备牌离开本人区域或被弃置时公开并摸牌。',
     events: {
+      handLost({ player, card, api, state }, id) {
+        if (card.type !== 'equipment' || api.findZoneCard(player, card.id)) return null
+        const play = upcomingCard(state, { sourceId: player.id, cardId: card.id })
+        if (cardDefinitions[play?.kind]?.type === 'equipment') return null
+        return skillEffect(player, id, {}, { card })
+      },
       equipmentLost({ player, card }, id) {
         return skillEffect(player, id, {}, { card })
       },
       cardDiscarded({ player, card }, id) {
-        return card.type === 'equipment' && card.fromZone !== 'equipment'
+        return card.type === 'equipment' && !['hand', 'equipment'].includes(card.fromZone)
           ? skillEffect(player, id, {}, { card }) : null
       },
     },
     resolve({ api, state, player, data }) {
       const card = data.card
       api.log(state, 'skill', player.name + '因报酬展示 ' + card.name + '。', player.id, { card })
-      api.draw(state, player, api.equipCards(player, card.slot).length ? 1 : 2)
+      api.draw(state, player, player.equipment.some((item) => item.slot === card.slot) ? 1 : 2)
     },
   })
 
@@ -272,14 +280,18 @@ module.exports = ({ register, offer, skillEffect }) => {
     resolve(context, action) {
       const { api, state, player, data } = context
       const target = api.player(state, data.targetId)
-      api.discard(state, take(context, player, action.cardIds[0]))
-      const judge = api.judge(state, player, '名医')
-      if (judge && api.isRed(judge)) api.heal(state, target, 1, player.id)
-      else if (judge) {
+      if (action.value !== 'verdict') {
+        const cost = take(context, player, action.cardIds[0])
+        if (!cost) return
+        api.discard(state, cost)
+        api.beginJudgment(state, player, '名医', skillEffect(player, action.skillId, { value: 'verdict' }, data))
+        return
+      }
+      if (data.verdict && api.isRed(data.verdict)) api.heal(state, target, 1, player.id)
+      else if (data.verdict) {
         api.draw(state, player, 1)
         api.draw(state, target, 1)
       }
-      api.discard(state, judge)
     },
   })
 
@@ -429,15 +441,18 @@ module.exports = ({ register, offer, skillEffect }) => {
           ? skillEffect(player, id, {}, { sourceId: subject.id, cardId: card.id }) : null
       },
     },
-    resolve({ api, state, player, data }) {
+    resolve({ api, state, player, data }, action) {
       const effect = upcomingCard(state, data)
       if (!effect) return
-      const judge = api.judge(state, player, '冷漠')
-      if (judge && api.isRed(judge) !== api.isRed(effect.card)) {
-        state.effects.splice(state.effects.indexOf(effect), 1)
-        if (!effect.virtual) api.discard(state, effect.card)
+      if (action.value !== 'verdict') {
+        const source = api.player(state, effect.sourceId)
+        api.beginJudgment(state, source, '冷漠', skillEffect(player, action.skillId, { value: 'verdict' }, data))
+        return
       }
-      api.discard(state, judge)
+      if (data.verdict && api.isRed(data.verdict) !== api.isRed(effect.card)) {
+        state.effects.splice(state.effects.indexOf(effect), 1)
+        if (!effect.virtual) api.discard(state, effect.card, { discarded: false })
+      }
     },
   })
 
@@ -568,17 +583,18 @@ module.exports = ({ register, offer, skillEffect }) => {
     globalEvents: {
       beforeDamage({ source, target, player, effect }, id) {
         const count = Number(source?.id === player.id) + Number(target.id === player.id)
-        return count ? skillEffect(player, id, { value: count }, { damageId: effect.damageId }) : null
+        return count ? skillEffect(player, id, { value: 'judge' }, { damageId: effect.damageId, count }) : null
       },
     },
     resolve(context, action) {
       const { api, state, player, data } = context
       const effect = api.pendingDamage(state, data.damageId)
       if (!effect) return
-      for (let index = 0; index < action.value; index++) {
-        const judge = api.judge(state, player, '火候')
-        if (judge) effect.amount += api.isRed(judge) ? -1 : 1
-        api.discard(state, judge)
+      if (action.value === 'verdict' && data.verdict) effect.amount += api.isRed(data.verdict) ? -1 : 1
+      if (data.count > 0) {
+        api.beginJudgment(state, player, '火候', skillEffect(player, action.skillId, { value: 'verdict' },
+          { damageId: data.damageId, count: data.count - 1 }))
+        return
       }
       if (player.sideCards.filter(card => card.poison).length < 3) {
         api.queue(state, offer(player, 'hero_055:下毒', [{ value: 'prepare' }], '火候已结算，是否发动下毒？'))

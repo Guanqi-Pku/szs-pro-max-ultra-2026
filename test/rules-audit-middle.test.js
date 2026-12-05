@@ -273,3 +273,139 @@ test('变换移去方块时，首个目标私下决定补入后的发型牌堆�
   assert.equal(owner.sideCards[0].hidden, true)
   assert.equal(state.pending?.kind, 'dodge')
 })
+
+test('名医以改判后的红牌回复受伤角色的体力', () => {
+  const state = game(['hero_048', 'hero_001', 'hero_025'])
+  const [doctor, peer, judge] = state.players
+  doctor.hand = [card('attack', 'heart', 'medical-cost')]
+  peer.hand = [card('dodge', 'spade', 'peer-a'), card('dodge', 'club', 'peer-b')]
+  judge.hand = [card('dodge', 'heart', 'medical-red')]
+  state.deck.push(card('attack', 'spade', 'medical-black'))
+  const hp = peer.hp
+  applyAction(state, doctor.id, { type: 'force', operation: 'damage', targetId: peer.id, sourceId: doctor.id, amount: 1 }, { hostId: doctor.id })
+  skill(state, doctor.id, 'hero_048:名医', ({ cardIds }) => cardIds?.[0] === 'medical-cost')
+  skill(state, judge.id, 'hero_025:贤助', ({ cardIds }) => cardIds?.[0] === 'medical-red')
+  assert.equal(peer.hp, hp)
+  assert.ok(judge.hand.some(({ id }) => id === 'medical-black'))
+})
+
+test('冷漠根据改判后的颜色决定唯一目标的牌是否失效', () => {
+  const state = game(['hero_001', 'hero_051', 'hero_025'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('attack', 'heart', 'cold-attack')]
+  owner.hand = []
+  judge.hand = [card('dodge', 'spade', 'cold-black')]
+  state.deck.push(card('dodge', 'diamond', 'cold-red'))
+  const hp = owner.hp
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'cold-attack' && targetIds[0] === owner.id)
+  skill(state, judge.id, 'hero_025:贤助', ({ cardIds }) => cardIds?.[0] === 'cold-black')
+  assert.equal(state.pending, null)
+  assert.equal(owner.hp, hp)
+})
+
+test('火候以改判后的红牌减伤再征询下毒', () => {
+  const state = game(['hero_055', 'hero_001', 'hero_025'])
+  const [owner, peer, judge] = state.players
+  owner.hand = []
+  peer.hand = [card('dodge', 'spade', 'peer-a'), card('dodge', 'club', 'peer-b')]
+  judge.hand = [card('dodge', 'heart', 'heat-red')]
+  state.deck.push(card('attack', 'spade', 'heat-black'))
+  const hp = peer.hp
+  applyAction(state, owner.id, { type: 'force', operation: 'damage', targetId: peer.id, sourceId: owner.id, amount: 1 }, { hostId: owner.id })
+  skill(state, judge.id, 'hero_025:贤助', ({ cardIds }) => cardIds?.[0] === 'heat-red')
+  assert.equal(state.pending?.skillId, 'hero_055:下毒')
+  act(state, owner.id, ({ type }) => type === 'pass')
+  assert.equal(peer.hp, hp)
+})
+
+test('报酬在手中的装备牌被其他角色获得时按缺少对应装备摸两张', () => {
+  const state = game(['hero_001', 'hero_046'])
+  const [source, owner] = state.players
+  source.hand = [card('steal', 'heart', 'steal')]
+  owner.hand = [card('boots', 'club', 'borrowed-boots')]
+  state.deck.push(card('heal', 'heart', 'pay-one'), card('attack', 'spade', 'pay-two'))
+  act(state, source.id, ({ cardId }) => cardId === 'steal')
+  act(state, source.id, ({ value }) => value === 'hand')
+  assert.ok(source.hand.some(({ id }) => id === 'borrowed-boots'))
+  assert.deepEqual(owner.hand.map(({ id }) => id), ['pay-two', 'pay-one'])
+})
+
+test('报酬不因一张装备从手牌进入自己的装备区而结算', () => {
+  const state = game(['hero_046', 'hero_001'])
+  const [owner, peer] = state.players
+  owner.hand = [card('boots', 'club', 'equipped-boots')]
+  peer.hand = []
+  act(state, owner.id, ({ cardId }) => cardId === 'equipped-boots')
+  assert.equal(owner.hand.length, 0)
+  assert.ok(owner.equipment.some(({ id }) => id === 'equipped-boots'))
+})
+
+test('任怨以改判后的点数决定是否保留翻面的装备', () => {
+  const state = game(['hero_046', 'hero_001', 'hero_025'])
+  const [owner, peer, judge] = state.players
+  owner.hand = []
+  peer.hand = []
+  owner.equipment = [{ ...card('boots', 'club', 'turned-boots'), exhausted: true }]
+  judge.hand = [makeCard('dodge', 'low-replacement', 'heart', 'A')]
+  state.deck.push(makeCard('attack', 'high-verdict', 'spade', 'K'))
+  act(state, owner.id, ({ type }) => type === 'end')
+  skill(state, judge.id, 'hero_025:贤助', ({ cardIds }) => cardIds?.[0] === 'low-replacement')
+  assert.equal(owner.equipment.length, 0)
+  assert.ok(state.discard.some(({ id }) => id === 'turned-boots'))
+})
+
+test('脊梁用改判后的颜色决定能否获得判定牌', () => {
+  const state = game(['hero_013', 'hero_061', 'hero_025'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('steal', 'heart', 'steal')]
+  owner.hand = [card('heal', 'heart', 'lost-red')]
+  judge.hand = [card('dodge', 'heart', 'backbone-red')]
+  state.deck.push(card('attack', 'spade', 'backbone-black'))
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'steal' && targetIds[0] === owner.id)
+  act(state, source.id, ({ value }) => value === 'hand')
+  skill(state, judge.id, 'hero_025:贤助', ({ cardIds }) => cardIds?.[0] === 'backbone-red')
+  assert.deepEqual(owner.hand.map(({ id }) => id), ['backbone-red'])
+  assert.ok(!state.discard.some(({ id }) => id === 'backbone-red'))
+})
+
+test('生发翻开牌堆顶用来读取点数，无需进行判定', () => {
+  const state = game(['hero_064', 'hero_001'])
+  assert.ok(state.log.some(({ type, message }) => type === 'reveal' && message.includes('生发')))
+  assert.ok(!state.log.some(({ type, reason }) => type === 'judge' && reason === '生发'))
+})
+
+test('爱信不信回合外可盖牌声明闪，质疑属实则闪成功并由质疑者失去体力', () => {
+  const state = game(['hero_001', 'hero_057', 'hero_013'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('attack', 'spade', 'attack')]
+  owner.hand = [card('dodge', 'heart', 'real-dodge'), card('heal', 'heart', 'reserve')]
+  judge.hand = []
+  const hp = owner.hp
+  const judgeHp = judge.hp
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'attack' && targetIds[0] === owner.id)
+  skill(state, owner.id, 'hero_057:爱信不信', ({ value, cardIds }) => value === 'dodge' && cardIds?.[0] === 'real-dodge')
+  skill(state, judge.id, 'hero_057:爱信不信', ({ value }) => value === 'challenge')
+  assert.equal(state.pending, null)
+  assert.equal(owner.hp, hp)
+  assert.equal(judge.hp, judgeHp - 1)
+  assert.equal(state.discard.filter(({ id }) => id === 'real-dodge').length, 1)
+})
+
+test('爱信不信回合外的虚假声明被质疑后，禁用同名牌直到该回合结束', () => {
+  const state = game(['hero_001', 'hero_057', 'hero_013'])
+  const [source, owner, judge] = state.players
+  source.hand = [card('attack', 'spade', 'attack')]
+  owner.hand = [card('heal', 'heart', 'fake-dodge'), card('dodge', 'heart', 'reserved-dodge')]
+  judge.hand = []
+  state.deck.push(card('attack', 'club', 'challenge-draw'))
+  const hp = owner.hp
+  act(state, source.id, ({ cardId, targetIds }) => cardId === 'attack' && targetIds[0] === owner.id)
+  skill(state, owner.id, 'hero_057:爱信不信', ({ value, cardIds }) => value === 'dodge' && cardIds?.[0] === 'fake-dodge')
+  skill(state, judge.id, 'hero_057:爱信不信', ({ value }) => value === 'challenge')
+  assert.equal(state.pending?.kind, 'dodge')
+  assert.deepEqual(getLegalActions(state, owner.id), [{ type: 'pass' }])
+  assert.ok(judge.hand.some(({ id }) => id === 'challenge-draw'))
+  act(state, owner.id, ({ type }) => type === 'pass')
+  assert.equal(owner.hp, hp - 1)
+  assert.ok(owner.hand.some(({ id }) => id === 'reserved-dodge'))
+})

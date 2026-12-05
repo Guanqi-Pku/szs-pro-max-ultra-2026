@@ -27,7 +27,8 @@ function canUseCard(context) {
   const { state, player, card, kind } = context
   if (player.flags.ghostEquipmentSpent && cardDefinitions[kind]?.type === 'equipment') return false
   const restriction = player.flags.baldRestriction
-  return restriction?.turn !== state.turn.number || !restriction.colors.includes(isRed(card))
+  if (restriction?.turn === state.turn.number && restriction.colors.includes(isRed(card))) return false
+  return modify('canUseCard', context, true)
 }
 
 function hasDelay(player, kind) {

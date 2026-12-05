@@ -12,7 +12,6 @@ module.exports = ({ register, offer, skillEffect }) => {
   const trash = (c, id) => discard(c, take(c, id))
   const handOptions = (c, test = () => true) => c.player.hand.filter(test).map((p) => ({ cardIds: [p.id] }))
   const give = (c, target, ...cards) => c.api.gainHandCards(c.state, target, ...cards)
-  const judge = (c, name) => c.api.judge(c.state, c.player, name)
   const disabled = (c, id) => c.player.disabledSkills.includes(id)
   const suits = (c, tag) => c.player.sideCards.filter((card) => card[tag])
 
@@ -595,18 +594,24 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(35, '起舞', {
     kind: 'reactive',
     events: {
+      playStart(c, id) { delete c.player.usedSkills[id] },
       afterCard: (c, id) => c.state.turn.playerId === c.player.id && c.state.turn.phase === 'play' &&
         ['basic', 'trick'].includes(cardDefinitions[c.kind]?.type) && ready(c, id) ?
-        offer(c.player, id, [{ value: 'judge' }, ...handOptions(c)], '弃牌或判定，花色相同则再用一次。', { card: c.card, kind: c.kind, targets: c.targets }) : null,
+        offer(c.player, id, [{ value: 'judge' }, ...[...c.player.hand, ...c.player.equipment].map((card) => ({ cardIds: [card.id] }))],
+          '弃牌或判定，花色相同则再用一次。', { card: c.card, kind: c.kind, targets: c.targets }) : null,
     },
     note: '起舞自动复用基本牌与普通计策。',
     resolve(c, a) {
-      use(c, a.skillId)
-      const payment = a.value === 'judge' ? judge(c, '起舞') : take(c, a.cardIds[0])
+      if (a.value !== 'verdict') use(c, a.skillId)
+      if (a.value === 'judge') {
+        c.api.beginJudgment(c.state, c.player, '起舞', skillEffect(c.player, a.skillId, { value: 'verdict' }, c.data))
+        return
+      }
+      const payment = a.value === 'verdict' ? c.data.verdict : take(c, a.cardIds[0])
       if (payment && payment.suit === c.data.card.suit) {
         c.api.virtualCard(c.state, c.player, c.data.kind, c.data.targets, { card: c.data.card })
       }
-      discard(c, payment)
+      if (a.value !== 'verdict') discard(c, payment)
     },
   })
   register(35, '决斗', {
@@ -614,6 +619,7 @@ module.exports = ({ register, offer, skillEffect }) => {
     transforms: (c, card) => !c.pending && ready(c, 'hero_035:决斗') && card.kind !== 'duel' ? ['duel'] : [],
     onConversion(c, a) { use(c, a.skillId) },
     events: {
+      playStart(c, id) { delete c.player.usedSkills[id] },
       afterDealtDamage: (c, id) => c.effect.converted === id ? skillEffect(c.player, id, {}, { won: true }) : null,
       afterDamage: (c, id) => c.effect.converted === id && c.effect.card?.lastOwnerId === c.player.id ? skillEffect(c.player, id) : null,
     },
@@ -710,27 +716,46 @@ module.exports = ({ register, offer, skillEffect }) => {
       prepare: (c, id) => offer(c.player, id, handOptions(c, (card) => !suits(c, 'piao').some((stored) => stored.suit === card.suit)),
         '可放下一张不同花色的 piao，然后摸一张。'),
     },
-    responses: (c) => c.pending.kind === 'rescue' && suits(c, 'piao').length >= 2 ?
-      [{ cardIds: suits(c, 'piao').slice(0, 2).map((card) => card.id) }] : [],
+    actions: (c) => c.player.hp < c.player.maxHp ? piaoPairs(c).map((choice) => ({ ...choice, value: 'heal', label: '白嫖：使用急救' })) : [],
+    responses: (c) => c.pending.kind === 'rescue' ? piaoPairs(c) : [],
     resolve(c, a) {
-      if (c.pending?.kind === 'rescue') {
-        for (const id of a.cardIds) trash(c, id)
-        const card = judge(c, '白嫖')
-        if (card && !suits(c, 'piao').some((stored) => stored.suit === card.suit)) c.player.sideCards.push({ ...card, piao: true })
-        else discard(c, card)
+      if (c.pending?.kind === 'rescue' || a.value === 'heal') {
+        for (const id of a.cardIds) {
+          const spent = take(c, id)
+          if (spent) delete spent.piao
+          discard(c, spent)
+        }
+        c.api.beginJudgment(c.state, c.player, '白嫖', skillEffect(c.player, a.skillId, { value: 'verdict' }))
+        if (a.value === 'heal') c.api.virtualCard(c.state, c.player, 'heal')
         return true
+      }
+      if (a.value === 'verdict') {
+        const card = c.data.verdict
+        if (!card || suits(c, 'piao').some((stored) => stored.suit === card.suit)) return
+        const moved = c.api.removeCard(c.state.discard, card.id)
+        if (moved) c.player.sideCards.push({ ...moved, piao: true })
+        return
+      }
+      if (a.value === 'claim') {
+        const cards = suits(c, 'piao').map((item) => take(c, item.id)).filter(Boolean)
+        for (const card of cards) delete card.piao
+        give(c, c.player, ...cards)
+        return
       }
       const card = take(c, a.cardIds[0])
       if (!card) return
       c.player.sideCards.push({ ...card, piao: true })
       c.api.draw(c.state, c.player, 1)
-      if (suits(c, 'piao').length === 4) for (const item of suits(c, 'piao')) {
-        const moved = take(c, item.id)
-        delete moved.piao
-        give(c, c.player, moved)
+      if (suits(c, 'piao').length === 4) {
+        c.api.queue(c.state, offer(c.player, a.skillId, [{ value: 'claim', label: '获得全部 piao' }], '可获得全部四张 piao。'))
       }
     },
   })
+  function piaoPairs(c) {
+    const stored = suits(c, 'piao')
+    return stored.flatMap((first, index) => stored.slice(index + 1).map((second) => ({ cardIds: [first.id, second.id] })))
+  }
+
   register(39, '白眼', {
     kind: 'reactive',
     globalEvents: {
