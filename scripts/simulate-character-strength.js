@@ -3,7 +3,9 @@ const path = require('node:path')
 const os = require('node:os')
 const { createHash } = require('node:crypto')
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads')
-const { createGame, getCatalog, chooseBotAction, applyAction } = require('../game')
+const engineRoot = process.env.SZS_ANALYSIS_ENGINE_ROOT || path.join(__dirname, '..')
+const { createGame, getCatalog, chooseBotAction, applyAction } = require(path.join(engineRoot, 'game'))
+const { calibrateDraft, draftFixtures, draftLineup } = require('./study-draft')
 
 const modeNames = { identity: '5 人身份', duel: '1v1', teams: '2v2 组队' }
 const roleSlots = ['lord', 'guard', 'rebel', 'rebel', 'renegade']
@@ -12,10 +14,10 @@ const characters = catalog.characters.map(({ id, name, nation, initialHp, maxHp 
 const packs = catalog.packs.filter(pack => pack.default).map(pack => pack.id)
 const tierNames = { hard: '进阶', expert: '大师', mixed: '大师与进阶混合' }
 
-function rulesDigest() {
+function rulesDigest(root = engineRoot) {
   const hash = createHash('sha256')
   for (const folder of ['game', 'data']) {
-    const directory = path.join(__dirname, '..', folder)
+    const directory = path.join(root, folder)
     for (const file of fs.readdirSync(directory).sort()) {
       if (!/\.(js|csv)$/.test(file)) continue
       hash.update(folder + '/' + file + '\n').update(fs.readFileSync(path.join(directory, file))).update('\n')
@@ -40,18 +42,21 @@ function shuffle(items, random) {
   return items
 }
 
-function generateSchedule(quick, comparison, difficulty) {
+function generateSchedule(quick, comparison, difficulty, large, draft, validate) {
   const random = seededRandom(486521390)
   const indices = characters.map((_, index) => index)
+  if (draft) return draftFixtures(indices, random, shuffle, quick).map((fixture, id) => ({ ...fixture, id }))
   const fixtures = []
   for (const first of indices) {
     for (let second = first + 1; second < indices.length; second++) {
       if (quick && second !== first + 1) continue
-      fixtures.push({ mode: 'duel', lineup: [first, second], copies: quick && difficulty !== 'mixed' ? 2 : 4 })
+      if (validate && Math.min(second - first, indices.length - second + first) > 12) continue
+      fixtures.push({ mode: 'duel', lineup: [first, second], copies: large ? 38 : quick && difficulty !== 'mixed' ? 2 : 4 })
     }
   }
   for (const [mode, seats, batches] of [['teams', 4, 40], ['identity', 5, 32]]) {
-    const batchCount = quick ? 2 : difficulty === 'mixed' ? 8 : comparison ? (mode === 'teams' ? 20 : 16) : batches
+    const batchCount = large ? (mode === 'teams' ? 352 : 282) : validate ? 5
+      : quick ? 2 : difficulty === 'mixed' ? 8 : comparison ? (mode === 'teams' ? 20 : 16) : batches
     for (let batch = 0; batch < batchCount; batch++) {
       const ring = shuffle([...indices], random)
       const offsets = shuffle([...indices], random).slice(0, seats)
@@ -108,10 +113,22 @@ function collectEvents(state, stats, lastImpact, cursor) {
   return state.lastLogId
 }
 
-function runGame(fixture, variant, maxActions, difficulty) {
-  const lineup = lineupFor(fixture, variant, difficulty)
+function runGame(fixture, variant, maxActions, difficulty, draftProfile, alternateBot) {
   const { mode, id } = fixture
-  const seed = `strength-v1:${mode}:${id}:${mode === 'duel' && difficulty !== 'mixed' ? Math.floor(variant / 2) : 0}`
+  const draft = fixture.draft ? draftLineup(fixture, variant, draftProfile,
+    seededRandom(Math.imul(id + 1, 104729) ^ Math.imul(variant + 17, 12582917)), shuffle) : null
+  const seed = draft ? `draft-v1:${mode}:${id}:${variant}`
+    : `strength-v1:${mode}:${id}:${mode === 'duel' && difficulty !== 'mixed' ? Math.floor(variant / 2) : 0}`
+  const lineup = draft ? draft.lineup.map((character, seat) => ({
+    character, id: String(seat), name: String(seat + 1), characterId: characters[character].id,
+    difficulty: fixture.tier, isBot: true,
+  })) : lineupFor(fixture, variant, difficulty)
+  if (alternateBot) {
+    for (const player of lineup) {
+      player.policy = player.difficulty === 'expert' ? 'reviewed' : 'upstream'
+      player.difficulty = 'expert'
+    }
+  }
   const stats = lineup.map(() => ({
     dealt: 0, taken: 0, healthLoss: 0, unattributed: 0, kills: 0, deaths: 0, turns: 0, activeSkillActions: 0,
   }))
@@ -122,12 +139,16 @@ function runGame(fixture, variant, maxActions, difficulty) {
   let cursor = 0
   let status = 'ok'
   let message
+  let initialRoles
   try {
     state = createGame({ players: lineup, mode, packs, seed })
+    initialRoles = lineup.map(player => state.players.find(entry => entry.id === player.id).role)
     cursor = collectEvents(state, stats, lastImpact, cursor)
     while (!state.result && actions < maxActions) {
       const playerId = state.pending?.playerId ?? state.turn.playerId
-      const action = chooseBotAction(state, playerId)
+      const actor = Number(playerId)
+      const action = alternateBot && lineup[actor]?.policy === 'reviewed' ? alternateBot(state, playerId)
+        : chooseBotAction(state, playerId)
       if (!action) {
         status = 'stalled'
         message = `无可用陪练操作：${state.pending?.kind || state.turn.phase}`
@@ -148,15 +169,17 @@ function runGame(fixture, variant, maxActions, difficulty) {
     status = 'error'
     message = error.stack?.split('\n').slice(0, 4).join('\n') || error.message
   }
-  const lordSeat = lineup.findIndex(player => player.role === 'lord')
+  const lordSeat = initialRoles?.indexOf('lord') ?? lineup.findIndex(player => player.role === 'lord')
   return {
     ...drawInfo, status, message, actions, turns: state?.turn.number || 0, result: state?.result?.side || null,
+    ...(draft ? { draft: draft.choices } : {}),
     players: lineup.map((player, seat) => ({
       hero: player.character, seat,
       slot: mode === 'identity' ? (seat - lordSeat + lineup.length) % lineup.length : seat,
-      role: player.role || state?.players.find(entry => entry.id === player.id)?.role ||
+      role: initialRoles?.[seat] || player.role ||
         (mode === 'duel' ? 'fighter' : seat % 2 === 0 ? 'red' : 'blue'),
       difficulty: player.difficulty,
+      policy: player.policy,
       won: Boolean(state?.result?.winnerIds.includes(player.id)),
       ...stats[seat],
     })),
@@ -165,20 +188,30 @@ function runGame(fixture, variant, maxActions, difficulty) {
 
 function simulate() {
   const quick = process.argv.includes('--quick')
+  const large = process.argv.includes('--large')
+  const draft = process.argv.includes('--draft')
+  const validate = process.argv.includes('--validate-review')
   const tierArg = process.argv.find(arg => arg.startsWith('--tier='))
-  const difficulty = tierArg ? tierArg.slice('--tier='.length) : 'hard'
+  const difficulty = validate ? 'mixed' : tierArg ? tierArg.slice('--tier='.length) : 'hard'
   if (!Object.hasOwn(tierNames, difficulty)) throw new Error('档位须为 hard、expert 或 mixed。')
+  if (large && (quick || difficulty === 'mixed')) throw new Error('大规模匹配使用单一陪练档位。')
+  if ([large, draft, validate].filter(Boolean).length > 1) throw new Error('匹配、选将和陪练修订对照分别执行。')
   const comparison = Boolean(tierArg)
   const extend = process.argv.includes('--extend')
   const maxActions = Number(process.env.SZS_ANALYSIS_ACTION_LIMIT || (extend ? 8000 : 2500))
   const defaultWorkers = Math.min(os.availableParallelism() - 1, 24, Math.floor(os.freemem() / (256 * 1024 * 1024)))
   const workersCount = Math.max(1, Number(process.env.SZS_ANALYSIS_WORKERS || defaultWorkers))
   if (!Number.isInteger(workersCount) || !Number.isInteger(maxActions) || maxActions < 1) throw new Error('进程数和操作上限须为正整数。')
-  const prefix = quick ? 'quick-' : ''
-  const output = path.join(__dirname, '../runtime/character-strength', prefix + 'matches' + (comparison ? '-' + difficulty : '') + '.ndjson')
+  const prefix = large ? 'large-' : quick ? 'quick-' : ''
+  const filename = draft ? prefix + 'draft-matches' : validate ? prefix + 'review-matches'
+    : prefix + 'matches' + (comparison ? '-' + difficulty : '')
+  const output = path.join(__dirname, '../runtime/character-strength', filename + '.ndjson')
   fs.mkdirSync(path.dirname(output), { recursive: true })
   const temporary = output + '.partial'
-  let fixtures = generateSchedule(quick, comparison, difficulty)
+  let fixtures = generateSchedule(quick, comparison, difficulty, large, draft, validate)
+  const calibrationPath = draft ? process.env.SZS_ANALYSIS_CALIBRATION ||
+    path.join(__dirname, '../runtime/large-study/matchups.json') : null
+  const alternateRoot = validate ? process.env.SZS_ANALYSIS_REVIEW_ROOT || path.join(__dirname, '..') : null
   const sourceDigest = rulesDigest()
   let previous = []
   let priorHeader
@@ -206,10 +239,12 @@ function simulate() {
   const planned = fixtures.reduce((sum, fixture) => sum + (fixture.variants?.length ?? fixture.copies), 0)
   if (!planned) return Promise.resolve(output)
   const started = Date.now()
-  console.log(`并行线程 ${workersCount}，计划 ${planned} 局，${tierNames[difficulty]}陪练，单局最多 ${maxActions} 步。`)
+  console.log(`并行线程 ${workersCount}，计划 ${planned} 局，${draft ? '四档候选池选将' : validate ? '大师陪练前后对照' : tierNames[difficulty] + '陪练'}，单局最多 ${maxActions} 步。`)
   const header = priorHeader ? { ...priorHeader, retryMaxActions: maxActions, retried: planned }
     : { characters, modeNames, packs, packNames: catalog.packs.filter(p => packs.includes(p.id)).map(p => p.name),
-    workersCount, planned, maxActions, quick, startedAt: new Date(started).toISOString(), difficulty, sourceDigest }
+    workersCount, planned, maxActions, quick, large, draft, validate, startedAt: new Date(started).toISOString(), difficulty, sourceDigest,
+    ...(calibrationPath ? { calibrationDigest: createHash('sha256').update(fs.readFileSync(calibrationPath)).digest('hex') } : {}),
+    ...(alternateRoot ? { alternateDigest: rulesDigest(alternateRoot) } : {}) }
   fs.writeFileSync(temporary, JSON.stringify(header) + '\n')
   if (previous.length) fs.appendFileSync(temporary, previous.map(row => JSON.stringify(row)).join('\n') + '\n')
   let next = 0
@@ -224,12 +259,12 @@ function simulate() {
         worker.postMessage(null)
         return
       }
-      const batch = fixtures.slice(next, next + 10)
+      const batch = fixtures.slice(next, next + (draft ? 1 : 10))
       next += batch.length
       worker.postMessage(batch)
     }
     for (let index = 0; index < workersCount; index++) {
-      const worker = new Worker(__filename, { workerData: { maxActions, difficulty } })
+      const worker = new Worker(__filename, { workerData: { maxActions, difficulty, calibrationPath, alternateRoot } })
       workers.push(worker)
       worker.on('error', error => {
         for (const active of workers) active.terminate()
@@ -267,6 +302,9 @@ if (isMainThread) {
     process.exitCode = 1
   })
 } else {
+  const draftProfile = workerData.calibrationPath
+    ? calibrateDraft(JSON.parse(fs.readFileSync(workerData.calibrationPath, 'utf8'))) : null
+  const alternateBot = workerData.alternateRoot ? require(path.join(workerData.alternateRoot, 'game')).chooseBotAction : null
   parentPort.on('message', batch => {
     if (!batch) {
       parentPort.close()
@@ -274,7 +312,7 @@ if (isMainThread) {
     }
     parentPort.postMessage(batch.flatMap(fixture => {
       const variants = fixture.variants || Array.from({ length: fixture.copies }, (_, variant) => variant)
-      return variants.map(variant => runGame(fixture, variant, workerData.maxActions, workerData.difficulty))
+      return variants.map(variant => runGame(fixture, variant, workerData.maxActions, workerData.difficulty, draftProfile, alternateBot))
     }))
   })
 }

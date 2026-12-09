@@ -12,6 +12,9 @@ const titles = [
 ]
 
 const registry = new Map()
+let registryRevision = 0
+const skillRegistryRevision = () => registryRevision
+const FOUR_EXPERTS = ['hero_008:绝顶', 'hero_034:极限', 'hero_061:杰青', 'hero_005:收大小本']
 
 function characterId(number) {
   return `hero_${String(number).padStart(3, '0')}`
@@ -20,6 +23,7 @@ function characterId(number) {
 function register(number, title, definition) {
   const id = `${characterId(number)}:${title}`
   registry.set(id, { id, title, ...definition })
+  registryRevision++
   return id
 }
 
@@ -60,12 +64,53 @@ function getSkillInfo(id, name, description) {
   }
 }
 
+function nativeSkills(player) {
+  const names = titles[Number(player.characterId.slice(5)) - 1]?.split('|') || []
+  return names.map(name => player.characterId + ':' + name)
+}
+
+function initialSkillGrants(player) {
+  const grants = {}
+  for (const { targetId, skillId } of player.flags.recruits || []) {
+    if (skillId && player.extraSkills.includes(skillId)) grants['recruit:' + targetId] = [skillId]
+  }
+  const model = player.flags.roleModelFigure?.skillId || player.flags.roleModel
+  if (player.extraSkills.includes(model)) grants.roleModel = [model]
+  if (player.flags.substituteSkills) grants.substitute = player.flags.substituteSkills.filter(id => player.extraSkills.includes(id))
+  if (player.characterId === 'hero_068' && !player.flags.fourExperts) {
+    grants.fourExperts = player.extraSkills.filter(id => FOUR_EXPERTS.includes(id))
+  }
+  return grants
+}
+
+function grantSkills(context, source, requested) {
+  const { player, state, api } = context
+  const native = nativeSkills(player)
+  const previous = new Set([...native, ...player.extraSkills])
+  const grants = player.flags.skillGrants ||= initialSkillGrants(player)
+  const represented = new Set(Object.values(grants).flat())
+  const direct = player.extraSkills.filter(id => !represented.has(id))
+  if (direct.length) grants.original = [...(grants.original || []), ...direct]
+  const ids = [...new Set(requested.filter(id => registry.has(id)))]
+  if (ids.length) grants[source] = ids
+  else delete grants[source]
+  player.extraSkills = [...new Set(Object.values(grants).flat())].filter(id => !native.includes(id))
+  if (api && ids.length) {
+    for (const id of ids) {
+      if (!previous.has(id) && !player.disabledSkills.includes(id)) {
+        const effects = registry.get(id).events?.setup?.({ state, api, player }, id)
+        api.queue(state, ...[effects].flat())
+      }
+    }
+  }
+  return player.extraSkills
+}
+
 function enabled(context) {
   const { state, player } = context
   const number = state.turn?.number || 0
   if (!player?.alive || (player.flags.silencedUntil >= number && number > 0)) return []
-  const names = titles[Number(player.characterId.slice(5)) - 1]?.split('|') || []
-  return [...names.map((name) => `${player.characterId}:${name}`), ...player.extraSkills]
+  return [...new Set([...nativeSkills(player), ...player.extraSkills])]
     .filter((id) => !player.disabledSkills.includes(id))
     .map((id) => registry.get(id))
     .filter(Boolean)
@@ -87,7 +132,7 @@ function modifyGlobal(name, context, value) {
 }
 
 function getEvents(name, context) {
-  const results = enabled(context).flatMap((definition) => definition.events?.[name]?.(context, definition.id) || [])
+  const results = enabled(context).filter(definition => definition.id !== context.excludeSkillId).flatMap((definition) => definition.events?.[name]?.(context, definition.id) || [])
   for (const owner of context.api.living(context.state)) {
     const globalContext = { ...context, owner, subject: context.player, player: owner }
     results.push(...enabled(globalContext).flatMap((definition) => definition.globalEvents?.[name]?.(globalContext, definition.id) || []))
@@ -120,6 +165,7 @@ function resolveSkill(context, action) {
   const definition = registry.get(action.skillId)
   if (!definition?.resolve) return
   const result = definition.resolve(context, action)
+  if (result === false) return result
   if (!context.data || context.pending?.kind === 'skill') {
     if (!context.pending || context.pending.kind === 'skill' || result) notifyBorrowedSkill(context, action.skillId)
   }
@@ -134,11 +180,13 @@ function notifyBorrowedSkill({ state, player, api }, skillId) {
 
 function offer(player, skillId, options, prompt, data = {}) {
   if (!options.length) return null
-  return { type: 'skillOffer', playerId: player.id, skillId, options, prompt, data }
+  return { type: 'skillOffer', playerId: player.id, skillId, options, prompt, data,
+    ...(player.life ? { life: player.life } : {}) }
 }
 
 function skillEffect(player, skillId, action = {}, data = {}) {
-  return { type: 'skillEffect', playerId: player.id, skillId, action, data }
+  return { type: 'skillEffect', playerId: player.id, skillId, action, data,
+    ...(player.life ? { life: player.life } : {}) }
 }
 
 function attachSkillModule(configure) {
@@ -146,6 +194,6 @@ function attachSkillModule(configure) {
 }
 
 module.exports = {
-  skillInfo, modify, modifyGlobal, getEvents, getSkillActions, getTransforms, onConversion,
-  resolveSkill, attachSkillModule, offer, skillEffect,
+  skillInfo, skillRegistryRevision, modify, modifyGlobal, getEvents, getSkillActions, getTransforms, onConversion,
+  resolveSkill, attachSkillModule, offer, skillEffect, grantSkills, nativeSkills, FOUR_EXPERTS,
 }

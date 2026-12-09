@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { createGame, applyAction, chooseBotAction, getLegalActions } = require('../game')
+const { createGame, applyAction, chooseBotAction, getCatalog, getLegalActions } = require('../game')
 const { makeCard } = require('../game/cards')
 
 const levels = ['easy', 'normal', 'hard', 'expert']
@@ -84,4 +84,43 @@ test('贴心所在组队阵容在目标离场后仍可继续由陪练结算', ()
     assert.ok(action, '对局必须有合法的陪练操作')
     applyAction(state, actor, action)
   }
+})
+
+test('反制窗口的目标已离场时陪练选择放弃', () => {
+  const state = createGame({
+    players: ['hero_002', 'hero_047', 'hero_061', 'hero_065'].map((characterId, index) => ({
+      id: String(index), name: '测试席 ' + index, characterId, difficulty: 'expert', isBot: true,
+    })),
+    mode: 'teams', packs: ['core'], seed: 24863,
+  })
+  const [actor, source, , target] = state.players
+  target.alive = false
+  actor.hand = [makeCard('counter', 'stranded-counter', 'spade', 'Q')]
+  state.pending = {
+    kind: 'counter', playerId: actor.id, targetId: target.id, sourceId: source.id,
+    effect: { type: 'trick', kind: 'strip', sourceId: source.id, targetId: target.id },
+    remaining: [],
+  }
+  assert.ok(getLegalActions(state, actor.id).some(action => action.cardId === 'stranded-counter'))
+  assert.deepEqual(chooseBotAction(state, actor.id), { type: 'pass' })
+  applyAction(state, actor.id, { type: 'pass' })
+  assert.equal(state.pending, null)
+})
+
+test('陪练的踢球不会用一点体力上限虚拟治疗仅差一点的体力', () => {
+  const state = createGame({
+    players: ['hero_060', 'hero_035'].map((characterId, index) => ({
+      id: String(index), name: '测试席 ' + index, characterId, difficulty: 'expert', isBot: true,
+    })),
+    mode: 'duel',
+    seed: 184,
+  })
+  const [actor] = state.players
+  actor.flags.fit = true
+  actor.hp = actor.maxHp - 1
+  actor.disabledSkills.push('hero_060:瘦身')
+  actor.hand = []
+  const heal = action => action.skillId === 'hero_060:踢球' && action.value === 'heal'
+  assert.ok(getLegalActions(state, actor.id).some(heal))
+  assert.ok(!heal(chooseBotAction(state, actor.id)))
 })

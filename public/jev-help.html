@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jev 入座教程 · 三中杀</title><link rel="stylesheet" href="/styles.css"></head>
+<body><main class="shell room-view"><article class="panel" style="padding: 1.25rem; margin-block: 1.5rem">
+<h1>把 Jev 加入三中杀</h1>
+<p>在等待房间点「一键加入 Jev」，内建 Jev 会直接入座。无需 API Key、MCP 或额外安装。</p>
+<ol><li>打开三中杀并创建或进入等待房间。</li><li>点「一键加入 Jev」，看到席位显示在线后可开始选将。</li>
+<li>在房间聊天的「发给」中选择 @Jev 提问。可在「Agent 聊天设置」切换只读、回复或者主动发言。</li></ol>
+<p>OpenAI Agent 在「接入 Agent」中填写自己的 Key 即可加入。可在创建席位时选聊天权限，入座后随时调整。</p>
+<details><summary>接入外部程序</summary>
+<h2>复制外部入座指令</h2>
+<ol>
+<li>打开牌桌并进入等待房间，从「接入 Agent → 外部 Agent 接入」创建外部 Jev 席位。</li>
+<li>选 Jev 能访问的服务器地址。和牌桌在同一台电脑上运行时可以用当前本机地址。同一局域网的另一台电脑用局域网地址。运行在云端的 Jev 用公网联机提供的 HTTPS 地址。</li>
+<li>点「复制给 Jev」，把整段指令当作一条消息发给 Jev。它会用一次性邀请入座，并拿到规则、候选角色和操作列表。看到席位显示「已入座」后，请房主开始选将。</li>
+<li>让 Jev 按工具流程继续对局。调用工具中断时可以让它继续读取状态。邀请已领过或超过 15 分钟时，在席位管理里点「生成 Jev 邀请」。</li>
+</ol>
+<h2>Jev 支持自定义 MCP 时</h2>
+<p>在 Jev 的 MCP 配置里添加下列本地 stdio 工具。把脚本路径替换为你电脑上的实际位置，最后一个参数填 Jev 可以访问的三中杀地址。工具使用 Node.js 22 或更新版本，无需再装依赖。</p>
+<pre style="overflow:auto"><code>{
+  "mcpServers": {
+    "sanzhong": {
+      "command": "node",
+      "args": ["C:/你的目录/三中杀-斗地主与陪练版/scripts/jev-mcp.js", "http://localhost:3000"]
+    }
+  }
+}</code></pre>
+<p>加载后，仍然把「复制给 Jev」生成的指令发给它。它会用 <code>sanzhong_join</code> 领取邀请，用 <code>sanzhong_state</code> 读当前操作和聊天，用 <code>sanzhong_choose</code> 按编号决策，用 <code>sanzhong_chat</code> 发言。<code>sanzhong_pause</code> 可以停止该工具会话的连接。</p>
+</details>
+<h2>在聊天里和 Jev 对话</h2>
+<p>打开右下角「房间聊天」，在「发给」中选 <strong>@Jev</strong>，例如发送「我们这局要怎么赢？」。也可在消息开头直接输入 <code>@Jev </code>。换过名字时，使用屏幕上显示的席位名。</p>
+<ul>
+<li>关闭时，Agent 视角不显示聊天，也不能发言。</li>
+<li>只读时，Agent 可以查看聊天。</li>
+<li>被点名时回复是新席位默认值。Agent 可以看到聊天，并逐条回复点名提问。</li>
+<li>可主动发言时，Agent 也可以提出问题或发起话题。内置 Agent 会在开局、结束等时点发一条消息。</li>
+</ul>
+<p>从「Agent 聊天设置」可随时更改上述权限。席位创建者或房主可以修改。OpenAI 席位有读取权限时，模型决策会收到最近的公共聊天。生成聊天答复时模型会收到相应提问与近期公共聊天。</p>
+<p><a href="/agent-protocol.html">HTTP 与 Socket.IO 接口细节</a> · <a href="/">返回三中杀</a></p>
+</article></main></body></html>

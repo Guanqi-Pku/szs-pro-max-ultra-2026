@@ -193,3 +193,55 @@ test('大傻阵亡仍能继续操作，且显示零手牌上限', () => {
   assert.equal(ghost.equipment.length, 0)
   assert.ok(state.discard.some(({ id }) => id === 'fixture-badge'))
 })
+
+function recruitSkill(state, boss, helper, skillId) {
+  boss.hand = [card('attack', 'spade', 'A', 'boss-payment'), card('dodge', 'club', 'Q', 'boss-spare')]
+  helper.hand = [card('drawTwo', 'heart', 'Q', 'recruit-payment')]
+  act(state, boss.id, action => action.skillId === 'hero_033:老大' && action.targetIds.includes(helper.id))
+  watch(state, 'hero_033:老大', action => action.cardIds[0] === 'fixture-recruit-payment')
+  watch(state, 'hero_033:老大', action => action.cardIds[0] === 'fixture-boss-payment')
+  watch(state, 'hero_033:老大', action => action.cardIds[0] === 'fixture-recruit-payment')
+  watch(state, 'hero_033:老大', action => action.value === skillId)
+}
+
+test('刘少可获得小弟借来的非锁定技，实际发动后双方各摸一张', () => {
+  const state = game(['hero_033', 'hero_002', 'hero_013'])
+  const [boss, helper, rival] = state.players
+  helper.extraSkills = ['hero_005:收大小本', 'hero_006:巧克力']
+  helper.disabledSkills = ['hero_006:巧克力']
+  rival.hand = [card('heal', 'heart', 'Q', 'rival-heal')]
+  recruitSkill(state, boss, helper, 'hero_005:收大小本')
+  assert.deepEqual(boss.extraSkills, ['hero_005:收大小本'])
+  assert.match(state.log.at(-1).message, /获得「收大小本」/)
+  const before = [boss.hand.length, helper.hand.length, state.lastLogId]
+  act(state, boss.id, action => action.skillId === 'hero_005:收大小本' && action.targetIds.includes(rival.id))
+  assert.equal(boss.hand.length, before[0] + 2)
+  assert.equal(helper.hand.length, before[1] + 1)
+  assert.deepEqual(state.log.filter(entry => entry.type === 'draw' && entry.id > before[2]).map(entry => entry.actorId),
+    [boss.id, helper.id])
+})
+
+test('后获得的警觉正常初始化，解除老大关系保留另一来源的同名技能', () => {
+  const { grantSkills } = require('../game/skills')
+  const { api } = require('../game/state')
+  const state = game(['hero_033', 'hero_015', 'hero_013'])
+  const [boss, helper, opponent] = state.players
+  const guard = card('drawTwo', 'heart', 'Q', 'acquired-guard')
+  state.deck.push(guard)
+  recruitSkill(state, boss, helper, 'hero_015:警觉')
+  assert.ok(boss.sideCards.some(item => item.guard && item.id === guard.id))
+  grantSkills({ state, api, player: boss }, 'additional-test-source', ['hero_015:警觉'])
+  applyAction(state, boss.id, { type: 'force', operation: 'damage', targetId: helper.id, sourceId: opponent.id, amount: 1 }, { hostId: boss.id })
+  assert.equal(boss.flags.recruits.length, 0)
+  assert.deepEqual(boss.extraSkills, ['hero_015:警觉'])
+  grantSkills({ state, api, player: boss }, 'additional-test-source', [])
+  assert.deepEqual(boss.extraSkills, [])
+})
+
+test('老大可以获得实现为钩子的可选技能「御雷」', () => {
+  const state = game(['hero_033', 'hero_010', 'hero_013'])
+  const [boss, helper, opponent] = state.players
+  recruitSkill(state, boss, helper, 'hero_010:御雷')
+  boss.hand.push(card('lightning', 'spade', '8', 'lightning'))
+  assert.ok(getLegalActions(state, boss.id).some(action => action.cardId === 'fixture-lightning' && action.targetIds?.[0] === opponent.id))
+});

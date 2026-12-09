@@ -20,6 +20,22 @@
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+  <div id="motion-layer" aria-hidden="true"></div>
+  <details id="room-chat" class="room-chat" hidden>
+    <summary>房间聊天</summary>
+    <section class="chat-panel" aria-label="房间聊天">
+      <ol id="chat-log" class="chat-log" role="log" aria-label="聊天消息" tabindex="0"></ol>
+      <div class="chat-agent-controls" id="chat-agent-controls" hidden>
+        <label><span>发给</span><select id="chat-target" aria-label="聊天接收者"></select></label>
+        <button type="button" class="button button--quiet" data-action="agent" id="chat-agent-settings">Agent 聊天设置</button>
+      </div>
+      <form>
+        <input id="chat-text" name="text" aria-label="聊天消息" maxlength="300" autocomplete="off" placeholder="给同桌发消息" required>
+        <button class="button button--primary" type="submit">发送</button>
+      </form>
+      <p id="chat-status" role="status"></p>
+    </section>
+  </details>
   <noscript><p class="no-script">请启用 JavaScript 后进入三中杀。</p></noscript>
 </body>
 </html>

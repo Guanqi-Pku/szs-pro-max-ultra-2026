@@ -1,0 +1,221 @@
+{
+  "workers": 5,
+  "pairs": 1100,
+  "cap": 2400,
+  "series": "hero-phys-companions",
+  "schedule": [
+    {
+      "hero": "hero_073",
+      "mode": "landlord",
+      "alternatives": [
+        1
+      ]
+    },
+    {
+      "hero": "hero_073",
+      "mode": "teams",
+      "alternatives": [
+        1
+      ]
+    },
+    {
+      "hero": "hero_073",
+      "mode": "free",
+      "alternatives": [
+        1
+      ]
+    }
+  ],
+  "recipe": "phys-cycle",
+  "companions": [
+    "hero_060",
+    "hero_072"
+  ],
+  "elapsed": 83.342,
+  "results": {
+    "hero_073": {
+      "landlord": {
+        "1": {
+          "pairs": 1100,
+          "base": 648,
+          "tuned": 765,
+          "delta": 117,
+          "squared": 247,
+          "changed": 915,
+          "errors": {},
+          "baselineSkills": {
+            "hero_073:Bio": {
+              "windows": 5780,
+              "uses": 742
+            },
+            "hero_073:Phys": {
+              "windows": 26088,
+              "uses": 9379
+            }
+          },
+          "tunedSkills": {
+            "hero_073:Bio": {
+              "windows": 5406,
+              "uses": 570
+            },
+            "hero_073:Phys": {
+              "windows": 29164,
+              "uses": 13646
+            }
+          },
+          "roles": {
+            "farmer": {
+              "pairs": 736,
+              "base": 571,
+              "tuned": 636,
+              "delta": 65,
+              "squared": 139,
+              "gain": 0.08831521739130435,
+              "se": 0.015695188310252493,
+              "interval": [
+                0.05755264830320947,
+                0.11907778647939923
+              ]
+            },
+            "landlord": {
+              "pairs": 364,
+              "base": 77,
+              "tuned": 129,
+              "delta": 52,
+              "squared": 108,
+              "gain": 0.14285714285714285,
+              "se": 0.027588831404872432,
+              "interval": [
+                0.08878303330359288,
+                0.19693125241069281
+              ]
+            }
+          },
+          "gain": 0.10636363636363637,
+          "se": 0.01392924507754651,
+          "interval": [
+            0.0790623160116452,
+            0.13366495671562753
+          ]
+        }
+      },
+      "teams": {
+        "1": {
+          "pairs": 1100,
+          "base": 559,
+          "tuned": 513,
+          "delta": -46,
+          "squared": 182,
+          "changed": 783,
+          "errors": {},
+          "baselineSkills": {
+            "hero_073:Bio": {
+              "windows": 5186,
+              "uses": 700
+            },
+            "hero_073:Phys": {
+              "windows": 27185,
+              "uses": 14918
+            }
+          },
+          "tunedSkills": {
+            "hero_073:Bio": {
+              "windows": 4448,
+              "uses": 327
+            },
+            "hero_073:Phys": {
+              "windows": 24051,
+              "uses": 12111
+            }
+          },
+          "roles": {
+            "red": {
+              "pairs": 550,
+              "base": 349,
+              "tuned": 335,
+              "delta": -14,
+              "squared": 78,
+              "gain": -0.025454545454545455,
+              "se": 0.016035607460245998,
+              "interval": [
+                -0.056884336076627615,
+                0.0059752451675367
+              ]
+            },
+            "blue": {
+              "pairs": 550,
+              "base": 210,
+              "tuned": 178,
+              "delta": -32,
+              "squared": 104,
+              "gain": -0.05818181818181818,
+              "se": 0.01839189777284125,
+              "interval": [
+                -0.09422993781658703,
+                -0.02213369854704933
+              ]
+            }
+          },
+          "gain": -0.04181818181818182,
+          "se": 0.012204870264184499,
+          "interval": [
+            -0.06573972753598344,
+            -0.0178966361003802
+          ]
+        }
+      },
+      "free": {
+        "1": {
+          "pairs": 1100,
+          "base": 280,
+          "tuned": 342,
+          "delta": 62,
+          "squared": 242,
+          "changed": 809,
+          "errors": {},
+          "baselineSkills": {
+            "hero_073:Bio": {
+              "windows": 5090,
+              "uses": 944
+            },
+            "hero_073:Phys": {
+              "windows": 20970,
+              "uses": 9164
+            }
+          },
+          "tunedSkills": {
+            "hero_073:Bio": {
+              "windows": 5045,
+              "uses": 698
+            },
+            "hero_073:Phys": {
+              "windows": 24304,
+              "uses": 12548
+            }
+          },
+          "roles": {
+            "fighter": {
+              "pairs": 1100,
+              "base": 280,
+              "tuned": 342,
+              "delta": 62,
+              "squared": 242,
+              "gain": 0.056363636363636366,
+              "se": 0.01404604220533644,
+              "interval": [
+                0.028833393641176944,
+                0.08389387908609579
+              ]
+            }
+          },
+          "gain": 0.056363636363636366,
+          "se": 0.01404604220533644,
+          "interval": [
+            0.028833393641176944,
+            0.08389387908609579
+          ]
+        }
+      }
+    }
+  }
+}

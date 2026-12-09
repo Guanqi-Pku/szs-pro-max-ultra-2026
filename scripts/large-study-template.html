@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三中杀 · 深度对局与选将报告</title>
+<style>
+  :root{color-scheme:light;--paper:#f2f5ef;--ink:#26342f;--muted:#56675f;--line:#d9e3d9;--forest:#1b4c44;--good:#156a53;--bad:#aa4b37;--card:#fffefb}
+  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  .wrap{width:min(1320px,100%);margin:auto;padding-inline:26px}
+  header{background:#223d37;color:#f3fbf1;border-bottom:4px solid #bc9d63;padding-block:34px}
+  header p,header small{color:#d1e4d6} header small{letter-spacing:.14em}
+  h1,h2,h3,p{margin:0} h1{margin:5px 0 8px;font-size:clamp(30px,5vw,55px);line-height:1.12;letter-spacing:-.035em}
+  h2{font-size:20px} h3{font-size:15px} .muted{color:var(--muted);font-size:13px}
+  button,input,select{font:inherit;color:inherit} button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #167742;outline-offset:2px}
+  .tabs,.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tabs{margin:17px 0 13px}
+  .tabs button,input,select,.control-button{border:1px solid #b8cbbf;background:#fff;padding:7px 11px;border-radius:8px}
+  .tabs button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .tile,.panel{border:1px solid var(--line);background:var(--card);border-radius:13px}
+  .tile{padding:12px 15px} .tile strong{display:block;font-size:24px;line-height:1.2;margin:4px 0;font-variant-numeric:tabular-nums}
+  .panel{padding:14px 16px;margin-bottom:14px}
+  .head{display:flex;gap:8px 18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  label{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .rail{overflow:auto;max-height:580px;border:1px solid var(--line);border-radius:8px}
+  table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+  table th,table td{padding:7px 9px;border-bottom:1px solid #e4ebe4} th:first-child,td:first-child{text-align:left}
+  thead th{position:sticky;top:0;background:#e5eee7;color:#34574c;z-index:1} tbody tr:nth-child(even) td{background:#f8faf6}
+  .name-button,th button{padding:0;border:0;background:none;color:inherit;font-weight:650}
+  .name-button{color:var(--good)} .good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .memo{background:#edf4eb;border-left:3px solid #72a48a;border-radius:5px;padding:10px 12px}
+  .memo p{margin-top:4px;font-size:13px}.section-gap{margin-top:12px}.text{margin:7px 0;color:#3f554b}
+  .band{display:grid;grid-template-columns:99px minmax(45px,1fr) 117px;gap:8px;align-items:center;padding:5px 0;font-variant-numeric:tabular-nums;font-size:13px}
+  .track{background:#e3eee6;border-radius:8px;height:11px;overflow:hidden}.fill{height:100%;background:#288b70}
+  .plot-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+  .plot-grid>.panel{min-width:0}.plot-stage{position:relative;min-width:0}
+  .plot-stage canvas{display:block;width:100%;height:284px;touch-action:pan-y;cursor:crosshair}
+  .plot-stage.matrix canvas{height:auto;aspect-ratio:1;max-width:460px;margin-inline:auto}
+  .plot-note{margin:4px 0 8px}.plot-label{min-height:2.6em;overflow-wrap:anywhere}
+  .plot-tip{position:absolute;z-index:2;max-width:calc(100% - 12px);padding:6px 9px;border-radius:6px;background:#223d37;color:#fff;font-size:12px;pointer-events:none;box-shadow:0 2px 8px #223d3730}
+  .plot-key,.rank-readout{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+  .plot-key i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#177768}
+  .plot-key i.t{background:#ab503e}.rank-readout{min-height:40px}
+  .rank-readout span{font-size:13px}.rank-readout b{margin:0 3px;color:var(--forest)}
+  .heat-key{display:grid;grid-template-columns:auto minmax(36px,1fr) auto;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+  .heat-key i{height:8px;border-radius:5px;background:linear-gradient(90deg,#a34230,#f6f5ed,#116451)}
+  .pair-bars{display:grid;gap:5px;margin-top:8px}
+  .pair-line{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(36px,1fr) 58px;align-items:center;gap:7px;text-align:left;font-size:12px;min-height:25px}
+  .pair-line .name-button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pair-line b{text-align:right;font-variant-numeric:tabular-nums}
+  .pair-modes{gap:10px}.pair-mode{padding:8px 10px;border:1px solid var(--line);border-radius:7px}
+  .pair-mode.active{background:#f1f6ef;border-color:#a6c3b3}.pair-mode small{display:block}
+  .bar{position:relative;height:9px;background:#ecf1ed;border-radius:4px}
+  .bar::before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #879a90}
+  .bar i{position:absolute;height:100%;border-radius:4px;background:var(--good)}.bar i.neg{background:var(--bad)}
+  summary{cursor:pointer;font-weight:700} li{margin:5px 0} .method-list{padding-left:20px}
+  .empty{padding:18px!important;text-align:center!important;color:var(--muted)} footer{padding:0 0 22px;color:var(--muted);font-size:12px}
+  input[type=search]{width:min(165px,50vw)} input[type=number]{width:80px}
+  @media(max-width:880px){.plot-grid{grid-template-columns:minmax(0,1fr);gap:0}}
+  @media(max-width:650px){.wrap{padding-inline:12px}.grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}header{padding-block:23px}.panel{padding:10px}.tile{padding:9px}.tile strong{font-size:20px}.tabs{gap:5px}.tabs button{padding:6px 9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>三中杀 · 技能调试版</small><h1>深度对局与选将报告</h1><p id="summary"></p></div></header>
+<main class="wrap">
+  <nav class="tabs" id="views" aria-label="报告部分"></nav>
+  <div class="controls section-gap" id="controls"></div>
+  <div id="output" style="margin-top:13px"></div>
+  <details class="panel" id="methods">
+    <summary>样本与统计口径</summary>
+    <ul class="method-list">
+      <li>均衡匹配使用上游提交 af720ce 的原版大师策略和默认卡包。1v1 每对安排 19 个种子并互换先后手。2v2 轮换整组的四个座位。身份局对每组阵容轮换主公、忠臣、两个反贼及内奸并随机安排座位。多人模式覆盖每一对角色，整桌组合由抽样产生。</li>
+      <li>角色校正差按相同先手或初始身份及相对座次的全池表现计算。克制和搭配用完整阵容的加性胜负模型估计预期，再用实际减预期得到百分点差。按配对种子或阵容聚类控制重复场次的权重，小样本差值向零收缩。表中区间对应收缩前的差值，数千种关系的区间未作多重比较校正。</li>
+      <li>候选池按档位和模式给每名角色同样多的候选机会。1v1 每人 3 选 1，身份局每人 3 选 1 并沿用先选角色再分身份，2v2 每队 5 选 2 是模拟情景。每个决策有 24% 概率均匀随机，其余按校正强度、输出风格与队内搭配概率抽样。两队各用自己的候选池。各档次局数相同，出场率也取决于设定的选将风格和随机比例。</li>
+      <li>四档选将共用原版大师的角色强度估计。选将参数冻结于均衡匹配的进度快照，1v1 使用 111,132 局、2v2 使用 108,359 局、身份使用 50,839 局。候选池采用独立种子。档位越高，加权抽样越偏向高分选项，实际对战也采用相应档位的原版策略。档位之间的胜率差包含这两方面的影响。</li>
+      <li>场均胜率按引擎判定的个人或阵营获胜计算。伤害按实际伤害结算事件，直接流失体力另计。每自身回合用该角色实际经历的回合计数作分母。场均击杀按死亡结算和可归属来源计数。超限、异常和暂停局计入样本流失。</li>
+      <li>修订对照保留阵容、座位、身份和种子，互换原版与修订版大师的位置。1v1 和 2v2 分别按个人、全队对打，5 人身份每局混用两版策略。只统计两局均完成的配对，95% 区间按赛程编号分组重抽样。同一阵容和种子的不同座位轮换留在同一组。</li>
+    </ul>
+  </details>
+  <footer id="stamp"></footer>
+</main>
+<script id="study-data" type="application/json"><!-- STUDY_DATA --></script>
+<script>
+  const data=JSON.parse(document.getElementById('study-data').textContent)
+  const characters=data.matched.characters
+  const byId=id=>document.getElementById(id)
+  const modeLabels={duel:'1v1',teams:'2v2 组队',identity:'5 人身份'}
+  const tierLabels={easy:'轻松',normal:'标准',hard:'进阶',expert:'大师'}
+  const tabs={match:'均衡匹配',relation:'克制与搭配',draft:'候选池选将',review:'陪练修订复测'}
+  const nf=new Intl.NumberFormat('zh-CN')
+  const integer=value=>value==null?'—':nf.format(value)
+  const decimal=value=>value==null?'—':Number(value).toFixed(2)
+  const pct=value=>value==null?'—':(100*value).toFixed(2)+'%'
+  const sign=value=>value==null?'—':(value>0?'+':'')+decimal(value)
+  const ci=value=>value?value.map(sign).join(' 至 '):'—'
+  const tone=value=>value>0?'good':value<0?'bad':''
+  const clean=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch])
+  const nm=hero=>clean(characters[hero]?.name || '')
+  const grandMatch=Object.values(data.matched.modes).reduce((n,m)=>n+m.counts.completed,0)
+  const grandDraft=Object.values(data.draft.modes).flatMap(Object.values).reduce((n,m)=>n+m.counts.completed,0)
+  const grandReview=Object.values(data.review.modes).reduce((n,m)=>n+m.pairs*2,0)
+  let view='match', mode='identity', tier='expert', kind='opponent', focus=0, peer='all', find='', cutoff=20
+  let sortKey='liftPp', descending=true
+  let shown=[]
+  let schema=[]
+
+  const picker=(entries,current)=>Object.entries(entries).map(([key,value])=>'<option value="'+key+'"'+(String(key)===String(current)?' selected':'')+'>'+clean(value)+'</option>').join('')
+  const heroOptions=(allowAll=false)=>Object.fromEntries([...(allowAll?[['all','全部角色']]:[]),...characters.map((h,index)=>[index,h.name])])
+  const field=(title,id,values,current)=>'<label>'+title+' <select id="'+id+'">'+picker(values,current)+'</select></label>'
+  const tile=(title,value,detail)=>'<div class="tile"><small class="muted">'+title+'</small><strong>'+value+'</strong><small class="muted">'+detail+'</small></div>'
+  const heroButton=hero=>'<button class="name-button" data-hero="'+hero+'">'+nm(hero)+'</button>'
+  const col=(id,title,formatter=decimal)=>({id,title,formatter})
+  const matchColumns=[col('hero','角色',heroButton),col('rank','强度名次',integer),col('n','完成局数',integer),col('winRate','胜率',pct),
+    col('liftPp','校正差 pp',sign),col('dealtPerGame','场均伤害'),col('takenPerGame','场均承伤'),
+    col('dealtPerTurn','每自身回合伤害'),col('takenPerTurn','每自身回合承伤'),col('killsPerGame','场均击杀'),col('skillActionsPerGame','场均主动技能')]
+  const draftColumns=[col('hero','角色',heroButton),col('offered','获得候选',integer),col('picked','实际选中',integer),col('games','完成局数',integer),
+    col('pickRate','候选被选率',pct),col('appearanceRate','每局出场率',pct),col('winRate','胜率',pct),
+    col('liftPp','校正差 pp',sign),col('dealtPerGame','场均伤害'),col('takenPerGame','场均承伤'),
+    col('dealtPerTurn','每自身回合伤害'),col('takenPerTurn','每自身回合承伤'),col('killsPerGame','场均击杀')]
+  const relationColumns=[col('other','配对角色',pairButton),col('n','有效局数',integer),col('clusters','配对组数',integer),
+    col('winRate','实际胜率',pct),col('expectedRate','阵容基准',pct),col('liftPp','原始差 pp',sign),col('shrunkPp','收缩差 pp',sign),col('ci95Pp','原始差 95% 区间',ci)]
+  function renderControls(){
+    byId('views').innerHTML=Object.entries(tabs).map(([key,value])=>'<button data-view="'+key+'" aria-pressed="'+(key===view)+'">'+value+'</button>').join('')
+    byId('controls').innerHTML=field('对局模式','mode',modeLabels,mode)+
+      (view==='draft'?field('陪练档位','tier',tierLabels,tier):'')+
+      (view==='relation'?field('观察角色','focus',heroOptions(),focus)+field('配对角色','peer',heroOptions(true),peer)+
+        field('关系','kind',mode==='duel'?{opponent:'对手'}:{opponent:'对手',ally:'队友'},kind)+
+        '<label>最少局数 <input id="cutoff" type="number" min="1" max="999" value="'+cutoff+'"></label>':'')+
+      (view==='match'||view==='draft'?'<label>搜索 <input id="find" type="search" placeholder="姓名或编号" value="'+clean(find)+'"></label>':'')+
+      (view==='review'?'':'<button class="control-button" id="export">下载当前表 CSV</button>')
+  }
+  function table(rows,columns,limit=580){
+    const key=columns.some(c=>c.id===sortKey)?sortKey:columns[1].id
+    const value=(item,id)=>id==='hero'||id==='other'?characters[item[id]].name:item[id]
+    shown=[...rows].sort((a,b)=>{
+      const x=value(a,key),y=value(b,key)
+      if(x==null||y==null)return (x==null)-(y==null)
+      return (descending?-1:1)*(typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-CN')) || (a.rank??0)-(b.rank??0)
+    })
+    schema=columns
+    return '<div class="rail" tabindex="0" style="max-height:'+limit+'px"><table><thead><tr>'+
+      columns.map(c=>'<th scope="col" aria-sort="'+(c.id===key?(descending?'descending':'ascending'):'none')+'"><button data-sort="'+c.id+'">'+c.title+(c.id===key?(descending?' ↓':' ↑'):'')+'</button></th>').join('')+
+      '</tr></thead><tbody>'+shown.map(row=>'<tr>'+columns.map(c=>'<td class="'+(c.id==='liftPp'||c.id==='shrunkPp'?tone(row[c.id]):'')+'">'+c.formatter(row[c.id])+'</td>').join('')+'</tr>').join('')+
+      (shown.length?'':'<tr><td class="empty" colspan="'+columns.length+'">没有符合筛选条件的记录。</td></tr>')+'</tbody></table></div>'
+  }
+  const matches=row=>!find||(characters[row.hero].name+' '+characters[row.hero].id).toLowerCase().includes(find.toLowerCase())
+  function renderMatch(){
+    const {counts}=data.matched.modes[mode]
+    const heroes=rankings[mode]
+    const strongest=heroes[0]
+    const total=heroes.reduce((sum,row)=>sum+row.n,0)
+    const excluded=[['limit','超限'],['stalled','暂停'],['error','异常']]
+      .filter(([key])=>counts.byStatus[key]).map(([key,label])=>label+' '+integer(counts.byStatus[key])).join(' · ')
+    return '<div class="grid">'+tile('完成对局',integer(counts.completed),'计划 '+integer(counts.scheduled)+' 局')+
+      tile('有效席位',integer(total),'每名角色每局计一个席位')+
+      tile('校正差最高',nm(strongest.hero),sign(strongest.liftPp)+' 个百分点 · 胜率 '+pct(strongest.winRate))+
+      tile('未纳入',integer(counts.excluded),excluded)+'</div>'+
+      '<div class="plot-grid">'+renderScatter()+renderRankPlot()+'</div>'+
+      '<section class="panel"><div class="head"><h2>77 名角色总表</h2><p class="muted">点击列名排序，点击角色查看对手与队友。</p></div>'+table(heroes.filter(matches),matchColumns)+'</section>'
+  }
+  function renderRelations(){
+    const group=data.matched.modes[mode]
+    const row=group.heroes.find(row=>row.hero===focus)
+    const all=group.pairs[kind].filter(row=>row.hero===focus)
+    const rows=all.filter(row=>row.n>=cutoff&&(peer==='all'||row.other===Number(peer)))
+    const title=kind==='ally'?'同阵营搭配':'对手克制'
+    return '<div class="grid">'+tile('观察角色',nm(focus),integer(row.n)+' 场有效')+
+      tile('角色胜率',pct(row.winRate),'校正差 '+sign(row.liftPp)+' 个百分点')+
+      tile('显示配对',integer(rows.length),'该角色有 '+all.length+' 条方向记录')+
+      tile('配对角色',peer==='all'?'全部角色':nm(Number(peer)),title)+'</div>'+
+      '<div class="plot-grid">'+renderMatrix()+renderPairPlot(all)+'</div>'+
+      '<section class="panel"><div class="head"><h2>'+title+'</h2><p class="muted">正值表示当前角色在该关系中的实际胜率高于对应阵容基准。</p></div>'+table(rows,relationColumns)+'</section>'+
+      '<div class="cards"><article class="memo"><h3><button class="name-button" data-example="duel,opponent,hero_027,hero_042">绝代双阴对摔跤教授</button></h3><p>1v1 为 34 胜 / 38 局，89.5% 对阵容基准 28.4%，收缩后 +29.7 pp。2v2 为 +19.9 pp，五人身份为 +15.8 pp。复盘全部 38 局 1v1，绝代双阴有 52 次将来伤归零，并打出 69 次至少 2 点的伤害。</p></article>'+
+      '<article class="memo"><h3><button class="name-button" data-example="teams,ally,hero_031,hero_040">求原谅 江神与垃圾教授</button></h3><p>2v2 同队 52 胜 / 64 局，81.3% 对基准 38.4%，收缩后 +19.1 pp。64 局牌级复盘中，垃圾教授至少 268 次捡回江神通过「求谅」弃掉的同一张牌。</p></article></div>'
+  }
+  function renderDraft(){
+    const cohort=data.draft.modes[mode][tier]
+    const {counts,heroes,bands,policies}=cohort
+    const max=Math.max(...Object.values(data.draft.modes[mode]).flatMap(row=>row.bands.map(b=>b.share)))
+    const setup=mode==='teams'?'每队 5 选 2':'每座 3 选 1'
+    const tiers=Object.entries(data.draft.modes[mode]).map(([key,row])=>{
+      const first=row.bands[0],last=row.bands.at(-1)
+      return '<tr><td>'+tierLabels[key]+'</td><td>'+pct(first.share)+'</td><td>'+pct(last.share)+'</td><td>'+pct(first.winRate)+'</td><td>'+pct(last.winRate)+'</td></tr>'
+    }).join('')
+    return '<div class="grid">'+tile('完成对局',integer(counts.completed),tierLabels[tier]+' · '+setup)+
+      tile('每角色候选机会',integer(heroes[0].offered),'计划 '+integer(counts.scheduled)+' 局')+
+      tile('加权抽样席位',integer(policies.weighted.seats),'胜率 '+pct(policies.weighted.won/policies.weighted.seats))+
+      tile('均匀随机席位',integer(policies.random.seats),'胜率 '+pct(policies.random.won/policies.random.seats))+'</div>'+
+      renderScatter(true)+
+      '<section class="panel"><div class="head"><h2>各强度组的出场份额</h2><p class="muted">按均衡匹配的角色校正差等分为五组。出场份额为该组占全部席位的比例。</p></div>'+
+      bands.map((b,i)=>'<div class="band"><span>'+(i===0?'最高组':i===4?'最低组':'第 '+(i+1)+' 组')+' · '+b.heroes+' 人</span><div class="track"><div class="fill" style="width:'+(100*b.share/max)+'%"></div></div><span>'+pct(b.share)+' · 胜 '+pct(b.winRate)+'</span></div>').join('')+
+      '<details class="section-gap"><summary>比较四档的最高组和最低组</summary><div class="rail section-gap"><table><thead><tr><th>陪练</th><th>最高组份额</th><th>最低组份额</th><th>最高组胜率</th><th>最低组胜率</th></tr></thead><tbody>'+tiers+'</tbody></table></div></details></section>'+
+      '<section class="panel"><div class="head"><h2>'+tierLabels[tier]+' · 选将与出场结果</h2><p class="muted">候选被选率用候选次数作分母。每局出场率用对局数作分母。</p></div>'+table(heroes.filter(matches),draftColumns)+'</section>'
+  }
+  function renderReview(){
+    const selected=data.review.modes[mode]
+    const group=Object.entries(data.review.modes)
+    const cases=[
+      ['贤助 · 按判定效果改牌','固定的 154 局审查中，折射盾、留堂、断供三个已知阵营场景的反向改判由 15 次降为 0 次。定向的同状态样例也覆盖了原版错过的有效改判。'],
+      ['变换 · 保留应答手牌','固定审查中，在由敌方排序且可停止的窗口主动提交防御牌由 79 次降为 0 次，主动耗尽手牌由 53 次降为 0 次。'],
+      ['神望 · 避免同花色覆盖','在原版决策轨迹捕获的 271 次同花色覆盖中，修订版在同一状态全部改选为跳过或换不同花色。'],
+      ['反制 · 处理已死亡目标','原版三场出现对已阵亡目标的反制评分异常。按原种子和阵容重跑，修订版跳过失效响应，三场均继续到结算。'],
+      ['神观、护发与踢球','神观结合受赠方关系和牌值，护发区分付款与奖励窗口，踢球按缺血程度和弃牌代价比较行动。'],
+      ['救援停滞与牌堆僵局','均衡匹配有 5 局的救援窗口指向已死亡角色，修订版复跑仍能重现。另有一场随机发型gq对黄勇的定向复盘，两版都因发型牌堆积存导致摸牌堆和弃牌堆耗空，延长至 3,000 步仍无赛果。'],
+    ]
+    return '<div class="grid">'+tile('成对有效局',integer(2*selected.pairs),modeLabels[mode]+' · 计划 '+integer(selected.scheduled)+' 局')+
+      tile('修订版胜率',pct(selected.revisedRate),'互换档位后按席位计')+
+      tile('原版胜率',pct(selected.upstreamRate),'相同阵容、座位、身份及种子')+
+      tile('胜率差 pp',sign(selected.liftPp),'95% 区间 '+ci(selected.ci95Pp))+'</div>'+
+      '<section class="panel"><div class="head"><h2>三模式配对结果</h2></div><div class="rail"><table><thead><tr><th>模式</th><th>有效对局</th><th>原版胜率</th><th>修订胜率</th><th>差值 pp</th><th>95% 区间</th></tr></thead><tbody>'+
+      group.map(([key,row])=>'<tr><td>'+modeLabels[key]+'</td><td>'+integer(row.pairs*2)+'</td><td>'+pct(row.upstreamRate)+'</td><td>'+pct(row.revisedRate)+'</td><td class="'+tone(row.liftPp)+'">'+sign(row.liftPp)+'</td><td>'+ci(row.ci95Pp)+'</td></tr>').join('')+
+      '</tbody></table></div><p class="text">同状态局面用于确认行为是否按预期改变。配对实战用于估计多项修订合并后的胜率效果。</p></section>'+
+      '<section class="panel"><div class="head"><h2>子进程复盘与定向复测</h2></div><div class="cards">'+cases.map(([title,body])=>'<article class="memo"><h3>'+title+'</h3><p>'+body+'</p></article>').join('')+'</div></section>'
+  }
+  function render(){
+    renderControls()
+    const views={match:renderMatch,relation:renderRelations,draft:renderDraft,review:renderReview}
+    byId('output').innerHTML=views[view]()
+    mountPlots()
+  }
+  function download(){
+    const quoted=value=>'"'+String(value??'').replaceAll('"','""')+'"'
+    const name=h=>characters[h]?.name
+    const rows=shown.map(row=>schema.map(({id})=>id==='hero'||id==='other'?name(row[id]):Array.isArray(row[id])?row[id].join(' ~ '):row[id]))
+    const csv='\ufeff'+[schema.map(c=>c.title),...rows].map(row=>row.map(quoted).join(',')).join('\r\n')
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+    const a=document.createElement('a');a.href=url;a.download='三中杀-'+tabs[view]+'-'+modeLabels[mode]+'.csv';a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button')
+    if(!button)return
+    if(button.dataset.view){view=button.dataset.view;sortKey=view==='relation'?'shrunkPp':view==='draft'?'pickRate':'liftPp';descending=true;render()}
+    if(button.dataset.sort){descending=button.dataset.sort===sortKey?!descending:button.dataset.sort!=='rank';sortKey=button.dataset.sort;render()}
+    if(button.dataset.hero){focus=Number(button.dataset.hero);peer='all';view='relation';sortKey='shrunkPp';descending=true;render()}
+    if(button.dataset.peer)selectPair(focus,Number(button.dataset.peer))
+    if(button.dataset.example)showPairExample(button.dataset.example)
+    if(button.id==='swapPair')selectPair(Number(peer),focus)
+    if(button.id==='export')download()
+  })
+  document.addEventListener('change',event=>{
+    const {id,value}=event.target
+    if(id==='mode'){mode=value;if(mode==='duel')kind='opponent'}
+    else if(id==='tier')tier=value
+    else if(id==='focus')focus=Number(value)
+    else if(id==='peer')peer=value
+    else if(id==='kind')kind=value
+    else if(id==='cutoff')cutoff=Math.max(1,Math.min(999,Number(value)||20))
+    else if(id==='find')find=value.trim()
+    else if(id==='scatterAxis'){scatterAxis=value;redrawPlots();return}
+    else if(id==='rankHero'){rankHero=Number(value);redrawPlots();return}
+    else return
+    render()
+  })
+  /* STUDY_CHARTS */
+  byId('summary').textContent=characters.length+' 名角色 · '+integer(grandMatch)+' 场均衡匹配 · '+integer(grandDraft)+' 场候选池选将 · '+integer(grandReview)+' 场成对复测'
+  byId('stamp').textContent='报告生成于 '+new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(new Date(data.generatedAt))+'（北京时间）'
+  render()
+</script>
+</body>
+</html>

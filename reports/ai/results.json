@@ -1,0 +1,2382 @@
+{
+  "reportDate": "2026-12-08",
+  "deployment": {
+    "draft": true,
+    "bid": false,
+    "modes": {
+      "duel": {
+        "file": "tree-v2-cf.json",
+        "weight": 0.32,
+        "margin": 0.36
+      },
+      "identity": {
+        "file": "tree-v2-cf.json",
+        "weight": 0.43,
+        "margin": 0.64
+      },
+      "teams": {
+        "file": "tree-v2-cf.json",
+        "weight": 0.32,
+        "margin": 0.36
+      },
+      "free": {
+        "file": "tree-v2-rl.json",
+        "weight": 0.36,
+        "margin": 0.65
+      },
+      "landlord": {
+        "file": "tree-v2-rl.json",
+        "weight": 0.36,
+        "margin": 0.65
+      }
+    },
+    "heroes": {
+      "hero_025": {
+        "teams": 1,
+        "duel": 0.65
+      },
+      "hero_028": {
+        "landlord": 1,
+        "teams": 0.65
+      },
+      "hero_029": {
+        "free": 1
+      },
+      "hero_045": {
+        "teams": 0.65,
+        "identity": 0.65
+      },
+      "hero_064": {
+        "teams": 1,
+        "duel": 1
+      },
+      "hero_031": {
+        "teams": 1
+      },
+      "hero_033": {
+        "duel": 1
+      },
+      "hero_073": {
+        "landlord": {
+          "blend": 1,
+          "recipe": "phys-cycle",
+          "requiresCharacters": [
+            "hero_060",
+            "hero_072"
+          ],
+          "seats": 3
+        },
+        "free": {
+          "blend": 1,
+          "recipe": "phys-cycle",
+          "requiresCharacters": [
+            "hero_060",
+            "hero_072"
+          ],
+          "seats": 4
+        }
+      }
+    }
+  },
+  "hashes": {
+    "deployment.json": "aa05abadc656f611fa8f980d7be892d307ce181adfd4a8e36b3782fbfc856a31",
+    "draft-value.json": "415411f9936c2c294abc25cc740532c1aa48d5e21edb2fa65bb9667dd679df7d",
+    "tree-v2-cf.json": "34777a1308ebc72624f5c96901806bae0b896b5b8af735e93c49d80eb6100cb6",
+    "tree-v2-cf.pt": "464a114977af1cce801ccea2c03a6bece10b96ac958224f491ffb212a88c1897",
+    "tree-v2-rl.json": "f4a49448471dd1f03062cac95cf01ea983d124018d80899355320c680c6c655b",
+    "tree-v2-rl.pt": "2aa917a93e48b8afd57ba3adc35a36a6a819ba4236fbb8b317093cb150d793e5"
+  },
+  "runtimeChecks": [
+    {
+      "revision": "tree-v2-cf",
+      "samples": 3269,
+      "byMode": {
+        "duel": 40,
+        "landlord": 40,
+        "teams": 40,
+        "identity": 40,
+        "free": 40
+      },
+      "baseline_ms": {
+        "median": 0.07549999999991996,
+        "p95": 0.3247000000000071,
+        "p99": 0.8386000000000422
+      },
+      "node_ms": {
+        "median": 0.19079999999985375,
+        "p95": 0.5693999999999733,
+        "p99": 1.0699000000004162
+      },
+      "parameters": 10698,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "compared_states": 200,
+      "max_policy_error": 0.00000286102294921875,
+      "max_value_error": 1.1920928955078125e-7,
+      "cuda_batch_ms": 1.5921624000184238,
+      "peak_mib": 10.94873046875
+    },
+    {
+      "revision": "tree-v2-rl",
+      "samples": 3269,
+      "byMode": {
+        "duel": 40,
+        "landlord": 40,
+        "teams": 40,
+        "identity": 40,
+        "free": 40
+      },
+      "baseline_ms": {
+        "median": 0.07619999999997162,
+        "p95": 0.3263999999999214,
+        "p99": 0.7983999999999014
+      },
+      "node_ms": {
+        "median": 0.19139999999993051,
+        "p95": 0.5699999999999363,
+        "p99": 1.08400000000006
+      },
+      "parameters": 10698,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "compared_states": 200,
+      "max_policy_error": 0.00000286102294921875,
+      "max_value_error": 1.1920928955078125e-7,
+      "cuda_batch_ms": 2.536238400032744,
+      "peak_mib": 10.94873046875
+    }
+  ],
+  "draft": {
+    "kind": "draft-value-v1",
+    "training_source": "20b74375386b487772df8a032048f0b681e184257fb2954861acfcb3d0df4622",
+    "heroes": 77,
+    "cells": 770,
+    "held_out_cells": 60,
+    "holdout_prior_bce": 0.6275936961174011,
+    "holdout_learned_bce": 0.5835531949996948,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "full": {
+    "duel": {
+      "pairs": 25600,
+      "complete": 25585,
+      "neural": 15673,
+      "baseline": 9912,
+      "diff": 5761,
+      "sq": 8327,
+      "changed": 6209,
+      "decisions": 1881232,
+      "actions": 4449795,
+      "failures": 16,
+      "changedBids": 0,
+      "changedDraft": 25650,
+      "errors": {
+        "步数上限": 16
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 31346,
+          "baseline": 19824,
+          "neuralSeats": 51170,
+          "baselineSeats": 51170
+        }
+      },
+      "gain": 0.22517099863201095,
+      "interval": [
+        0.21874781542471664,
+        0.23159418183930527
+      ],
+      "characters": 76
+    },
+    "identity": {
+      "pairs": 25600,
+      "complete": 25567,
+      "neural": 10294.653174603045,
+      "baseline": 8548.083730158585,
+      "diff": 1746.5694444444443,
+      "sq": 2181.1285054484783,
+      "changed": 9223,
+      "decisions": 4902514,
+      "actions": 11491989,
+      "failures": 33,
+      "changedBids": 0,
+      "changedDraft": 69103,
+      "errors": {
+        "步数上限": 33
+      },
+      "byRole": {
+        "rebel": {
+          "neural": 24194,
+          "baseline": 20556,
+          "neuralSeats": 54327,
+          "baselineSeats": 54327
+        },
+        "lord": {
+          "neural": 12334,
+          "baseline": 9688,
+          "neuralSeats": 25567,
+          "baselineSeats": 25567
+        },
+        "renegade": {
+          "neural": 5101,
+          "baseline": 3585,
+          "neuralSeats": 26479,
+          "baselineSeats": 26479
+        },
+        "guard": {
+          "neural": 12077,
+          "baseline": 11005,
+          "neuralSeats": 26932,
+          "baselineSeats": 26932
+        }
+      },
+      "gain": 0.06831342920344367,
+      "interval": [
+        0.06483238471981789,
+        0.07179447368706945
+      ],
+      "characters": 77
+    },
+    "teams": {
+      "pairs": 25600,
+      "complete": 25583,
+      "neural": 16541,
+      "baseline": 9042,
+      "diff": 7499,
+      "sq": 11233,
+      "changed": 11949,
+      "decisions": 3588329,
+      "actions": 8589195,
+      "failures": 17,
+      "changedBids": 0,
+      "changedDraft": 57686,
+      "errors": {
+        "步数上限": 17
+      },
+      "byRole": {
+        "red": {
+          "neural": 39385,
+          "baseline": 23185,
+          "neuralSeats": 54824,
+          "baselineSeats": 54824
+        },
+        "blue": {
+          "neural": 31639,
+          "baseline": 15439,
+          "neuralSeats": 54824,
+          "baselineSeats": 54824
+        }
+      },
+      "gain": 0.29312434038228513,
+      "interval": [
+        0.285841952349612,
+        0.30040672841495825
+      ],
+      "characters": 77
+    },
+    "free": {
+      "pairs": 25600,
+      "complete": 25583,
+      "neural": 7555.309523809522,
+      "baseline": 4976.35714285714,
+      "diff": 2578.9523809523816,
+      "sq": 2496.3628231292514,
+      "changed": 30624,
+      "decisions": 4364094,
+      "actions": 10024591,
+      "failures": 18,
+      "changedBids": 0,
+      "changedDraft": 55146,
+      "errors": {
+        "步数上限": 18
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 30802,
+          "baseline": 20364,
+          "neuralSeats": 109633,
+          "baselineSeats": 109633
+        }
+      },
+      "gain": 0.1008072697084932,
+      "interval": [
+        0.09718411866467432,
+        0.10443042075231208
+      ],
+      "characters": 77
+    },
+    "landlord": {
+      "pairs": 25600,
+      "complete": 25583,
+      "neural": 15874.666666666526,
+      "baseline": 13225.999999999945,
+      "diff": 2648.6666666666665,
+      "sq": 3606.888888888903,
+      "changed": 22603,
+      "decisions": 2697121,
+      "actions": 6226110,
+      "failures": 17,
+      "changedBids": 0,
+      "changedDraft": 42103,
+      "errors": {
+        "步数上限": 17
+      },
+      "byRole": {
+        "farmer": {
+          "neural": 38206,
+          "baseline": 34066,
+          "neuralSeats": 51166,
+          "baselineSeats": 51166
+        },
+        "landlord": {
+          "neural": 9418,
+          "baseline": 5612,
+          "neuralSeats": 25583,
+          "baselineSeats": 25583
+        }
+      },
+      "gain": 0.10353229358037237,
+      "interval": [
+        0.09910937436437782,
+        0.10795521279636693
+      ],
+      "characters": 77
+    }
+  },
+  "field": {
+    "duel": {
+      "pairs": 3200,
+      "complete": 3195,
+      "neural": 1597,
+      "baseline": 1598,
+      "diff": -1,
+      "sq": 45,
+      "changed": 807,
+      "decisions": 235575,
+      "actions": 563357,
+      "failures": 7,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 7
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 3194,
+          "baseline": 3196,
+          "neuralSeats": 6390,
+          "baselineSeats": 6390
+        }
+      },
+      "gain": -0.00031298904538341156,
+      "interval": [
+        -0.00442882380643265,
+        0.0038028457156658265
+      ],
+      "characters": 77
+    },
+    "identity": {
+      "pairs": 3200,
+      "complete": 3191,
+      "neural": 1180.0384920634983,
+      "baseline": 1164.259920634927,
+      "diff": 15.778571428571427,
+      "sq": 23.754811350466113,
+      "changed": 1270,
+      "decisions": 598564,
+      "actions": 1472197,
+      "failures": 13,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 13
+      },
+      "byRole": {
+        "renegade": {
+          "neural": 573,
+          "baseline": 564,
+          "neuralSeats": 3304,
+          "baselineSeats": 3304
+        },
+        "lord": {
+          "neural": 1386,
+          "baseline": 1372,
+          "neuralSeats": 3191,
+          "baselineSeats": 3191
+        },
+        "guard": {
+          "neural": 1449,
+          "baseline": 1418,
+          "neuralSeats": 3358,
+          "baselineSeats": 3358
+        },
+        "rebel": {
+          "neural": 2754,
+          "baseline": 2728,
+          "neuralSeats": 6776,
+          "baselineSeats": 6776
+        }
+      },
+      "gain": 0.0049447105699064325,
+      "interval": [
+        0.001955484598322071,
+        0.007933936541490794
+      ],
+      "characters": 77
+    },
+    "teams": {
+      "pairs": 3200,
+      "complete": 3199,
+      "neural": 1606.5,
+      "baseline": 1592.5,
+      "diff": 14,
+      "sq": 118,
+      "changed": 1730,
+      "decisions": 447851,
+      "actions": 1109697,
+      "failures": 2,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 2
+      },
+      "byRole": {
+        "red": {
+          "neural": 3979,
+          "baseline": 3947,
+          "neuralSeats": 6856,
+          "baselineSeats": 6856
+        },
+        "blue": {
+          "neural": 2909,
+          "baseline": 2877,
+          "neuralSeats": 6856,
+          "baselineSeats": 6856
+        }
+      },
+      "gain": 0.00437636761487965,
+      "interval": [
+        -0.002278477415182744,
+        0.011031212644942043
+      ],
+      "characters": 77
+    },
+    "free": {
+      "pairs": 3200,
+      "complete": 3198,
+      "neural": 786.6027777777779,
+      "baseline": 779.9519841269843,
+      "diff": 6.650793650793652,
+      "sq": 55.165196523053666,
+      "changed": 3757,
+      "decisions": 509013,
+      "actions": 1267531,
+      "failures": 2,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 2
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 3206,
+          "baseline": 3190,
+          "neuralSeats": 13704,
+          "baselineSeats": 13704
+        }
+      },
+      "gain": 0.0020796728113801287,
+      "interval": [
+        -0.0024725515287631855,
+        0.0066318971515234425
+      ],
+      "characters": 77
+    },
+    "landlord": {
+      "pairs": 3200,
+      "complete": 3196,
+      "neural": 1785.9999999999995,
+      "baseline": 1800,
+      "diff": -13.999999999999996,
+      "sq": 62.2222222222222,
+      "changed": 2933,
+      "decisions": 329330,
+      "actions": 792502,
+      "failures": 5,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 5
+      },
+      "byRole": {
+        "farmer": {
+          "neural": 4349,
+          "baseline": 4383,
+          "neuralSeats": 6392,
+          "baselineSeats": 6392
+        },
+        "landlord": {
+          "neural": 1009,
+          "baseline": 1017,
+          "neuralSeats": 3196,
+          "baselineSeats": 3196
+        }
+      },
+      "gain": -0.004380475594493115,
+      "interval": [
+        -0.009216359721937267,
+        0.00045540853295103576
+      ],
+      "characters": 77
+    }
+  },
+  "fullSeconds": 644.369,
+  "fieldSeconds": 305.3,
+  "largeField": {
+    "duel": {
+      "pairs": 25600,
+      "complete": 25580,
+      "neural": 12781.5,
+      "baseline": 12798.5,
+      "diff": -17,
+      "sq": 395,
+      "changed": 6786,
+      "decisions": 1878506,
+      "actions": 4495850,
+      "failures": 27,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 27
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 25563,
+          "baseline": 25597,
+          "neuralSeats": 51160,
+          "baselineSeats": 51160
+        }
+      },
+      "gain": -0.0006645817044566067,
+      "interval": [
+        -0.0021874290027333694,
+        0.0008582655938201561
+      ],
+      "characters": 77
+    },
+    "identity": {
+      "pairs": 25600,
+      "complete": 25559,
+      "neural": 9417.253571428366,
+      "baseline": 9409.673412698205,
+      "diff": 7.580158730158731,
+      "sq": 166.9352324263037,
+      "changed": 11068,
+      "decisions": 4812524,
+      "actions": 11831013,
+      "failures": 63,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 61,
+        "Cannot read properties of undefined (reading 'rank')": 2
+      },
+      "byRole": {
+        "lord": {
+          "neural": 11180,
+          "baseline": 11174,
+          "neuralSeats": 25559,
+          "baselineSeats": 25559
+        },
+        "renegade": {
+          "neural": 4387,
+          "baseline": 4343,
+          "neuralSeats": 26469,
+          "baselineSeats": 26469
+        },
+        "rebel": {
+          "neural": 21904,
+          "baseline": 21946,
+          "neuralSeats": 54299,
+          "baselineSeats": 54299
+        },
+        "guard": {
+          "neural": 11742,
+          "baseline": 11703,
+          "neuralSeats": 26918,
+          "baselineSeats": 26918
+        }
+      },
+      "gain": 0.0002965749336890618,
+      "interval": [
+        -0.0006942382764514607,
+        0.0012873881438295843
+      ],
+      "characters": 77
+    },
+    "teams": {
+      "pairs": 25600,
+      "complete": 25585,
+      "neural": 12777,
+      "baseline": 12808,
+      "diff": -31,
+      "sq": 973,
+      "changed": 13921,
+      "decisions": 3586539,
+      "actions": 8908306,
+      "failures": 17,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 17
+      },
+      "byRole": {
+        "red": {
+          "neural": 31179,
+          "baseline": 31250,
+          "neuralSeats": 54826,
+          "baselineSeats": 54826
+        },
+        "blue": {
+          "neural": 23576,
+          "baseline": 23647,
+          "neuralSeats": 54826,
+          "baselineSeats": 54826
+        }
+      },
+      "gain": -0.0012116474496775454,
+      "interval": [
+        -0.003601258263091068,
+        0.0011779633637359773
+      ],
+      "characters": 77
+    },
+    "free": {
+      "pairs": 25600,
+      "complete": 25585,
+      "neural": 6255.103968253967,
+      "baseline": 6277.965873015873,
+      "diff": -22.861904761904757,
+      "sq": 448.18770471151413,
+      "changed": 29535,
+      "decisions": 4092170,
+      "actions": 10134552,
+      "failures": 18,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 18
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 25536,
+          "baseline": 25634,
+          "neuralSeats": 109635,
+          "baselineSeats": 109635
+        }
+      },
+      "gain": -0.0008935667290171881,
+      "interval": [
+        -0.0025153738713573444,
+        0.0007282404133229679
+      ],
+      "characters": 77
+    },
+    "landlord": {
+      "pairs": 25600,
+      "complete": 25581,
+      "neural": 14357.999999999922,
+      "baseline": 14372.999999999925,
+      "diff": -14.999999999999998,
+      "sq": 536.1111111111115,
+      "changed": 23813,
+      "decisions": 2623742,
+      "actions": 6301555,
+      "failures": 22,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 22
+      },
+      "byRole": {
+        "farmer": {
+          "neural": 35012,
+          "baseline": 35050,
+          "neuralSeats": 51162,
+          "baselineSeats": 51162
+        },
+        "landlord": {
+          "neural": 8062,
+          "baseline": 8069,
+          "neuralSeats": 25581,
+          "baselineSeats": 25581
+        }
+      },
+      "gain": -0.0005863726984871583,
+      "interval": [
+        -0.002360443237811379,
+        0.0011876978408370624
+      ],
+      "characters": 77
+    }
+  },
+  "largeFieldSeconds": 938.607,
+  "qualification": {
+    "teams": {
+      "pairs": 6500,
+      "complete": 6494,
+      "neural": 3250,
+      "baseline": 3244,
+      "diff": 6,
+      "sq": 612,
+      "changed": 9687,
+      "decisions": 412081,
+      "actions": 2278153,
+      "failures": 7,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 7
+      },
+      "byRole": {
+        "red": {
+          "neural": 7902,
+          "baseline": 7889,
+          "neuralSeats": 13914,
+          "baselineSeats": 13914
+        },
+        "blue": {
+          "neural": 6025,
+          "baseline": 6012,
+          "neuralSeats": 13914,
+          "baselineSeats": 13914
+        }
+      },
+      "byWindow": {
+        "play": {
+          "decisions": 412081,
+          "changed": 9687
+        }
+      },
+      "gain": 0.0009239297813366184,
+      "interval": [
+        -0.006543153100982409,
+        0.008391012663655646
+      ],
+      "characters": 77
+    },
+    "free": {
+      "pairs": 6500,
+      "complete": 6497,
+      "neural": 1594.8234126984125,
+      "baseline": 1588.4884920634918,
+      "diff": 6.334920634920638,
+      "sq": 156.33462207105063,
+      "changed": 10023,
+      "decisions": 488329,
+      "actions": 2545698,
+      "failures": 4,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 4
+      },
+      "byRole": {
+        "fighter": {
+          "neural": 6503,
+          "baseline": 6491,
+          "neuralSeats": 27834,
+          "baselineSeats": 27834
+        }
+      },
+      "byWindow": {
+        "play": {
+          "decisions": 488329,
+          "changed": 10023
+        }
+      },
+      "gain": 0.000975053199156632,
+      "interval": [
+        -0.002797154821081496,
+        0.00474726121939476
+      ],
+      "characters": 77
+    },
+    "landlord": {
+      "pairs": 6500,
+      "complete": 6493,
+      "neural": 3628.000000000011,
+      "baseline": 3638.6666666666774,
+      "diff": -10.666666666666664,
+      "sq": 76.2222222222222,
+      "changed": 3370,
+      "decisions": 373605,
+      "actions": 1603912,
+      "failures": 9,
+      "changedBids": 0,
+      "changedDraft": 0,
+      "errors": {
+        "步数上限": 9
+      },
+      "byRole": {
+        "farmer": {
+          "neural": 8805,
+          "baseline": 8823,
+          "neuralSeats": 12986,
+          "baselineSeats": 12986
+        },
+        "landlord": {
+          "neural": 2079,
+          "baseline": 2093,
+          "neuralSeats": 6493,
+          "baselineSeats": 6493
+        }
+      },
+      "byWindow": {
+        "play": {
+          "decisions": 173676,
+          "changed": 1543
+        },
+        "dodge": {
+          "decisions": 17791,
+          "changed": 74
+        },
+        "skill": {
+          "decisions": 108220,
+          "changed": 1336
+        },
+        "rescue": {
+          "decisions": 6532,
+          "changed": 1
+        },
+        "discard": {
+          "decisions": 16885,
+          "changed": 51
+        },
+        "choice": {
+          "decisions": 20771,
+          "changed": 175
+        },
+        "counter": {
+          "decisions": 24055,
+          "changed": 145
+        },
+        "attack": {
+          "decisions": 5675,
+          "changed": 45
+        }
+      },
+      "gain": -0.0016427948046614299,
+      "interval": [
+        -0.00427812471123375,
+        0.0009925351019108909
+      ],
+      "characters": 77
+    }
+  },
+  "coverage": [
+    {
+      "id": "hero_001",
+      "name": "李辰禹",
+      "rows": 3199,
+      "fullGames": {
+        "duel": 1338,
+        "identity": 2716,
+        "teams": 2288,
+        "free": 2150,
+        "landlord": 1517
+      }
+    },
+    {
+      "id": "hero_002",
+      "name": "秦禹潮qyc",
+      "rows": 3666,
+      "fullGames": {
+        "duel": 2783,
+        "identity": 7248,
+        "teams": 5811,
+        "free": 5380,
+        "landlord": 3623
+      }
+    },
+    {
+      "id": "hero_003",
+      "name": "江神",
+      "rows": 2137,
+      "fullGames": {
+        "duel": 2391,
+        "identity": 5613,
+        "teams": 4431,
+        "free": 4602,
+        "landlord": 3362
+      }
+    },
+    {
+      "id": "hero_004",
+      "name": "Sp江神",
+      "rows": 1636,
+      "fullGames": {
+        "duel": 1326,
+        "identity": 3348,
+        "teams": 2534,
+        "free": 3075,
+        "landlord": 1988
+      }
+    },
+    {
+      "id": "hero_005",
+      "name": "余小路",
+      "rows": 2130,
+      "fullGames": {
+        "duel": 2692,
+        "identity": 6887,
+        "teams": 5902,
+        "free": 5821,
+        "landlord": 3816
+      }
+    },
+    {
+      "id": "hero_006",
+      "name": "刘芳",
+      "rows": 2713,
+      "fullGames": {
+        "duel": 88,
+        "identity": 267,
+        "teams": 286,
+        "free": 209,
+        "landlord": 195
+      }
+    },
+    {
+      "id": "hero_007",
+      "name": "陈雄",
+      "rows": 2891,
+      "fullGames": {
+        "duel": 2384,
+        "identity": 6376,
+        "teams": 4956,
+        "free": 5361,
+        "landlord": 3430
+      }
+    },
+    {
+      "id": "hero_008",
+      "name": "汪小明",
+      "rows": 3284,
+      "fullGames": {
+        "duel": 830,
+        "identity": 3477,
+        "teams": 3398,
+        "free": 2491,
+        "landlord": 1553
+      }
+    },
+    {
+      "id": "hero_009",
+      "name": "罗忠",
+      "rows": 3255,
+      "fullGames": {
+        "duel": 1260,
+        "identity": 3306,
+        "teams": 2228,
+        "free": 2663,
+        "landlord": 1511
+      }
+    },
+    {
+      "id": "hero_010",
+      "name": "雷霆哥",
+      "rows": 1419,
+      "fullGames": {
+        "duel": 217,
+        "identity": 377,
+        "teams": 280,
+        "free": 515,
+        "landlord": 212
+      }
+    },
+    {
+      "id": "hero_011",
+      "name": "谢明勤",
+      "rows": 2454,
+      "fullGames": {
+        "duel": 1435,
+        "identity": 4269,
+        "teams": 3847,
+        "free": 3560,
+        "landlord": 2534
+      }
+    },
+    {
+      "id": "hero_012",
+      "name": "魏遵平",
+      "rows": 3442,
+      "fullGames": {
+        "duel": 2162,
+        "identity": 5055,
+        "teams": 4202,
+        "free": 4047,
+        "landlord": 3043
+      }
+    },
+    {
+      "id": "hero_013",
+      "name": "刘医生",
+      "rows": 1511,
+      "fullGames": {
+        "duel": 2910,
+        "identity": 7751,
+        "teams": 6436,
+        "free": 6225,
+        "landlord": 3942
+      }
+    },
+    {
+      "id": "hero_014",
+      "name": "sp孙石毅",
+      "rows": 3532,
+      "fullGames": {
+        "duel": 1488,
+        "identity": 3669,
+        "teams": 3181,
+        "free": 3197,
+        "landlord": 1999
+      }
+    },
+    {
+      "id": "hero_015",
+      "name": "警察体能陈永乐",
+      "rows": 2796,
+      "fullGames": {
+        "duel": 399,
+        "identity": 751,
+        "teams": 617,
+        "free": 924,
+        "landlord": 753
+      }
+    },
+    {
+      "id": "hero_016",
+      "name": "刘小康",
+      "rows": 2195,
+      "fullGames": {
+        "duel": 559,
+        "identity": 996,
+        "teams": 570,
+        "free": 1034,
+        "landlord": 633
+      }
+    },
+    {
+      "id": "hero_017",
+      "name": "狗",
+      "rows": 2395,
+      "fullGames": {
+        "duel": 770,
+        "identity": 862,
+        "teams": 478,
+        "free": 1161,
+        "landlord": 570
+      }
+    },
+    {
+      "id": "hero_018",
+      "name": "总教练yxl",
+      "rows": 4295,
+      "fullGames": {
+        "duel": 1052,
+        "identity": 5245,
+        "teams": 4333,
+        "free": 3797,
+        "landlord": 2453
+      }
+    },
+    {
+      "id": "hero_019",
+      "name": "自律qyc",
+      "rows": 2222,
+      "fullGames": {
+        "duel": 2449,
+        "identity": 5665,
+        "teams": 4444,
+        "free": 5731,
+        "landlord": 4040
+      }
+    },
+    {
+      "id": "hero_020",
+      "name": "秋成教育张群武",
+      "rows": 3472,
+      "fullGames": {
+        "duel": 321,
+        "identity": 845,
+        "teams": 1120,
+        "free": 794,
+        "landlord": 885
+      }
+    },
+    {
+      "id": "hero_021",
+      "name": "青年余小路",
+      "rows": 1860,
+      "fullGames": {
+        "duel": 1938,
+        "identity": 5058,
+        "teams": 4548,
+        "free": 3502,
+        "landlord": 2354
+      }
+    },
+    {
+      "id": "hero_022",
+      "name": "原神pl",
+      "rows": 6086,
+      "fullGames": {
+        "duel": 302,
+        "identity": 501,
+        "teams": 446,
+        "free": 694,
+        "landlord": 278
+      }
+    },
+    {
+      "id": "hero_023",
+      "name": "疯狂教练 主任",
+      "rows": 3405,
+      "fullGames": {
+        "duel": 285,
+        "identity": 1406,
+        "teams": 1764,
+        "free": 543,
+        "landlord": 1482
+      }
+    },
+    {
+      "id": "hero_024",
+      "name": "补习刘少",
+      "rows": 5130,
+      "fullGames": {
+        "duel": 402,
+        "identity": 534,
+        "teams": 580,
+        "free": 900,
+        "landlord": 726
+      }
+    },
+    {
+      "id": "hero_025",
+      "name": "文智丽",
+      "rows": 2783,
+      "fullGames": {
+        "duel": 1144,
+        "identity": 3102,
+        "teams": 2493,
+        "free": 2503,
+        "landlord": 1582
+      }
+    },
+    {
+      "id": "hero_026",
+      "name": "熊礼才",
+      "rows": 6942,
+      "fullGames": {
+        "duel": 132,
+        "identity": 409,
+        "teams": 317,
+        "free": 238,
+        "landlord": 270
+      }
+    },
+    {
+      "id": "hero_027",
+      "name": "绝代双阴 魏遵平&赵文华",
+      "rows": 2835,
+      "fullGames": {
+        "duel": 3080,
+        "identity": 8054,
+        "teams": 6398,
+        "free": 7020,
+        "landlord": 4882
+      }
+    },
+    {
+      "id": "hero_028",
+      "name": "yyf",
+      "rows": 7706,
+      "fullGames": {
+        "duel": 713,
+        "identity": 1668,
+        "teams": 1331,
+        "free": 1513,
+        "landlord": 1007
+      }
+    },
+    {
+      "id": "hero_029",
+      "name": "教务处汪小明",
+      "rows": 2909,
+      "fullGames": {
+        "duel": 95,
+        "identity": 274,
+        "teams": 204,
+        "free": 216,
+        "landlord": 179
+      }
+    },
+    {
+      "id": "hero_030",
+      "name": "书法大师 教授",
+      "rows": 2701,
+      "fullGames": {
+        "duel": 177,
+        "identity": 297,
+        "teams": 210,
+        "free": 353,
+        "landlord": 213
+      }
+    },
+    {
+      "id": "hero_031",
+      "name": "求原谅 江神",
+      "rows": 10082,
+      "fullGames": {
+        "duel": 599,
+        "identity": 1625,
+        "teams": 1410,
+        "free": 1414,
+        "landlord": 979
+      }
+    },
+    {
+      "id": "hero_032",
+      "name": "精力旺盛刘医生",
+      "rows": 1380,
+      "fullGames": {
+        "duel": 939,
+        "identity": 2224,
+        "teams": 2029,
+        "free": 1895,
+        "landlord": 1538
+      }
+    },
+    {
+      "id": "hero_033",
+      "name": "刘少",
+      "rows": 3518,
+      "fullGames": {
+        "duel": 609,
+        "identity": 2005,
+        "teams": 1805,
+        "free": 1392,
+        "landlord": 1137
+      }
+    },
+    {
+      "id": "hero_034",
+      "name": "PL",
+      "rows": 2629,
+      "fullGames": {
+        "duel": 2141,
+        "identity": 5344,
+        "teams": 4822,
+        "free": 4807,
+        "landlord": 3266
+      }
+    },
+    {
+      "id": "hero_035",
+      "name": "不竭之力 mjf&tym",
+      "rows": 2436,
+      "fullGames": {
+        "duel": 3294,
+        "identity": 8571,
+        "teams": 6676,
+        "free": 7083,
+        "landlord": 5268
+      }
+    },
+    {
+      "id": "hero_036",
+      "name": "gq:原版",
+      "rows": 6775,
+      "fullGames": {
+        "duel": 3730,
+        "identity": 9494,
+        "teams": 7950,
+        "free": 7838,
+        "landlord": 5206
+      }
+    },
+    {
+      "id": "hero_037",
+      "name": "cwz",
+      "rows": 3449,
+      "fullGames": {
+        "duel": 1230,
+        "identity": 2906,
+        "teams": 1801,
+        "free": 2434,
+        "landlord": 1455
+      }
+    },
+    {
+      "id": "hero_038",
+      "name": "mjf",
+      "rows": 4178,
+      "fullGames": {
+        "duel": 981,
+        "identity": 3756,
+        "teams": 2889,
+        "free": 2758,
+        "landlord": 1427
+      }
+    },
+    {
+      "id": "hero_039",
+      "name": "原版教授",
+      "rows": 1758,
+      "fullGames": {
+        "duel": 2550,
+        "identity": 5374,
+        "teams": 4917,
+        "free": 4534,
+        "landlord": 3651
+      }
+    },
+    {
+      "id": "hero_040",
+      "name": "垃圾教授",
+      "rows": 5634,
+      "fullGames": {
+        "duel": 596,
+        "identity": 2388,
+        "teams": 1311,
+        "free": 1457,
+        "landlord": 895
+      }
+    },
+    {
+      "id": "hero_041",
+      "name": "傻大个教授",
+      "rows": 1849,
+      "fullGames": {
+        "duel": 98,
+        "identity": 1312,
+        "teams": 942,
+        "free": 352,
+        "landlord": 896
+      }
+    },
+    {
+      "id": "hero_042",
+      "name": "摔跤教授",
+      "rows": 1671,
+      "fullGames": {
+        "duel": 2388,
+        "identity": 6231,
+        "teams": 5067,
+        "free": 4677,
+        "landlord": 3533
+      }
+    },
+    {
+      "id": "hero_043",
+      "name": "zzc",
+      "rows": 1752,
+      "fullGames": {
+        "duel": 1715,
+        "identity": 3874,
+        "teams": 3143,
+        "free": 3220,
+        "landlord": 2099
+      }
+    },
+    {
+      "id": "hero_044",
+      "name": "赵文华原版",
+      "rows": 3890,
+      "fullGames": {
+        "duel": 3549,
+        "identity": 8668,
+        "teams": 6668,
+        "free": 7553,
+        "landlord": 4894
+      }
+    },
+    {
+      "id": "hero_045",
+      "name": "sp赵文华",
+      "rows": 2371,
+      "fullGames": {
+        "duel": 100,
+        "identity": 254,
+        "teams": 209,
+        "free": 218,
+        "landlord": 140
+      }
+    },
+    {
+      "id": "hero_046",
+      "name": "spPL",
+      "rows": 2639,
+      "fullGames": {
+        "duel": 1918,
+        "identity": 4931,
+        "teams": 4016,
+        "free": 4203,
+        "landlord": 2985
+      }
+    },
+    {
+      "id": "hero_047",
+      "name": "张OO",
+      "rows": 1553,
+      "fullGames": {
+        "duel": 1808,
+        "identity": 4393,
+        "teams": 3365,
+        "free": 3809,
+        "landlord": 2881
+      }
+    },
+    {
+      "id": "hero_048",
+      "name": "刘医生sp",
+      "rows": 5529,
+      "fullGames": {
+        "duel": 3594,
+        "identity": 9632,
+        "teams": 7954,
+        "free": 8013,
+        "landlord": 5281
+      }
+    },
+    {
+      "id": "hero_049",
+      "name": "徐善慧",
+      "rows": 2836,
+      "fullGames": {
+        "duel": 959,
+        "identity": 2877,
+        "teams": 2936,
+        "free": 2278,
+        "landlord": 2241
+      }
+    },
+    {
+      "id": "hero_050",
+      "name": "傲慢与谦逊刘晟轩",
+      "rows": 4089,
+      "fullGames": {
+        "duel": 1184,
+        "identity": 3026,
+        "teams": 2269,
+        "free": 2678,
+        "landlord": 1933
+      }
+    },
+    {
+      "id": "hero_051",
+      "name": "sp关奇",
+      "rows": 2465,
+      "fullGames": {
+        "duel": 262,
+        "identity": 684,
+        "teams": 693,
+        "free": 453,
+        "landlord": 1076
+      }
+    },
+    {
+      "id": "hero_052",
+      "name": "孙石毅",
+      "rows": 1363,
+      "fullGames": {
+        "duel": 64,
+        "identity": 23,
+        "teams": 52,
+        "free": 20,
+        "landlord": 104
+      }
+    },
+    {
+      "id": "hero_053",
+      "name": "tym",
+      "rows": 2505,
+      "fullGames": {
+        "duel": 1570,
+        "identity": 4934,
+        "teams": 3864,
+        "free": 3707,
+        "landlord": 2440
+      }
+    },
+    {
+      "id": "hero_054",
+      "name": "陈永乐",
+      "rows": 2475,
+      "fullGames": {
+        "duel": 1200,
+        "identity": 3024,
+        "teams": 2182,
+        "free": 2812,
+        "landlord": 1427
+      }
+    },
+    {
+      "id": "hero_055",
+      "name": "食堂经理",
+      "rows": 3151,
+      "fullGames": {
+        "duel": 1562,
+        "identity": 4028,
+        "teams": 3613,
+        "free": 3313,
+        "landlord": 2205
+      }
+    },
+    {
+      "id": "hero_056",
+      "name": "黄勇",
+      "rows": 2235,
+      "fullGames": {
+        "duel": 204,
+        "identity": 377,
+        "teams": 247,
+        "free": 437,
+        "landlord": 167
+      }
+    },
+    {
+      "id": "hero_057",
+      "name": "黄奕轩",
+      "rows": 2525,
+      "fullGames": {
+        "duel": 657,
+        "identity": 1583,
+        "teams": 1329,
+        "free": 1367,
+        "landlord": 955
+      }
+    },
+    {
+      "id": "hero_058",
+      "name": "舞王僵尸qyc",
+      "rows": 2709,
+      "fullGames": {
+        "duel": 0,
+        "identity": 2,
+        "teams": 14,
+        "free": 2,
+        "landlord": 3
+      }
+    },
+    {
+      "id": "hero_059",
+      "name": "宋飞",
+      "rows": 1402,
+      "fullGames": {
+        "duel": 1448,
+        "identity": 3157,
+        "teams": 2800,
+        "free": 2580,
+        "landlord": 1957
+      }
+    },
+    {
+      "id": "hero_060",
+      "name": "运动员qyc",
+      "rows": 3731,
+      "fullGames": {
+        "duel": 1396,
+        "identity": 4255,
+        "teams": 4123,
+        "free": 2267,
+        "landlord": 2521
+      }
+    },
+    {
+      "id": "hero_061",
+      "name": "杜景泉",
+      "rows": 2169,
+      "fullGames": {
+        "duel": 1865,
+        "identity": 4263,
+        "teams": 3750,
+        "free": 3413,
+        "landlord": 2803
+      }
+    },
+    {
+      "id": "hero_062",
+      "name": "亲爱的校领导",
+      "rows": 5742,
+      "fullGames": {
+        "duel": 404,
+        "identity": 1789,
+        "teams": 1499,
+        "free": 1252,
+        "landlord": 939
+      }
+    },
+    {
+      "id": "hero_063",
+      "name": "启兵教授",
+      "rows": 1547,
+      "fullGames": {
+        "duel": 404,
+        "identity": 901,
+        "teams": 755,
+        "free": 856,
+        "landlord": 1193
+      }
+    },
+    {
+      "id": "hero_064",
+      "name": "随机发型gq",
+      "rows": 3729,
+      "fullGames": {
+        "duel": 137,
+        "identity": 465,
+        "teams": 439,
+        "free": 401,
+        "landlord": 282
+      }
+    },
+    {
+      "id": "hero_065",
+      "name": "sp熊理财",
+      "rows": 1937,
+      "fullGames": {
+        "duel": 94,
+        "identity": 309,
+        "teams": 280,
+        "free": 306,
+        "landlord": 186
+      }
+    },
+    {
+      "id": "hero_066",
+      "name": "sp徐善慧",
+      "rows": 2833,
+      "fullGames": {
+        "duel": 2782,
+        "identity": 7302,
+        "teams": 5604,
+        "free": 6508,
+        "landlord": 4277
+      }
+    },
+    {
+      "id": "hero_067",
+      "name": "姚棋皓",
+      "rows": 2368,
+      "fullGames": {
+        "duel": 1450,
+        "identity": 3051,
+        "teams": 2440,
+        "free": 2444,
+        "landlord": 1967
+      }
+    },
+    {
+      "id": "hero_068",
+      "name": "教务部四巨头",
+      "rows": 3023,
+      "fullGames": {
+        "duel": 2139,
+        "identity": 5434,
+        "teams": 4763,
+        "free": 4391,
+        "landlord": 2945
+      }
+    },
+    {
+      "id": "hero_069",
+      "name": "请吃饭 余小路",
+      "rows": 3026,
+      "fullGames": {
+        "duel": 1254,
+        "identity": 3311,
+        "teams": 2771,
+        "free": 2829,
+        "landlord": 1789
+      }
+    },
+    {
+      "id": "hero_070",
+      "name": "经验分享 黄勇",
+      "rows": 2330,
+      "fullGames": {
+        "duel": 2496,
+        "identity": 6441,
+        "teams": 5029,
+        "free": 5349,
+        "landlord": 3332
+      }
+    },
+    {
+      "id": "hero_071",
+      "name": "校长 PL",
+      "rows": 2028,
+      "fullGames": {
+        "duel": 1967,
+        "identity": 5883,
+        "teams": 5277,
+        "free": 4292,
+        "landlord": 3101
+      }
+    },
+    {
+      "id": "hero_072",
+      "name": "李义国",
+      "rows": 2062,
+      "fullGames": {
+        "duel": 848,
+        "identity": 1974,
+        "teams": 1483,
+        "free": 1915,
+        "landlord": 1128
+      }
+    },
+    {
+      "id": "hero_073",
+      "name": "巨佬",
+      "rows": 1606,
+      "fullGames": {
+        "duel": 152,
+        "identity": 326,
+        "teams": 223,
+        "free": 292,
+        "landlord": 170
+      }
+    },
+    {
+      "id": "hero_074",
+      "name": "班主任刘芳",
+      "rows": 1397,
+      "fullGames": {
+        "duel": 1301,
+        "identity": 3092,
+        "teams": 2586,
+        "free": 2530,
+        "landlord": 1872
+      }
+    },
+    {
+      "id": "hero_075",
+      "name": "朱神",
+      "rows": 3420,
+      "fullGames": {
+        "duel": 1020,
+        "identity": 3368,
+        "teams": 2031,
+        "free": 2805,
+        "landlord": 1265
+      }
+    },
+    {
+      "id": "hero_076",
+      "name": "新食堂经理",
+      "rows": 1366,
+      "fullGames": {
+        "duel": 2001,
+        "identity": 4990,
+        "teams": 4854,
+        "free": 4151,
+        "landlord": 2879
+      }
+    },
+    {
+      "id": "hero_077",
+      "name": "名师工作室潘校长",
+      "rows": 3556,
+      "fullGames": {
+        "duel": 2559,
+        "identity": 6733,
+        "teams": 4783,
+        "free": 5742,
+        "landlord": 3778
+      }
+    }
+  ],
+  "training": {
+    "tree-v2-bc": {
+      "version": 2,
+      "state": 144,
+      "action": 136,
+      "candidates": 10,
+      "floats": 1532,
+      "started": "2026-12-07T17:10:50.212Z",
+      "elapsed": 25.223,
+      "series": "tree-teacher-v2",
+      "key": 630450,
+      "workers": 14,
+      "cap": 2300,
+      "temperature": 0.95,
+      "rate": 0.13,
+      "explore": 0.07,
+      "compare": false,
+      "horizon": 100,
+      "attempted": 10500,
+      "finished": 10494,
+      "rows": 235719,
+      "terminalPairs": 0,
+      "preferencesChanged": 0,
+      "windows": {
+        "attack": 2908,
+        "turn": 92673,
+        "skill": 100774,
+        "choice": 8811,
+        "rescue": 7567,
+        "counter": 13856,
+        "dodge": 9130
+      },
+      "modes": {
+        "duel": 26085,
+        "landlord": 36563,
+        "free": 55138,
+        "teams": 51621,
+        "identity": 66312
+      },
+      "failures": {
+        "步数上限": 6
+      },
+      "heroes": 77,
+      "skills": 143,
+      "metrics": {
+        "name": "tree-v2-bc",
+        "stage": "teacher",
+        "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "torch": "2.11.0+cu128",
+        "cuda": "12.8",
+        "started": "2026-12-07T17:11:53.128149+00:00",
+        "training_rows": 212509,
+        "validation_rows": 23210,
+        "matches": 10494,
+        "optimized_rows": 0,
+        "parameters": 10698,
+        "seed": 4065,
+        "batch": 768,
+        "lr": 0.0015,
+        "epochs": [
+          {
+            "loss": 0.8778907060623169,
+            "policy": 0.6353456974029541,
+            "critic": 0.604215145111084,
+            "intent": 0.6128038763999939,
+            "policy_nll": 0.6049705502083979,
+            "value_bce": 0.5673000113813079,
+            "teacher_top1": 0.8046100818612667,
+            "value_brier": 0.19347890881000537,
+            "raw_intent_top1": 0.1834554071520896,
+            "legal_intent_top1": 0.7424386040499784,
+            "epoch": 1,
+            "elapsed": 2.02
+          },
+          {
+            "loss": 0.7871735095977783,
+            "policy": 0.5677459239959717,
+            "critic": 0.5511952638626099,
+            "intent": 0.5406922101974487,
+            "policy_nll": 0.5581818563780976,
+            "value_bce": 0.5477484509535053,
+            "teacher_top1": 0.811632916846187,
+            "value_brier": 0.18528676902051117,
+            "raw_intent_top1": 0.17759586385178802,
+            "legal_intent_top1": 0.7595002154243861,
+            "epoch": 2,
+            "elapsed": 3.65
+          },
+          {
+            "loss": 0.7427390217781067,
+            "policy": 0.5276117920875549,
+            "critic": 0.543280303478241,
+            "intent": 0.5214290618896484,
+            "policy_nll": 0.5260833602175534,
+            "value_bce": 0.5432899978026292,
+            "teacher_top1": 0.8170185264971995,
+            "value_brier": 0.18329219760590718,
+            "raw_intent_top1": 0.16479965532098234,
+            "legal_intent_top1": 0.770659198621284,
+            "epoch": 3,
+            "elapsed": 5.32
+          },
+          {
+            "loss": 0.7160670757293701,
+            "policy": 0.5029594898223877,
+            "critic": 0.5401874780654907,
+            "intent": 0.5105167627334595,
+            "policy_nll": 0.506251405241776,
+            "value_bce": 0.5424589125055118,
+            "teacher_top1": 0.8215855234812581,
+            "value_brier": 0.18338549809946886,
+            "raw_intent_top1": 0.17117621714778114,
+            "legal_intent_top1": 0.7744506678155967,
+            "epoch": 4,
+            "elapsed": 6.95
+          },
+          {
+            "loss": 0.6970266103744507,
+            "policy": 0.48528754711151123,
+            "critic": 0.5378870368003845,
+            "intent": 0.5037275552749634,
+            "policy_nll": 0.49234543011035453,
+            "value_bce": 0.5393854163423379,
+            "teacher_top1": 0.8269711331322706,
+            "value_brier": 0.1821249124049524,
+            "raw_intent_top1": 0.15954330030159414,
+            "legal_intent_top1": 0.7791469194312797,
+            "epoch": 5,
+            "elapsed": 8.55
+          },
+          {
+            "loss": 0.6827952265739441,
+            "policy": 0.47228989005088806,
+            "critic": 0.5359054207801819,
+            "intent": 0.49733948707580566,
+            "policy_nll": 0.4804445798414527,
+            "value_bce": 0.5369798794228268,
+            "teacher_top1": 0.8276604911676002,
+            "value_brier": 0.18114181117526626,
+            "raw_intent_top1": 0.16299009047824214,
+            "legal_intent_top1": 0.7816889271865575,
+            "epoch": 6,
+            "elapsed": 10.08
+          },
+          {
+            "loss": 0.6719327569007874,
+            "policy": 0.4624508321285248,
+            "critic": 0.5338737368583679,
+            "intent": 0.493198037147522,
+            "policy_nll": 0.474207607336673,
+            "value_bce": 0.5355241659641882,
+            "teacher_top1": 0.827186557518311,
+            "value_brier": 0.1806054676981231,
+            "raw_intent_top1": 0.16087893149504523,
+            "legal_intent_top1": 0.7827229642395519,
+            "epoch": 7,
+            "elapsed": 11.65
+          },
+          {
+            "loss": 0.6624996066093445,
+            "policy": 0.4540857970714569,
+            "critic": 0.5316438674926758,
+            "intent": 0.48920774459838867,
+            "policy_nll": 0.46880735753169095,
+            "value_bce": 0.5323052882531859,
+            "teacher_top1": 0.8272727272727273,
+            "value_brier": 0.1793200655981982,
+            "raw_intent_top1": 0.17449375269280482,
+            "legal_intent_top1": 0.7847910383455408,
+            "epoch": 8,
+            "elapsed": 13.22
+          },
+          {
+            "loss": 0.6550772786140442,
+            "policy": 0.4478445053100586,
+            "critic": 0.5291485786437988,
+            "intent": 0.48488155007362366,
+            "policy_nll": 0.4638023159515236,
+            "value_bce": 0.5349706650602052,
+            "teacher_top1": 0.8283067643257217,
+            "value_brier": 0.18087357500923548,
+            "raw_intent_top1": 0.17087462300732442,
+            "legal_intent_top1": 0.7861697544162,
+            "epoch": 9,
+            "elapsed": 14.65
+          },
+          {
+            "loss": 0.6491873860359192,
+            "policy": 0.44294920563697815,
+            "critic": 0.5267993807792664,
+            "intent": 0.4819818139076233,
+            "policy_nll": 0.46037280318142265,
+            "value_bce": 0.5311208275462573,
+            "teacher_top1": 0.8273158121499353,
+            "value_brier": 0.1795162324194557,
+            "raw_intent_top1": 0.17065919862128393,
+            "legal_intent_top1": 0.788797931925894,
+            "epoch": 10,
+            "elapsed": 15.89
+          }
+        ],
+        "export_epoch": 10,
+        "seconds": 15.89,
+        "peak_gpu_mib": 723
+      }
+    },
+    "tree-v2-rl": {
+      "version": 2,
+      "state": 144,
+      "action": 136,
+      "candidates": 10,
+      "floats": 1532,
+      "started": "2026-12-07T17:12:09.850Z",
+      "elapsed": 18.639,
+      "series": "tree-selfplay-v2",
+      "key": 720413,
+      "workers": 12,
+      "cap": 2300,
+      "temperature": 0.78,
+      "rate": 0.21,
+      "explore": 0.08,
+      "compare": false,
+      "horizon": 100,
+      "attempted": 6000,
+      "finished": 5999,
+      "rows": 217138,
+      "terminalPairs": 0,
+      "preferencesChanged": 0,
+      "windows": {
+        "choice": 8126,
+        "skill": 92172,
+        "turn": 86492,
+        "rescue": 6895,
+        "dodge": 8315,
+        "counter": 12227,
+        "attack": 2911
+      },
+      "modes": {
+        "duel": 21558,
+        "teams": 45911,
+        "landlord": 33018,
+        "identity": 63408,
+        "free": 53243
+      },
+      "failures": {
+        "步数上限": 1
+      },
+      "heroes": 77,
+      "skills": 143,
+      "metrics": {
+        "name": "tree-v2-rl",
+        "stage": "rl",
+        "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "torch": "2.11.0+cu128",
+        "cuda": "12.8",
+        "started": "2026-12-07T17:12:34.144815+00:00",
+        "training_rows": 196619,
+        "validation_rows": 20519,
+        "matches": 5999,
+        "optimized_rows": 105254,
+        "parameters": 10698,
+        "seed": 4066,
+        "batch": 768,
+        "lr": 0.0005,
+        "epochs": [
+          {
+            "loss": 0.28685086965560913,
+            "policy": 0.07880062609910965,
+            "critic": 0.5331172347068787,
+            "intent": 0.4811514914035797,
+            "policy_nll": 0.47154897978631277,
+            "value_bce": 0.5599598559471557,
+            "teacher_top1": 0.8234319411277353,
+            "value_brier": 0.18963115436883574,
+            "raw_intent_top1": 0.17461864613285247,
+            "legal_intent_top1": 0.7891710122325649,
+            "epoch": 1,
+            "elapsed": 2.19
+          },
+          {
+            "loss": 0.28507310152053833,
+            "policy": 0.07821186631917953,
+            "critic": 0.5303065180778503,
+            "intent": 0.4776929020881653,
+            "policy_nll": 0.47134589935128723,
+            "value_bce": 0.5596423163749338,
+            "teacher_top1": 0.824504118134412,
+            "value_brier": 0.18955573011277752,
+            "raw_intent_top1": 0.17359520444466103,
+            "legal_intent_top1": 0.7891710122325649,
+            "epoch": 2,
+            "elapsed": 4.04
+          },
+          {
+            "loss": 0.28392547369003296,
+            "policy": 0.0777265727519989,
+            "critic": 0.5288408994674683,
+            "intent": 0.4754648208618164,
+            "policy_nll": 0.4704067256809809,
+            "value_bce": 0.5585266437509138,
+            "teacher_top1": 0.8270383546956479,
+            "value_brier": 0.18909052927781397,
+            "raw_intent_top1": 0.1754471465471027,
+            "legal_intent_top1": 0.789804571372874,
+            "epoch": 3,
+            "elapsed": 5.79
+          },
+          {
+            "loss": 0.28339943289756775,
+            "policy": 0.07773958146572113,
+            "critic": 0.5275644659996033,
+            "intent": 0.4739047884941101,
+            "policy_nll": 0.47150932507961374,
+            "value_bce": 0.5583089604190209,
+            "teacher_top1": 0.8258199717335153,
+            "value_brier": 0.18904236098631147,
+            "raw_intent_top1": 0.17656805887226473,
+            "legal_intent_top1": 0.789804571372874,
+            "epoch": 4,
+            "elapsed": 7.48
+          },
+          {
+            "loss": 0.28270766139030457,
+            "policy": 0.07746199518442154,
+            "critic": 0.5266497135162354,
+            "intent": 0.47250598669052124,
+            "policy_nll": 0.47124835583740604,
+            "value_bce": 0.558308987190131,
+            "teacher_top1": 0.823870558994103,
+            "value_brier": 0.18901113397377126,
+            "raw_intent_top1": 0.1770066767386325,
+            "legal_intent_top1": 0.7903406598762123,
+            "epoch": 5,
+            "elapsed": 9.15
+          },
+          {
+            "loss": 0.2822765111923218,
+            "policy": 0.0774504691362381,
+            "critic": 0.5256300568580627,
+            "intent": 0.47137054800987244,
+            "policy_nll": 0.4716155781279508,
+            "value_bce": 0.5572770516236476,
+            "teacher_top1": 0.8243091768604708,
+            "value_brier": 0.18865205381887862,
+            "raw_intent_top1": 0.17686047078317657,
+            "legal_intent_top1": 0.7912178956089478,
+            "epoch": 6,
+            "elapsed": 10.81
+          }
+        ],
+        "export_epoch": 6,
+        "seconds": 10.81,
+        "peak_gpu_mib": 666.7
+      }
+    },
+    "tree-v2-cf": {
+      "version": 2,
+      "state": 144,
+      "action": 136,
+      "candidates": 10,
+      "floats": 1532,
+      "started": "2026-12-07T17:12:47.319Z",
+      "elapsed": 401.504,
+      "series": "tree-counterfactual-v2",
+      "key": 822716,
+      "workers": 13,
+      "cap": 2300,
+      "temperature": 0.95,
+      "rate": 0.125,
+      "explore": 0.08,
+      "compare": true,
+      "horizon": 124,
+      "attempted": 10500,
+      "finished": 10493,
+      "rows": 22300,
+      "terminalPairs": 5771,
+      "preferencesChanged": 10319,
+      "windows": {
+        "skill": 10976,
+        "turn": 8682,
+        "choice": 1259,
+        "counter": 1170,
+        "dodge": 139,
+        "attack": 40,
+        "rescue": 34
+      },
+      "modes": {
+        "identity": 7096,
+        "landlord": 3094,
+        "teams": 4496,
+        "free": 5291,
+        "duel": 2323
+      },
+      "failures": {
+        "步数上限": 7
+      },
+      "heroes": 77,
+      "skills": 129,
+      "metrics": {
+        "name": "tree-v2-cf",
+        "stage": "preference",
+        "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "torch": "2.11.0+cu128",
+        "cuda": "12.8",
+        "started": "2026-12-07T17:19:33.587580+00:00",
+        "training_rows": 20242,
+        "validation_rows": 2058,
+        "matches": 10493,
+        "optimized_rows": 22300,
+        "parameters": 10698,
+        "seed": 4067,
+        "batch": 384,
+        "lr": 0.00065,
+        "epochs": [
+          {
+            "loss": 1.761367678642273,
+            "policy": 1.480419635772705,
+            "critic": 0.7462055683135986,
+            "intent": 0.5708580613136292,
+            "policy_nll": 0.6136920435898969,
+            "value_bce": 0.7392415972562295,
+            "teacher_top1": 0.7973760932944607,
+            "value_brier": 0.2658558800106957,
+            "raw_intent_top1": 0.14480077745383868,
+            "legal_intent_top1": 0.7264334305150631,
+            "pair_accuracy": 0.5309638435296758,
+            "pair_nll": 1.0152669038901116,
+            "epoch": 1,
+            "elapsed": 0.66
+          },
+          {
+            "loss": 1.6088768243789673,
+            "policy": 1.332163691520691,
+            "critic": 0.7292217016220093,
+            "intent": 0.5794651508331299,
+            "policy_nll": 0.6380596253568391,
+            "value_bce": 0.7266991840507129,
+            "teacher_top1": 0.8002915451895044,
+            "value_brier": 0.2621064255605981,
+            "raw_intent_top1": 0.14528668610301262,
+            "legal_intent_top1": 0.7259475218658892,
+            "pair_accuracy": 0.5278514460464255,
+            "pair_nll": 0.9426504555515408,
+            "epoch": 2,
+            "elapsed": 0.92
+          },
+          {
+            "loss": 1.5484716892242432,
+            "policy": 1.274868130683899,
+            "critic": 0.717404842376709,
+            "intent": 0.5838189721107483,
+            "policy_nll": 0.6467529497063195,
+            "value_bce": 0.7164838992935344,
+            "teacher_top1": 0.8046647230320699,
+            "value_brier": 0.2585675097763017,
+            "raw_intent_top1": 0.15694849368318756,
+            "legal_intent_top1": 0.7356656948493683,
+            "pair_accuracy": 0.5357148343646693,
+            "pair_nll": 0.9010440010656228,
+            "epoch": 3,
+            "elapsed": 1.19
+          },
+          {
+            "loss": 1.5125566720962524,
+            "policy": 1.2413371801376343,
+            "critic": 0.7095891237258911,
+            "intent": 0.583423912525177,
+            "policy_nll": 0.667779357139061,
+            "value_bce": 0.7099848488677,
+            "teacher_top1": 0.8061224489795918,
+            "value_brier": 0.2562534380468845,
+            "raw_intent_top1": 0.15743440233236153,
+            "legal_intent_top1": 0.7322643343051506,
+            "pair_accuracy": 0.5370838120012222,
+            "pair_nll": 0.869014445564864,
+            "epoch": 4,
+            "elapsed": 1.45
+          },
+          {
+            "loss": 1.4903031587600708,
+            "policy": 1.2206902503967285,
+            "critic": 0.7037237882614136,
+            "intent": 0.5849564075469971,
+            "policy_nll": 0.6710655390347405,
+            "value_bce": 0.7059472939479223,
+            "teacher_top1": 0.814868804664723,
+            "value_brier": 0.2548608715031423,
+            "raw_intent_top1": 0.15792031098153547,
+            "legal_intent_top1": 0.7395529640427599,
+            "pair_accuracy": 0.5365340546116316,
+            "pair_nll": 0.8526874005219364,
+            "epoch": 5,
+            "elapsed": 1.7
+          },
+          {
+            "loss": 1.4737128019332886,
+            "policy": 1.205346703529358,
+            "critic": 0.6993992328643799,
+            "intent": 0.5854623913764954,
+            "policy_nll": 0.6689563969944842,
+            "value_bce": 0.7028802291529056,
+            "teacher_top1": 0.8250728862973761,
+            "value_brier": 0.25370366696134367,
+            "raw_intent_top1": 0.16034985422740525,
+            "legal_intent_top1": 0.7405247813411079,
+            "pair_accuracy": 0.5388372949876249,
+            "pair_nll": 0.8451404491178401,
+            "epoch": 6,
+            "elapsed": 1.95
+          },
+          {
+            "loss": 1.4607640504837036,
+            "policy": 1.1933730840682983,
+            "critic": 0.6961191892623901,
+            "intent": 0.5855502486228943,
+            "policy_nll": 0.6798012143089658,
+            "value_bce": 0.6997576677416921,
+            "teacher_top1": 0.8289601554907677,
+            "value_brier": 0.25236864154841626,
+            "raw_intent_top1": 0.16375121477162294,
+            "legal_intent_top1": 0.7366375121477162,
+            "pair_accuracy": 0.5363533129796355,
+            "pair_nll": 0.8306496468317767,
+            "epoch": 7,
+            "elapsed": 2.24
+          },
+          {
+            "loss": 1.451223373413086,
+            "policy": 1.1844247579574585,
+            "critic": 0.6937695741653442,
+            "intent": 0.5866758823394775,
+            "policy_nll": 0.6761055103891445,
+            "value_bce": 0.6979586357509662,
+            "teacher_top1": 0.8323615160349854,
+            "value_brier": 0.25166696153646306,
+            "raw_intent_top1": 0.16229348882410108,
+            "legal_intent_top1": 0.7400388726919339,
+            "pair_accuracy": 0.5371471121222033,
+            "pair_nll": 0.827952224356825,
+            "epoch": 8,
+            "elapsed": 2.52
+          },
+          {
+            "loss": 1.4429141283035278,
+            "policy": 1.1768540143966675,
+            "critic": 0.6915625929832458,
+            "intent": 0.5859127044677734,
+            "policy_nll": 0.6827524516974061,
+            "value_bce": 0.6972076445673135,
+            "teacher_top1": 0.8352769679300291,
+            "value_brier": 0.2514570104600853,
+            "raw_intent_top1": 0.16715257531584063,
+            "legal_intent_top1": 0.7419825072886297,
+            "pair_accuracy": 0.5390938328672487,
+            "pair_nll": 0.8178769579313799,
+            "epoch": 9,
+            "elapsed": 2.8
+          },
+          {
+            "loss": 1.4354593753814697,
+            "policy": 1.1699625253677368,
+            "critic": 0.6898304224014282,
+            "intent": 0.5854763388633728,
+            "policy_nll": 0.682775495582929,
+            "value_bce": 0.6971366963882372,
+            "teacher_top1": 0.8347910592808552,
+            "value_brier": 0.2515205257256362,
+            "raw_intent_top1": 0.1588921282798834,
+            "legal_intent_top1": 0.739067055393586,
+            "pair_accuracy": 0.5376188398415989,
+            "pair_nll": 0.816895245577507,
+            "epoch": 10,
+            "elapsed": 3.07
+          }
+        ],
+        "export_epoch": 10,
+        "seconds": 3.07,
+        "peak_gpu_mib": 86.5
+      }
+    }
+  }
+}

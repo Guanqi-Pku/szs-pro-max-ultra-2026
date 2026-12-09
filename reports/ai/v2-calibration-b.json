@@ -1,0 +1,569 @@
+{
+  "version": 2,
+  "state": 144,
+  "action": 136,
+  "candidates": 10,
+  "floats": 1532,
+  "started": "2026-12-07T17:19:39.865Z",
+  "elapsed": 81.448,
+  "series": "v2-calibration-b",
+  "key": 501524,
+  "workers": 12,
+  "cap": 2300,
+  "variedPacks": true,
+  "wide": true,
+  "settings": [
+    {
+      "label": "bc-restrained",
+      "model": "tree-v2-bc.json",
+      "weight": 0.28,
+      "margin": 0.42
+    },
+    {
+      "label": "rl-restrained",
+      "model": "tree-v2-rl.json",
+      "weight": 0.3,
+      "margin": 0.42
+    },
+    {
+      "label": "rl-tactical",
+      "model": "tree-v2-rl.json",
+      "weight": 0.36,
+      "margin": 0.65
+    }
+  ],
+  "variants": {
+    "bc-restrained": {
+      "duel": {
+        "pairs": 875,
+        "complete": 874,
+        "neural": 437,
+        "baseline": 437,
+        "diff": 0,
+        "sq": 38,
+        "changed": 583,
+        "decisions": 63852,
+        "actions": 152990,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 874,
+            "baseline": 874,
+            "neuralSeats": 1748,
+            "baselineSeats": 1748
+          }
+        },
+        "gain": 0,
+        "interval": [
+          -0.013832001631611716,
+          0.013832001631611716
+        ]
+      },
+      "teams": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 435.5,
+        "baseline": 439.5,
+        "diff": -4,
+        "sq": 76,
+        "changed": 1470,
+        "decisions": 123039,
+        "actions": 307458,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "red": {
+            "neural": 1066,
+            "baseline": 1075,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          },
+          "blue": {
+            "neural": 800,
+            "baseline": 809,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          }
+        },
+        "gain": -0.004571428571428572,
+        "interval": [
+          -0.024108113491493798,
+          0.014965256348636652
+        ]
+      },
+      "landlord": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 485.33333333333326,
+        "baseline": 482.66666666666663,
+        "diff": 2.666666666666668,
+        "sq": 24.888888888888886,
+        "changed": 1028,
+        "decisions": 89703,
+        "actions": 214932,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "farmer": {
+            "neural": 1153,
+            "baseline": 1155,
+            "neuralSeats": 1750,
+            "baselineSeats": 1750
+          },
+          "landlord": {
+            "neural": 303,
+            "baseline": 293,
+            "neuralSeats": 875,
+            "baselineSeats": 875
+          }
+        },
+        "gain": 0.003047619047619049,
+        "interval": [
+          -0.008132029892286311,
+          0.01422726798752441
+        ]
+      },
+      "identity": {
+        "pairs": 875,
+        "complete": 873,
+        "neural": 320.9623015873013,
+        "baseline": 323.2738095238092,
+        "diff": -2.3115079365079367,
+        "sq": 29.327056405895696,
+        "changed": 2156,
+        "decisions": 156621,
+        "actions": 388545,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "rebel": {
+            "neural": 746,
+            "baseline": 752,
+            "neuralSeats": 1850,
+            "baselineSeats": 1850
+          },
+          "lord": {
+            "neural": 385,
+            "baseline": 380,
+            "neuralSeats": 873,
+            "baselineSeats": 873
+          },
+          "renegade": {
+            "neural": 154,
+            "baseline": 151,
+            "neuralSeats": 902,
+            "baselineSeats": 902
+          },
+          "guard": {
+            "neural": 394,
+            "baseline": 405,
+            "neuralSeats": 916,
+            "baselineSeats": 916
+          }
+        },
+        "gain": -0.0026477754140984385,
+        "interval": [
+          -0.014811865348689578,
+          0.009516314520492702
+        ]
+      },
+      "free": {
+        "pairs": 875,
+        "complete": 873,
+        "neural": 212.3023809523809,
+        "baseline": 215.50873015873015,
+        "diff": -3.2063492063492065,
+        "sq": 22.666468883849838,
+        "changed": 1393,
+        "decisions": 146787,
+        "actions": 357561,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 866,
+            "baseline": 880,
+            "neuralSeats": 3738,
+            "baselineSeats": 3738
+          }
+        },
+        "gain": -0.003672794050800924,
+        "interval": [
+          -0.01436506102517099,
+          0.007019472923569142
+        ]
+      }
+    },
+    "rl-restrained": {
+      "duel": {
+        "pairs": 875,
+        "complete": 874,
+        "neural": 437,
+        "baseline": 437,
+        "diff": 0,
+        "sq": 42,
+        "changed": 731,
+        "decisions": 64521,
+        "actions": 154538,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 874,
+            "baseline": 874,
+            "neuralSeats": 1748,
+            "baselineSeats": 1748
+          }
+        },
+        "gain": 0,
+        "interval": [
+          -0.014541790326096812,
+          0.014541790326096812
+        ]
+      },
+      "teams": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 433,
+        "baseline": 442,
+        "diff": -9,
+        "sq": 91,
+        "changed": 1695,
+        "decisions": 121472,
+        "actions": 305133,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "red": {
+            "neural": 1079,
+            "baseline": 1101,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          },
+          "blue": {
+            "neural": 774,
+            "baseline": 796,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          }
+        },
+        "gain": -0.010285714285714285,
+        "interval": [
+          -0.03165529569506772,
+          0.01108386712363915
+        ]
+      },
+      "landlord": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 485.33333333333326,
+        "baseline": 480.9999999999999,
+        "diff": 4.333333333333333,
+        "sq": 28.11111111111111,
+        "changed": 1181,
+        "decisions": 89165,
+        "actions": 214246,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "farmer": {
+            "neural": 1149,
+            "baseline": 1149,
+            "neuralSeats": 1750,
+            "baselineSeats": 1750
+          },
+          "landlord": {
+            "neural": 307,
+            "baseline": 294,
+            "neuralSeats": 875,
+            "baselineSeats": 875
+          }
+        },
+        "gain": 0.004952380952380952,
+        "interval": [
+          -0.006926335031036454,
+          0.01683109693579836
+        ]
+      },
+      "identity": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 320.24206349206315,
+        "baseline": 324.10912698412665,
+        "diff": -3.867063492063492,
+        "sq": 29.976741465104563,
+        "changed": 2583,
+        "decisions": 158578,
+        "actions": 392193,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "lord": {
+            "neural": 379,
+            "baseline": 378,
+            "neuralSeats": 875,
+            "baselineSeats": 875
+          },
+          "rebel": {
+            "neural": 753,
+            "baseline": 768,
+            "neuralSeats": 1856,
+            "baselineSeats": 1856
+          },
+          "guard": {
+            "neural": 388,
+            "baseline": 395,
+            "neuralSeats": 919,
+            "baselineSeats": 919
+          },
+          "renegade": {
+            "neural": 155,
+            "baseline": 154,
+            "neuralSeats": 905,
+            "baselineSeats": 905
+          }
+        },
+        "gain": -0.004419501133786848,
+        "interval": [
+          -0.016687245095737702,
+          0.007848242828164004
+        ]
+      },
+      "free": {
+        "pairs": 875,
+        "complete": 872,
+        "neural": 211.3579365079365,
+        "baseline": 215.95317460317463,
+        "diff": -4.595238095238096,
+        "sq": 23.201962711010328,
+        "changed": 1599,
+        "decisions": 143562,
+        "actions": 351858,
+        "failures": 3,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 3
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 863,
+            "baseline": 881,
+            "neuralSeats": 3734,
+            "baselineSeats": 3734
+          }
+        },
+        "gain": -0.005269768457841853,
+        "interval": [
+          -0.016097172890445512,
+          0.005557635974761807
+        ]
+      }
+    },
+    "rl-tactical": {
+      "duel": {
+        "pairs": 875,
+        "complete": 874,
+        "neural": 435.5,
+        "baseline": 438.5,
+        "diff": -3,
+        "sq": 33,
+        "changed": 472,
+        "decisions": 63732,
+        "actions": 153430,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 871,
+            "baseline": 877,
+            "neuralSeats": 1748,
+            "baselineSeats": 1748
+          }
+        },
+        "gain": -0.003432494279176201,
+        "interval": [
+          -0.016320402446320364,
+          0.00945541388796796
+        ]
+      },
+      "teams": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 437.5,
+        "baseline": 437.5,
+        "diff": 0,
+        "sq": 68,
+        "changed": 1102,
+        "decisions": 122491,
+        "actions": 306449,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "red": {
+            "neural": 1065,
+            "baseline": 1067,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          },
+          "blue": {
+            "neural": 808,
+            "baseline": 810,
+            "neuralSeats": 1875,
+            "baselineSeats": 1875
+          }
+        },
+        "gain": 0,
+        "interval": [
+          -0.01848207740906555,
+          0.01848207740906555
+        ]
+      },
+      "landlord": {
+        "pairs": 875,
+        "complete": 875,
+        "neural": 486.99999999999994,
+        "baseline": 480.66666666666663,
+        "diff": 6.333333333333334,
+        "sq": 20.11111111111111,
+        "changed": 761,
+        "decisions": 87819,
+        "actions": 212661,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "farmer": {
+            "neural": 1156,
+            "baseline": 1150,
+            "neuralSeats": 1750,
+            "baselineSeats": 1750
+          },
+          "landlord": {
+            "neural": 305,
+            "baseline": 292,
+            "neuralSeats": 875,
+            "baselineSeats": 875
+          }
+        },
+        "gain": 0.007238095238095239,
+        "interval": [
+          -0.0028015607265851816,
+          0.01727775120277566
+        ]
+      },
+      "identity": {
+        "pairs": 875,
+        "complete": 873,
+        "neural": 317.92499999999967,
+        "baseline": 324.74404761904725,
+        "diff": -6.81904761904762,
+        "sq": 23.34047178130512,
+        "changed": 1587,
+        "decisions": 157652,
+        "actions": 389163,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "rebel": {
+            "neural": 753,
+            "baseline": 758,
+            "neuralSeats": 1850,
+            "baselineSeats": 1850
+          },
+          "guard": {
+            "neural": 389,
+            "baseline": 396,
+            "neuralSeats": 916,
+            "baselineSeats": 916
+          },
+          "renegade": {
+            "neural": 154,
+            "baseline": 160,
+            "neuralSeats": 902,
+            "baselineSeats": 902
+          },
+          "lord": {
+            "neural": 370,
+            "baseline": 381,
+            "neuralSeats": 873,
+            "baselineSeats": 873
+          }
+        },
+        "gain": -0.007811051110020183,
+        "interval": [
+          -0.01865155368167555,
+          0.003029451461635184
+        ]
+      },
+      "free": {
+        "pairs": 875,
+        "complete": 874,
+        "neural": 214.11230158730154,
+        "baseline": 214.19880952380947,
+        "diff": -0.08650793650793664,
+        "sq": 20.50727450239355,
+        "changed": 1057,
+        "decisions": 147032,
+        "actions": 358954,
+        "failures": 1,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 1
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 874,
+            "baseline": 874,
+            "neuralSeats": 3742,
+            "baselineSeats": 3742
+          }
+        },
+        "gain": -0.00009897933238894353,
+        "interval": [
+          -0.010260228825524988,
+          0.010062270160747101
+        ]
+      }
+    }
+  }
+}

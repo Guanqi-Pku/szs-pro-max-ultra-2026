@@ -1,0 +1,285 @@
+{
+  "workers": 12,
+  "pairs": 2600,
+  "cap": 2400,
+  "series": "hero-borderline-confirmation",
+  "schedule": [
+    {
+      "hero": "hero_031",
+      "mode": "teams",
+      "alternatives": [
+        1
+      ]
+    },
+    {
+      "hero": "hero_033",
+      "mode": "duel",
+      "alternatives": [
+        1
+      ]
+    },
+    {
+      "hero": "hero_064",
+      "mode": "duel",
+      "alternatives": [
+        1
+      ]
+    },
+    {
+      "hero": "hero_065",
+      "mode": "landlord",
+      "alternatives": [
+        1
+      ]
+    }
+  ],
+  "recipe": "",
+  "companions": [],
+  "elapsed": 110.912,
+  "results": {
+    "hero_031": {
+      "teams": {
+        "1": {
+          "pairs": 2584,
+          "base": 953,
+          "tuned": 1025,
+          "delta": 72,
+          "squared": 396,
+          "changed": 2032,
+          "errors": {
+            "步数上限": 16
+          },
+          "baselineSkills": {
+            "hero_031:求谅": {
+              "windows": 42536,
+              "uses": 37761
+            },
+            "hero_031:贴心": {
+              "windows": 56608,
+              "uses": 36631
+            },
+            "hero_031:弃尊": {
+              "windows": 54491,
+              "uses": 19958
+            }
+          },
+          "tunedSkills": {
+            "hero_031:求谅": {
+              "windows": 42353,
+              "uses": 37798
+            },
+            "hero_031:贴心": {
+              "windows": 55647,
+              "uses": 36970
+            },
+            "hero_031:弃尊": {
+              "windows": 54814,
+              "uses": 20503
+            }
+          },
+          "roles": {
+            "red": {
+              "pairs": 1292,
+              "base": 526,
+              "tuned": 580,
+              "delta": 54,
+              "squared": 246,
+              "gain": 0.04179566563467492,
+              "se": 0.012088480894809859,
+              "interval": [
+                0.018102243080847596,
+                0.06548908818850224
+              ]
+            },
+            "blue": {
+              "pairs": 1292,
+              "base": 427,
+              "tuned": 445,
+              "delta": 18,
+              "squared": 150,
+              "gain": 0.01393188854489164,
+              "se": 0.009475189735208752,
+              "interval": [
+                -0.004639483336117514,
+                0.03250326042590079
+              ]
+            }
+          },
+          "gain": 0.02786377708978328,
+          "se": 0.0076830956607030045,
+          "interval": [
+            0.012804909594805392,
+            0.042922644584761166
+          ]
+        }
+      }
+    },
+    "hero_033": {
+      "duel": {
+        "1": {
+          "pairs": 2600,
+          "base": 553,
+          "tuned": 651,
+          "delta": 98,
+          "squared": 334,
+          "changed": 2068,
+          "errors": {},
+          "baselineSkills": {
+            "hero_033:老大": {
+              "windows": 52879,
+              "uses": 35619
+            },
+            "hero_033:消息": {
+              "windows": 62,
+              "uses": 62
+            }
+          },
+          "tunedSkills": {
+            "hero_033:老大": {
+              "windows": 49797,
+              "uses": 21855
+            }
+          },
+          "roles": {
+            "fighter": {
+              "pairs": 2600,
+              "base": 553,
+              "tuned": 651,
+              "delta": 98,
+              "squared": 334,
+              "gain": 0.03769230769230769,
+              "se": 0.006991470326809154,
+              "interval": [
+                0.02398902585176175,
+                0.051395589532853635
+              ]
+            }
+          },
+          "gain": 0.03769230769230769,
+          "se": 0.006991470326809154,
+          "interval": [
+            0.02398902585176175,
+            0.051395589532853635
+          ]
+        }
+      }
+    },
+    "hero_064": {
+      "duel": {
+        "1": {
+          "pairs": 2583,
+          "base": 637,
+          "tuned": 714,
+          "delta": 77,
+          "squared": 369,
+          "changed": 1671,
+          "errors": {
+            "步数上限": 17
+          },
+          "baselineSkills": {
+            "hero_064:变换": {
+              "windows": 63038,
+              "uses": 58667
+            }
+          },
+          "tunedSkills": {
+            "hero_064:变换": {
+              "windows": 66812,
+              "uses": 62047
+            }
+          },
+          "roles": {
+            "fighter": {
+              "pairs": 2583,
+              "base": 637,
+              "tuned": 714,
+              "delta": 77,
+              "squared": 369,
+              "gain": 0.02981029810298103,
+              "se": 0.007415114491484661,
+              "interval": [
+                0.015276673699671095,
+                0.04434392250629096
+              ]
+            }
+          },
+          "gain": 0.02981029810298103,
+          "se": 0.007415114491484661,
+          "interval": [
+            0.015276673699671095,
+            0.04434392250629096
+          ]
+        }
+      }
+    },
+    "hero_065": {
+      "landlord": {
+        "1": {
+          "pairs": 2599,
+          "base": 1029,
+          "tuned": 1024,
+          "delta": -5,
+          "squared": 193,
+          "changed": 876,
+          "errors": {
+            "步数上限": 1
+          },
+          "baselineSkills": {
+            "hero_065:礼贤": {
+              "windows": 9972,
+              "uses": 6557
+            },
+            "hero_065:书记": {
+              "windows": 1357,
+              "uses": 1357
+            }
+          },
+          "tunedSkills": {
+            "hero_065:礼贤": {
+              "windows": 8081,
+              "uses": 3463
+            },
+            "hero_065:书记": {
+              "windows": 1041,
+              "uses": 1041
+            }
+          },
+          "roles": {
+            "farmer": {
+              "pairs": 1747,
+              "base": 946,
+              "tuned": 941,
+              "delta": -5,
+              "squared": 193,
+              "gain": -0.0028620492272467086,
+              "se": 0.007954153743009769,
+              "interval": [
+                -0.018452190563545856,
+                0.012728092109052437
+              ]
+            },
+            "landlord": {
+              "pairs": 852,
+              "base": 83,
+              "tuned": 83,
+              "delta": 0,
+              "squared": 0,
+              "gain": 0,
+              "se": 0,
+              "interval": [
+                0,
+                0
+              ]
+            }
+          },
+          "gain": -0.001923816852635629,
+          "se": 0.00534619897783153,
+          "interval": [
+            -0.012402366849185428,
+            0.00855473314391417
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,16 +1,21 @@
 const { getLegalActions } = require('./actions')
 const { api } = require('./state')
-const { isAttack, cardDefinitions, rankValue } = require('./cards')
+const { isAttack, isRed, cardDefinitions, rankValue, spearFace } = require('./cards')
 const { skillScore } = require('./bot-skills')
+const { deckOrder } = require('./bot-skill-adjustments')
+const { profiles, auditedSkill, tacticalDelta } = require('./bot-policy')
+const { characters } = require('./catalog')
+const { MODE: DOUBLE, doubleTeamRelations } = require('./double-team')
 
-const levels = { easy: 0, normal: 1, hard: 2, expert: 3 }
 const baseValue = { heal: 9, dodge: 6, counter: 7, drawTwo: 8, steal: 7, strip: 5, duel: 4,
   attack: 4, thunderAttack: 4.5, fireAttack: 4.8, focus: 4, lightning: 1, link: 3,
   skipPlay: 7, skipDraw: 6, fireProbe: 3, lab: 5, tutoring: 4, challenge: 3, contraband: 1 }
-const equipmentValue = { repeater: 7, longbow: 7, extended: 5, warAxe: 5, shield: 8, vest: 8,
+const equipmentValue = { teacherStudentSword: 6, repeater: 7, longbow: 7, extended: 5, warAxe: 5, shield: 8, vest: 8,
+  spear: 5.6, greenDragon: 6, qilinBow: 6.4, blackShield: 6.5, halberd: 6.2, iceSword: 5.8, fan: 6.4, guding: 6,
   barrier: 6, boots: 5, buffer: 7, badge: 4, firstAidKit: 5 }
 
 function alliances(state, actor, living, level) {
+  if (state.mode === DOUBLE) return doubleTeamRelations(state, actor, living)
   const relations = new Map()
   const lord = state.mode === 'identity' && (living.find(p => p.id === state.firstPlayerId) || living.find(p => p.role === 'lord'))
   const contenders = living.filter(p => !p.flags.ghost).length
@@ -31,10 +36,11 @@ function alliances(state, actor, living, level) {
   for (const p of living) {
     let r = -1
     if (p.id === actor.id) r = 1
-    else if (state.mode === 'teams') r = p.team === actor.team ? 1 : -1
+    else if (state.mode === 'teams' || state.mode === 'landlord') r = p.team === actor.team ? 1 : -1
     else if (lord) {
       const aggression = hostility.get(p.id) || 0
       if (p === lord) r = actor.role === 'rebel' || (actor.role === 'renegade' && contenders === 2) ? -1.45 : 1.3
+      else if (level === 3 && p.markers.lord && lord.flags.abdicated === p.id && actor.role === 'rebel') r = -1.65
       else if (actor.role === 'renegade') r = aggression > 0 && lord.hp <= 2 ? -1.1 : -0.8
       else if (actor.role === 'rebel') r = aggression > 0 ? 0.8 : aggression < 0 ? -1 : -0.12
       else r = aggression > 0 ? -1.15 : aggression < 0 ? 0.75 : -0.55
@@ -45,7 +51,8 @@ function alliances(state, actor, living, level) {
 }
 
 function context(state, actor, actions) {
-  const level = levels[actor.difficulty] ?? 1
+  const profile = profiles[actor.difficulty] || profiles.normal
+  const { level } = profile
   const living = api.living(state)
   const relations = alliances(state, actor, living, level)
   const relation = p => p ? relations.get(p.id) || 0 : 0
@@ -53,7 +60,7 @@ function context(state, actor, actions) {
   const player = id => players.get(id)
   const cards = new Map()
   const counts = {}
-  for (const c of [...actor.hand, ...actor.equipment, ...actor.sideCards]) cards.set(c.id, c)
+  for (const c of [...actor.hand, ...actor.equipment, ...actor.judgment, ...actor.sideCards.filter(card => !card.hidden)]) cards.set(c.id, c)
   for (const c of actor.hand) counts[c.kind] = (counts[c.kind] || 0) + 1
   const attackCount = (counts.attack || 0) + (counts.fireAttack || 0) + (counts.thunderAttack || 0)
   const handValues = new Map()
@@ -80,9 +87,9 @@ function context(state, actor, actions) {
     handValues.set(card.id, v)
     return v
   }
-  const offense = actions.some(a => (isAttack(a.as || cards.get(a.cardId)?.kind) || a.value === 'attack'
+  const offense = actions.some(a => (isAttack(a.as || cards.get(a.cardId || a.cardIds?.[0])?.kind) || a.value === 'attack'
     || a.skillId === 'hero_067:蝴蝶') && a.targetIds?.some(id => relation(player(id)) < 0))
-  const ctx = { state, actor, level, living, player, cards, counts, value, relation, attackCount, offense }
+  const ctx = { state, actor, level, profile, living, player, cards, counts, value, relation, attackCount, offense }
   if (level === 3) ctx.plan = expertPlan(ctx, actions)
   ctx.damage = (p, amount = 1, element) => damageScore(ctx, p, amount, element)
   ctx.play = (kind, action, card) => playCard(ctx, kind, action, card)
@@ -111,6 +118,8 @@ function directDamage(c, target, amount) {
   const pressure = c.level === 0 ? 0.4 : c.level === 1 ? 1 : c.level === 2 ? 1.8 : 2.8
   const lethal = target.hp <= amount
   const shield = target.markers.shield || 0
+  if (c.level === 3 && target.flags.abdicated && target.flags.silencedUntil < c.state.turn.number &&
+      c.player(target.flags.abdicated)?.markers.lord && lethal) return 0
   let utility = -c.relation(target) * (4.2 + Math.min(3, amount - 1) * 3
     + (lethal ? 3 * pressure : Math.max(0, 3 - target.hp) * pressure)) * (shield ? 0.32 : 1)
   if (c.level === 3) {
@@ -118,7 +127,10 @@ function directDamage(c, target, amount) {
     if (lethal) utility *= 1 + (c.plan.enemyPower.get(target.id) || 0) * 0.15
     if (!lethal && ['hero_006', 'hero_017', 'hero_042', 'hero_048', 'hero_058'].includes(target.characterId)) utility *= 0.73
     if (target.characterId === 'hero_044' && target.flags.civilized?.[c.actor.id] === c.state.turn.number) utility = 0
-    if (target.flags.abdicated && c.player(target.flags.abdicated)?.markers.lord && lethal) utility *= 0.15
+    if (c.state.mode === DOUBLE) {
+      if (target.life === 2 && target.role === 'captain') utility *= lethal ? 2.8 : 1.5
+      else if (target.life === 1 && lethal) utility *= 1.1
+    }
   }
   return utility
 }
@@ -154,15 +166,19 @@ function bestRemoval(c, target) {
   return Number.isFinite(best) ? best : -1
 }
 
-function attackScore(c, target, kind, bonus = c.actor.flags.focus || 0) {
+function attackScore(c, target, kind, bonus = c.actor.flags.focus || 0, card) {
   if (!target || target.flags.ghost) return -12
   if (kind === 'attack' && api.hasEquipment(target, 'vest') && !api.hasEquipment(c.actor, 'longbow') && !c.actor.flags.awakenedRage) return -12
-  const raw = c.damage(target, 1 + bonus, cardDefinitions[kind]?.element)
+  if ((card?.color === 'black' || card?.suit && !isRed(card)) && api.hasEquipment(target, 'blackShield') && !api.hasEquipment(c.actor, 'longbow')) return -12
+  const weaponBonus = target.hand.length === 0 && api.hasEquipment(c.actor, 'guding') ? 1 : 0
+  const raw = c.damage(target, 1 + bonus + weaponBonus, cardDefinitions[kind]?.element)
   let chance = 1
   if (c.level >= 2) chance = (target.hand.length === 0 ? 1.35 : 1 - Math.min(0.35, target.hand.length * 0.065))
   if (c.level === 3 && api.hasEquipment(target, 'shield') && !api.hasEquipment(c.actor, 'longbow')) chance *= 0.7
   return raw * chance
 }
+
+function stateSupply(state) { return state.deck.length + state.discard.length }
 
 function playCard(c, kind, action, card) {
   const { actor, level } = c
@@ -171,7 +187,7 @@ function playCard(c, kind, action, card) {
   const rel = c.relation(target)
   const definition = cardDefinitions[kind]
   if (!definition) return -20
-  if (isAttack(kind)) return targets.reduce((n, id) => n + attackScore(c, c.player(id), kind), 0)
+  if (isAttack(kind)) return targets.reduce((n, id) => n + attackScore(c, c.player(id), kind, actor.flags.focus || 0, card), 0)
   if (definition.type === 'equipment') {
     const old = actor.equipment.find(item => item.slot === definition.slot)
     const worth = equipmentValue[kind] + (kind === 'repeater' ? Math.min(4, c.attackCount) * (level >= 2 ? 2 : 0.5) : 0)
@@ -181,9 +197,19 @@ function playCard(c, kind, action, card) {
   }
   switch (kind) {
     case 'heal': return (actor.hp <= 2 ? 12 : 6.5) + Number(api.hasEquipment(actor, 'firstAidKit')) * 2
-    case 'drawTwo': return 12
+    case 'drawTwo': {
+      const available = stateSupply(c.state)
+      return available === 0 || available === 1 && c.state.turn.plays >= 4 ? -2 : available === 1 ? 5 : 12
+    }
     case 'duel': return c.damage(target) * Math.max(0.12, Math.min(1.7, 1 + 0.3 * (c.attackCount - Number(isAttack(card?.kind))) - target.hand.length * (level >= 2 ? 0.14 : 0.07)))
       - (level === 3 && actor.hp === 1 && c.attackCount <= 1 && target.hand.length >= 2 ? 4 : 0)
+    case 'collateral': {
+      const victim = c.player(targets[1])
+      if (!target || !victim) return -20
+      const attack = c.damage(victim) - rel * 1.5
+      const weapon = c.value(target.equipment.find(item => item.slot === 'weapon')) * (rel > 0 ? 0.3 : 1)
+      return Math.min(attack, weapon) * 0.55 + Math.max(attack, weapon) * 0.45
+    }
     case 'strip': case 'steal': {
       let score = bestRemoval(c, target) + (kind === 'steal' ? 1.6 : 0)
       if (level === 3 && rel < 0 && !target.flags.ghost) {
@@ -206,7 +232,7 @@ function playCard(c, kind, action, card) {
       return 2 + net * 0.9
     }
     case 'link': {
-      if (!targets.length) return 2.4
+      if (!targets.length) return stateSupply(c.state) <= 1 && (c.state.turn.reforges || 0) >= 2 ? -2 : 2.4
       const canChain = c.counts.fireAttack || c.counts.thunderAttack || c.counts.fireProbe
       const linked = c.living.some(p => p.linked && c.relation(p) < 0)
       return targets.reduce((n, id) => {
@@ -237,24 +263,46 @@ function responseScore(c, action, actions) {
   const target = c.player(pending.targetId)
   const card = c.cards.get(action.cardId || action.cardIds?.[0])
   const rel = c.relation(target)
-  if (kind === 'skill') return skillScore(c, action)
+  if (kind === 'skill') return auditedSkill(c, action) ?? skillScore(c, action)
   if (kind === 'choice') {
     switch (effect.selection) {
-      case 'takeCard': return takeScore(c, target, action)
+      case 'takeCard': case 'iceSwordNext': case 'qilinBow': return takeScore(c, target, action)
+      case 'iceSwordFirst': return takeScore(c, target, action) + bestRemoval(c, target) * 0.65 - c.damage(target, effect.amount, effect.element)
+      case 'greenDragon': return attackScore(c, target, action.as || card?.kind || 'attack', actor.flags.focus || 0, card) - c.value(card) * 0.6
+      case 'collateral': {
+        const weapon = actor.equipment.find(item => item.slot === 'weapon')
+        const victim = c.player(action.targetIds?.[0])
+        return c.value(weapon) * (c.relation(c.player(effect.sourceId)) < 0 ? 1 : 0.45) + c.damage(victim) - c.value(card) * 0.8
+      }
       case 'draft': return c.value(effect.draft.cards.find(item => item.id === action.cardId))
       case 'fireDiscard': return c.damage(target, 1, 'fire') - c.value(card) * 0.32
       case 'axe': return c.damage(target, effect.amount, effect.element) - action.cardIds.reduce((n, id) => n + c.value(c.cards.get(id)) * 0.4, 0)
+      case 'landlordCompensate': return action.value === 'heal' ? (actor.hp <= 1 ? 10 : actor.hp === 2 ? 7 : 3) : 6
+      case 'landlordFeiyang': {
+        const cards = action.cardIds.map(id => c.cards.get(id))
+        const delayed = cards.find(card => actor.judgment.includes(card))
+        const kind = delayed?.effectiveKind || delayed?.kind
+        const impact = { skipPlay: 8 + actor.hand.length * 0.45, skipDraw: 5.2, lightning: actor.hp <= 3 ? 7 : 2 }
+        return (impact[kind] || 0) - cards.filter(card => card !== delayed).reduce((n, card) => n + c.value(card) * 0.55, 0)
+      }
+      case 'teacherSwordInvoke': return 3 + Number(c.relation(target) < 0)
+      case 'teacherSwordPay': {
+        if (action.value === 'draw') return 5 + 2 * c.relation(c.player(effect.sourceId))
+        const retainDodge = card?.kind === 'dodge' && c.counts.dodge === 1
+        return 10 - c.value(card) * 0.85 - Number(retainDodge) * 4
+      }
       case 'fireReveal': return 1 + (card?.suit === 'diamond' ? 0.1 : 0)
       default: return 1
     }
   }
-  const cost = action.equipment || (action.type === 'skill' && !card) ? 0 : c.value(card) * 0.28
+  const cost = action.equipment === 'spear' ? action.cardIds.reduce((sum, id) => sum + c.value(c.cards.get(id)) * 0.4, 0) : action.equipment || (action.type === 'skill' && !card) ? 0 : c.value(card) * 0.28
   if (kind === 'rescue') {
     if (rel <= 0) return -20
     // Limited self-reset also discards the actor's entire board.
     return 14 * rel - cost - (action.skillId === 'hero_018:放弃（限定技）' && actor.hand.length > 1 ? 5 : 0)
   }
   if (kind === 'counter') {
+    if (!target) return -20
     let benefit = -rel * 4
     if (['drawTwo', 'lab', 'supplyDraft'].includes(effect.kind)) benefit = rel * (effect.kind === 'supplyDraft' ? 2 : 5)
     if (effect.kind === 'lab') benefit += c.relation(c.player(effect.sourceId)) * 2
@@ -269,11 +317,19 @@ function responseScore(c, action, actions) {
     return (pending.canceled ? benefit : -benefit) - cost - (c.level === 3 ? 0.7 : 0.2)
   }
   if (kind === 'attack' || kind === 'dodge') {
+    const lord = c.player(c.state.firstPlayerId)
+    if (c.level === 3 && c.state.mode === 'identity' && actor.role === 'rebel' && actor.markers.lord && lord?.flags.abdicated === actor.id &&
+        lord.flags.silencedUntil < c.state.turn.number && (effect.amount || 1) >= actor.hp && pending.targetId === actor.id) return -30
     if (c.level >= 2 && pending.required > 1 && !actions.some(a => a.equipment || a.type === 'skill')) {
       if (new Set(actions.map(a => a.cardId).filter(Boolean)).size < pending.required) return -1
     }
     // Free judgment attempts leave the normal response available on failure.
     if (action.equipment || action.skillId === 'hero_007:八卦') return 15
+    if (action.skillId === 'hero_054:引诱') {
+      const count = Number(action.value?.slice(6) || 0)
+      const assailant = c.player(pending.sourceId)
+      return 12 + Math.min(count, assailant?.hand.length || 0) * (c.relation(assailant) < 0 ? 1.25 : -1) - count * (actor.hp <= 2 ? 1.7 : 1.05)
+    }
     if (action.skillId === 'hero_056:蛰伏' && !actor.flipped) return actor.hp <= 1 ? 9 : 2.8
     if (c.level === 3) {
       const absorbed = actor.markers.shield && effect.amount <= 1 && !(effect.element === 'fire' && c.plan.armor === 'vest')
@@ -338,39 +394,138 @@ function discardAction(c, count) {
   return { type: 'discard', cardIds }
 }
 
-function chooseBotAction(state, actorId) {
-  const actions = getLegalActions(state, actorId)
-  if (!actions.length) return null
-  const actor = api.player(state, actorId)
-  if (actions.length === 1 && actions[0].type !== 'discard') return actions[0]
-  const c = context(state, actor, actions)
-  if (actions[0].type === 'discard') {
-    return discardAction(c, actions[0].cardIds.length)
+function scoreDecision(c, action, actions) {
+  if (action.type === 'pass' || action.type === 'end') return 0
+  if (c.state.pending) return responseScore(c, action, actions)
+  if (action.type === 'skill') return auditedSkill(c, action) ?? skillScore(c, action)
+  const materials = action.equipment === 'spear' ? action.cardIds.map(id => c.cards.get(id)) : []
+  const card = materials.length ? spearFace(...materials) : c.cards.get(action.cardId)
+  if (!card) return -Infinity
+  const kind = action.as || card.kind
+  let score = c.play(kind, action, card) + tacticalDelta(c, action, kind)
+  score -= materials.reduce((sum, item) => sum + c.value(item) * 0.55, 0)
+  if (c.level === 3) score = expertPriority(c, action, card, score)
+  if (action.as && action.as !== card.kind && action.skillId) score -= c.value(card) * c.profile.reserve
+  const previous = c.actor.flags.previousCard
+  if (c.actor.characterId === 'hero_015' && previous && (card.suit === previous.suit || card.rank === previous.rank)) {
+    score += 2 * c.profile.tactics
   }
+  return score
+}
+
+function decide(state, actorId, evaluated, actions = getLegalActions(state, actorId)) {
+  if (!actions.length) return null
+  if (actions.length === 1 && actions[0].type !== 'discard') return actions[0]
+  const actor = api.player(state, actorId)
+  const c = context(state, actor, actions)
+  if (state.pending?.data?.arrangeDeck) return deckOrder(c, actions.find(action => action.value === 'arrange'))
+  if (actions[0].type === 'discard') return discardAction(c, actions[0].cardIds.length)
   if (actor.markers.lord && state.mode === 'identity' && c.living.length === 2 &&
       c.living.some(p => p.flags.abdicated === actor.id && c.relation(p) < 0)) {
-    const defer = actions.find(a => a.type === 'pass' || a.type === 'end')
+    const defer = actions.find(action => action.type === 'pass' || action.type === 'end')
     if (defer) return defer
   }
   let best = actions[0]
   let bestScore = -Infinity
   for (const action of actions) {
-    let score = 0
-    if (!['end', 'pass'].includes(action.type)) {
-      if (state.pending) score = responseScore(c, action, actions)
-      else if (action.type === 'skill') score = skillScore(c, action)
-      else {
-        const card = c.cards.get(action.cardId)
-        score = c.play(action.as || card.kind, action, card)
-        if (c.level === 3) score = expertPriority(c, action, card, score)
-        if (action.as && action.as !== card.kind && action.skillId) score -= c.value(card) * (c.level >= 2 ? 0.42 : 0.18)
-        if (c.level === 3 && actor.characterId === 'hero_015' && actor.flags.previousCard &&
-            (card.suit === actor.flags.previousCard.suit || card.rank === actor.flags.previousCard.rank)) score += 2
-      }
+    const score = scoreDecision(c, action, actions)
+    if (evaluated) evaluated.push({ action, score: Number.isFinite(score) ? Math.round(score * 100) / 100 : null })
+    if (score > bestScore) {
+      bestScore = score
+      best = action
     }
-    if (score > bestScore) { bestScore = score; best = action }
   }
   return best
 }
 
-module.exports = { chooseBotAction }
+function rankTreeOptions(state, actorId, limit = 10, adjust) {
+  const legal = getLegalActions(state, actorId)
+  if (!legal.length) return { legal, branches: [], base: null }
+  const actor = api.player(state, actorId)
+  const arrange = state.pending?.data?.arrangeDeck
+  if (legal[0].type !== 'discard' && legal.length === 1) return { legal, branches: [], base: legal[0] }
+  const c = context(state, actor, legal)
+  if (actor.markers.lord && state.mode === 'identity' && c.living.length === 2 &&
+      c.living.some(p => p.flags.abdicated === actor.id && c.relation(p) < 0)) {
+    const base = legal.find(a => a.type === 'pass' || a.type === 'end')
+    if (base) return { legal, branches: [], base }
+  }
+  if (arrange) {
+    const original = legal.find(action => action.value === 'arrange')
+    const base = deckOrder(c, original)
+    const branches = [{ action: base, score: 6 }]
+    const all = [...original.topIds]
+    for (const order of [
+      { topIds: all, bottomIds: [] }, { topIds: [], bottomIds: all },
+      { topIds: [...base.topIds].reverse(), bottomIds: base.bottomIds },
+    ]) {
+      if (base.topIds.join() !== order.topIds.join() || base.bottomIds.join() !== order.bottomIds.join()) {
+        branches.push({ action: { ...original, ...order }, score: 0 })
+      }
+    }
+    return { legal, branches, base }
+  }
+  if (legal[0].type === 'discard') {
+    const base = discardAction(c, legal[0].cardIds.length)
+    const branches = [{ action: base, score: 6 }]
+    const selected = new Set(base.cardIds)
+    const spares = actor.hand.filter(card => !selected.has(card.id)).sort((a, b) => c.value(a) - c.value(b)).slice(0, 4)
+    for (const spare of spares) {
+      if (!base.cardIds.length) break
+      const keepId = base.cardIds.at(-1)
+      const cardIds = [...base.cardIds.slice(0, -1), spare.id]
+      branches.push({ action: { type: 'discard', cardIds }, score: 6 - Math.max(0.4, c.value(spare) - c.value(c.cards.get(keepId))) })
+    }
+    return { legal, branches, base }
+  }
+  const branches = []
+  for (const action of legal) {
+    const baseline = scoreDecision(c, action, legal)
+    const score = adjust && Number.isFinite(baseline) ? adjust(c, action, baseline) : baseline
+    if (!Number.isFinite(score)) continue
+    let position = branches.length
+    if (position === limit && branches[position - 1].score >= score) continue
+    while (position > 0 && score > branches[position - 1].score) position--
+    branches.splice(position, 0, { action, score })
+    if (branches.length > limit) branches.pop()
+  }
+  return { legal, branches, base: branches[0]?.action || legal[0] }
+}
+
+function chooseBotAction(state, actorId) {
+  return decide(state, actorId, null)
+}
+
+function evaluateBotTurn(state, actorId) {
+  const legal = getLegalActions(state, actorId)
+  return { legal, action: decide(state, actorId, null, legal) }
+}
+
+function explainBotAction(state, actorId) {
+  const evaluated = []
+  const choice = decide(state, actorId, evaluated)
+  return { choice, candidates: evaluated.sort((first, second) => (second.score ?? -Infinity) - (first.score ?? -Infinity)).slice(0, 8) }
+}
+
+function heroFit(id, role) {
+  const hero = characters[id]
+  if (!hero) return 0
+  const skills = hero.skills.map(skill => skill.name).join(' ')
+  const stable = /文明|消毒|卓越|二阴|英姿|权力|升迁|严肃|文数/.test(skills) ? 1.1 : 0
+  const offense = /决斗|双面|咆哮|基金|杰青|文数|升迁|Vibe/.test(skills) ? 1.3 : 0
+  const support = /护发|赋卡|求援|枕边|执教|鸡汤|名医|奶/.test(skills) ? 1.2 : 0
+  return hero.initialHp * .74 + stable + (role === 'landlord' ? offense : support * .7 + offense * .5)
+}
+
+function chooseBotHero(options, { difficulty, role } = {}) {
+  if (difficulty === 'easy') return options[0]
+  return [...options].sort((left, right) => heroFit(right, role) - heroFit(left, role))[0]
+}
+
+function chooseBotBid(options, points, difficulty) {
+  const strength = Math.max(0, ...options.map(id => heroFit(id, 'landlord')))
+  const cap = strength >= 5 ? 3 : strength >= 4.1 ? 2 : strength >= 3.4 ? 1 : 0
+  return cap > points ? (difficulty === 'expert' ? cap : points + 1) : 0
+}
+
+module.exports = { rankTreeOptions, chooseBotAction, evaluateBotTurn, explainBotAction, chooseBotHero, chooseBotBid }

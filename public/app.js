@@ -1,12 +1,15 @@
 import { boardModel, boardPage, cardDialog, chooseHand, chooseTarget, emptyBoardChoice, findCard, playerDialog } from './board.js';
-import { button, emptyCatalog, h, skillKinds } from './components.js';
-import { catalogDialog, header, helpDialog, homePage, inviteDialog, roomPage, selectionPage } from './lobby.js';
-import { forceAction, manualForm } from './manual.js';
+import { button, cardText, cardTitle, emptyCatalog, h, setCardNames, skillKinds } from './components.js';
+import { bidPage, catalogDialog, header, helpDialog, homePage, inviteDialog, roomPage, selectionPage } from './lobby.js';
+import { captureTable, animateTable, animateControl, clearMotion } from './motion.js';
+import { updateChat, addChatMessage, bindChat } from './chat.js';
+import { agentPanel, agentRoster, agentConfig, jevInstructions } from './agent-panel.js';
+import { filterPrintCards, forceAction, manualForm } from './manual.js';
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const feedback = document.querySelector('#feedback');
-const preferences = { token: 'sanzhong-session-v2', name: 'sanzhong-nickname' };
+const preferences = { token: 'sanzhong-session-v2', name: 'sanzhong-nickname', cardTheme: 'sanzhong-card-names' };
 
 function readPreference(key) {
   try {
@@ -41,6 +44,7 @@ const draft = {
   code: '',
   invitedCode: getCode(new URL(location.href).searchParams.get('room')),
   difficulty: 'normal',
+  cardTheme: readPreference('cardTheme') || 'standard',
 };
 
 let catalog = emptyCatalog;
@@ -50,6 +54,7 @@ let session = {};
 let connection = 'loading';
 let busy = false;
 let characterChoice = '';
+let characterLineup = [null, null];
 let boardChoice = emptyBoardChoice();
 let modal = null;
 let modalReturnFocus = '';
@@ -57,6 +62,7 @@ let lastView = '';
 let lastTable = '';
 let tableChangedAt = 0;
 let feedbackTimeout;
+let synchronizing = true;
 
 const socket = typeof window.io === 'function'
   ? window.io({ autoConnect: false, auth: { token: readPreference('token') } })
@@ -88,18 +94,20 @@ function render() {
   const logScroll = app.querySelector('#game-log')?.scrollTop || 0;
   const view = room ? `${room.code}:${room.stage}` : draft.invitedCode ? 'invite-home' : 'home';
   const isBusy = busy || connection !== 'online';
+  updateChat(room, connection === 'online');
 
   let content;
   if (!room) content = homePage(draft, connection, busy);
   else if (room.stage === 'lobby') content = roomPage(room, session, catalog, draft, isBusy);
-  else if (room.stage === 'select') content = selectionPage(room, session, catalog, characterChoice, isBusy);
+  else if (room.stage === 'bid') content = bidPage(room, session, catalog, isBusy);
+  else if (room.stage === 'select') content = selectionPage(room, session, catalog, characterChoice, isBusy, characterLineup);
   else if (game) content = boardPage(game, room, session, catalog, boardChoice, isBusy);
   else content = '<main id="main" class="shell loading" tabindex="-1"><p>正在同步牌桌…</p></main>';
 
   const switchRoom = room && draft.invitedCode && draft.invitedCode !== room.code
     ? `<div class="shell invite-banner"><span>你还收到房间 <strong class="monospace">${h(draft.invitedCode)}</strong> 的邀请。</span>${button('切换到受邀房间', 'switch-room', { variant: 'ghost' })}</div>`
     : '';
-  app.innerHTML = header(room, connection) + switchRoom + content;
+  app.innerHTML = header(room, connection, draft.cardTheme) + switchRoom + content;
   const main = app.querySelector('#main');
   const table = stateSignature(game);
   if (table !== lastTable) tableChangedAt = performance.now();
@@ -145,6 +153,7 @@ async function request(event, payload) {
   }
   if (busy) return;
   busy = true;
+  dialog.setAttribute('aria-busy', 'true');
   render();
   for (const submit of dialog.querySelectorAll('button[type="submit"]')) {
     if (!submit.disabled) {
@@ -158,6 +167,7 @@ async function request(event, payload) {
     });
   });
   busy = false;
+  dialog.removeAttribute('aria-busy');
   render();
   for (const submit of dialog.querySelectorAll('[data-waiting]')) {
     delete submit.dataset.waiting;
@@ -166,6 +176,9 @@ async function request(event, payload) {
   if (!reply?.ok) {
     flash(typeof reply?.error === 'string' ? reply.error : '这次操作未完成，请再试一次。', 'error');
     return;
+  }
+  if (event === 'game:act' && payload.action?.type !== 'force' && !game?.result) {
+    animateControl(app.querySelector('.turn-banner'));
   }
   return reply.data ?? true;
 }
@@ -183,6 +196,8 @@ function initialBoardChoice(board) {
   return choice;
 }
 
+bindChat(socket);
+
 if (socket) {
   socket.on('connect', () => {
     connection = 'online';
@@ -194,33 +209,60 @@ if (socket) {
     socket.auth = { token: next.token };
     render();
   });
+  socket.on('chat:message', ({ code, message }) => {
+    if (room?.code !== code || room.chat?.some(item => item.id === message.id)) return;
+    room.chat = [...(room.chat || []), message].slice(-100);
+    addChatMessage(message);
+  });
   socket.on('state', (next) => {
-    if (room?.code !== next.room?.code || stateSignature(game) !== stateSignature(next.game)) {
+    const sameMatch = !synchronizing && game && next.game && room?.matchId && room.matchId === next.room?.matchId;
+    const previousGame = sameMatch ? game : null;
+    const geometry = previousGame && captureTable();
+    synchronizing = false;
+    if (!sameMatch) clearMotion();
+    if (room?.code !== next.room?.code || stateSignature(game) !== stateSignature(next.game) ||
+        (next.game?.pending?.arrangeDeck && room?.revision !== next.room?.revision)) {
       boardChoice = initialBoardChoice(next.game);
     }
     const previousRoom = room;
     room = next.room;
     game = next.game;
     if (room?.stage === 'select' && !room.choices.includes(characterChoice)) characterChoice = room.choices[0] || '';
+    if (room?.stage !== 'select' || previousRoom?.stage !== 'select' || previousRoom?.code !== room.code) characterLineup = [null, null];
     if (room?.stage !== 'select') characterChoice = '';
     if (previousRoom && !room) {
       if (draft.invitedCode === previousRoom.code) removeInvite();
-      if (['invite', 'manual', 'player', 'card', 'undo'].includes(modal?.kind)) dialog.close();
+      if (['invite', 'manual', 'player', 'card', 'undo', 'agent'].includes(modal?.kind)) dialog.close();
     }
     if (modal?.kind === 'manual') {
-      if (!game || game.result || room?.hostId !== session.playerId) dialog.close();
+      if (!game || game.result || !room?.canReferee) dialog.close();
       else if (!busy && room.revision !== previousRoom?.revision) {
         modal.draft = fieldValues(dialog.querySelector('#manual-form'));
         renderDialog();
       }
     }
+    if (modal?.kind === 'agent' && dialog.open && room) {
+      const managedId = modal.credential?.playerId || modal.editing;
+      if (managedId && !room.players.some(player => player.id === managedId && player.isAgent)) {
+        delete modal.credential;
+        delete modal.editing;
+        renderDialog();
+      } else {
+        const roster = dialog.querySelector('#agent-roster');
+        const next = agentRoster(room);
+        if (roster && roster.innerHTML !== next) roster.innerHTML = next;
+      }
+    }
     if (modal?.kind === 'card' && dialog.open && (!game || !findCard(game, modal.value))) dialog.close();
     render();
+    if (geometry && previousRoom.revision !== room.revision) animateTable(previousGame, game, geometry, captureTable());
   });
   socket.on('notice', (notice) => {
     if (notice?.message) flash(notice.message);
   });
   socket.on('disconnect', () => {
+    synchronizing = true;
+    clearMotion();
     connection = 'offline';
     render();
   });
@@ -238,8 +280,9 @@ async function loadCatalog() {
     const response = await fetch('/api/catalog');
     if (!response.ok) return;
     catalog = await response.json();
+    setCardNames(catalog.cards || [], draft.cardTheme);
     render();
-    if (modal && ['catalog', 'help'].includes(modal.kind)) renderDialog();
+    if (modal && ['catalog', 'help', 'manual'].includes(modal.kind)) renderDialog();
   } catch {
     // The lobby can still open while the catalog request is retried on demand.
   }
@@ -265,10 +308,11 @@ function dialogContent() {
           <label class="field"><span>你的昵称</span><input name="name" id="create-name" required maxlength="40" placeholder="输入昵称" autocomplete="nickname" value="${h(draft.name)}"></label>
           <div class="dialog-actions"><button type="submit" class="button button--primary">创建房间 <span aria-hidden="true">↗</span></button></div>
         </form>`];
+    case 'agent': return room && ['接入 Agent', agentPanel(room, modal)];
     case 'invite': return room && ['邀请好友', inviteDialog(room)];
     case 'catalog': return ['牌册', catalogDialog(catalog)];
     case 'help': return ['怎么玩', helpDialog(catalog)];
-    case 'manual': return game && ['房主裁定', manualForm(game, catalog, fields, busy)];
+    case 'manual': return game && [modal.value === 'print' ? '印牌' : '手动裁定', manualForm(game, catalog, fields, busy, modal.value === 'print')];
     case 'leave':
       return ['离开房间？', `<p class="dialog-intro">${room?.stage === 'playing' ? '离开后，你的席位会交给电脑陪练。' : '确定离开当前房间？'}${room?.hostId === session.playerId && room?.players.length > 1 ? '房主权限将转给其他在座玩家。' : ''}</p>
         <div class="dialog-actions">${button('继续留在房间', 'close-dialog', { variant: 'ghost' })}${button('确认离开', 'confirm-leave', { variant: 'danger' })}</div>`];
@@ -284,11 +328,11 @@ function dialogContent() {
     }
     case 'card': {
       const card = game && findCard(game, value);
-      return card && [card.name, cardDialog(card)];
+      return card && [cardTitle(card), cardDialog(card)];
     }
     case 'skill': {
       const skill = catalog.characters.flatMap((character) => character.skills).find((item) => item.id === value);
-      return skill && [skill.name, `<span class="pill">${h(skillKinds[skill.kind] || '技能')}</span><p class="dialog-intro skill-dialog-copy">${h(skill.description)}</p>${skill.note ? `<p class="skill-note">${h(skill.note)}</p>` : ''}`];
+      return skill && [skill.name, `<span class="pill">${h(skillKinds[skill.kind] || '技能')}</span><p class="dialog-intro skill-dialog-copy">${h(cardText(skill.description))}</p>${skill.note ? `<p class="skill-note">${h(cardText(skill.note))}</p>` : ''}`];
     }
     default:
       return null;
@@ -304,9 +348,11 @@ function renderDialog() {
   const scroll = dialog.scrollTop;
   dialog.className = 'dialog' + (modal.kind === 'catalog' ? ' dialog--wide' : '');
   dialog.innerHTML = `<div class="dialog-header"><h2 id="dialog-title">${h(title)}</h2><button class="dialog-close" type="button" data-action="close-dialog" aria-label="关闭">×</button></div>${body}<div class="dialog-feedback" role="status" aria-live="polite"></div>`;
+  const manual = dialog.querySelector('#manual-form');
+  if (manual?.elements.cardKind) filterPrintCards(manual);
   if (!dialog.open) {
     dialog.showModal();
-    const target = modal.kind === 'create' ? dialog.querySelector('#create-name') : dialog.querySelector('.dialog-close');
+    const target = dialog.querySelector(modal.kind === 'create' ? '#create-name' : modal.value === 'print' ? '#manual-card-search' : '.dialog-close');
     target?.focus();
   } else {
     dialog.scrollTop = scroll;
@@ -315,20 +361,21 @@ function renderDialog() {
 }
 
 function openDialog(kind, value) {
-  if (kind === 'manual' && (!game || room?.hostId !== session.playerId || !room.settings.manual || game.result)) return;
+  if (kind === 'manual' && (!game || !room?.canReferee || game.result)) return;
   modalReturnFocus = focusKey(document.activeElement);
-  modal = { kind, value, draft: {} };
+  modal = { kind, value, draft: value === 'print' && kind === 'manual' ? { operation: 'print', targetId: session.playerId } : {} };
   renderDialog();
-  if (kind === 'catalog' && !catalog.characters.length) loadCatalog();
+  if (['catalog', 'manual'].includes(kind) && !catalog.characters.length) loadCatalog();
 }
 
 dialog.addEventListener('close', () => {
+  if (dialog.open) return;
   modal = null;
   restoreFocus(modalReturnFocus, app);
   modalReturnFocus = '';
 });
 
-async function copyInvite(value) {
+async function copyInvite(value, fallbackSelector) {
   if (navigator.clipboard && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(value);
@@ -338,7 +385,8 @@ async function copyInvite(value) {
       // Use the selected address when clipboard access is unavailable.
     }
   }
-  const input = Array.from(dialog.querySelectorAll('input')).find((item) => item.value === value);
+  const input = fallbackSelector ? dialog.querySelector(fallbackSelector) : Array.from(dialog.querySelectorAll('input, textarea')).find((item) => item.value === value);
+  if (input && fallbackSelector) input.value = value;
   if (!input) {
     flash(`房间码 ${value}`);
     return;
@@ -404,17 +452,61 @@ async function handleAction(action, value) {
       (draft.name ? app.querySelector('#join-code') : input)?.focus({ preventScroll: true });
       break;
     }
-    case 'create': case 'invite': case 'help': case 'catalog': case 'leave': case 'manual': case 'undo': case 'switch-room':
+    case 'print-card': openDialog('manual', 'print'); break;
+    case 'create': case 'agent': case 'invite': case 'help': case 'catalog': case 'leave': case 'manual': case 'undo': case 'switch-room':
       openDialog(action);
       break;
     case 'close-dialog': dialog.close(); break;
     case 'copy-invite': await copyInvite(value); break;
     case 'refresh-invite': await refreshInvite(); break;
+    case 'agent-add-jev': case 'agent-add-master': {
+      const jev = action === 'agent-add-jev';
+      const added = await request('room:addAgent', { kind: jev ? 'jev-local' : 'master' });
+      if (added) {
+        if (modal?.kind === 'agent') renderDialog();
+        const seat = room?.players.find(player => player.id === added.playerId);
+        flash(jev ? (seat?.name || 'Jev') + ' 已入座，可以在房间聊天里点名提问。' : '大师 Agent 已加入。');
+      }
+      break;
+    }
+    case 'agent-add-external-jev': case 'agent-add-external': case 'agent-invite-jev': {
+      if (modal?.kind !== 'agent') openDialog('agent');
+      const credential = action === 'agent-invite-jev' ? await request('room:jevInvite', { playerId: value }) :
+        await request('room:addAgent', { kind: action === 'agent-add-external-jev' ? 'jev' : 'external' });
+      if (credential && modal?.kind === 'agent') { modal.credential = credential; delete modal.agentOrigin; renderDialog(); }
+      break;
+    }
+    case 'agent-edit':
+      if (modal?.kind === 'agent') { delete modal.credential; modal.editing = value; renderDialog(); dialog.querySelector('#agent-api-key')?.focus(); }
+      break;
+    case 'copy-jev':
+      if (modal?.credential) {
+        await copyInvite(jevInstructions(agentConfig(modal.credential, room, modal.agentOrigin)), '#agent-credential');
+        if (!(document.activeElement?.id === 'agent-credential')) renderDialog();
+      }
+      break;
+    case 'copy-agent': if (modal?.credential) await copyInvite(JSON.stringify(agentConfig(modal.credential, room), null, 2), '#agent-credential'); break;
+    case 'revoke-agent':
+      if (await request('room:revokeAgent', { playerId: value }) && modal?.kind === 'agent') {
+        if (modal.credential?.playerId === value) delete modal.credential;
+        if (modal.editing === value) delete modal.editing;
+        renderDialog();
+      }
+      break;
     case 'remove-bot': await request('room:removeBot', { playerId: value }); break;
     case 'kick-player': await request('room:kick', { playerId: value }); break;
+    case 'bid': await request('room:bid', { points: Number(value), revision: room.revision }); break;
     case 'start': await request('room:start', {}); break;
     case 'cancel-start': await request('room:cancelStart', {}); break;
-    case 'select': await request('room:select', { characterId: value }); break;
+    case 'select': await request('room:select', room.settings.mode === 'doubleTeams'
+      ? { lineup: characterLineup } : { characterId: value }); break;
+    case 'lineup-first': case 'lineup-second': {
+      const slot = action === 'lineup-first' ? 0 : 1;
+      if (characterLineup[1 - slot] === value) characterLineup[1 - slot] = characterLineup[slot];
+      characterLineup[slot] = value;
+      render();
+      break;
+    }
     case 'reset-room': await request('room:reset', {}); break;
     case 'character-choice':
       characterChoice = value;
@@ -457,6 +549,33 @@ async function handleAction(action, value) {
     case 'game-act':
       if (game?.legalActions[Number(value)]) await act(game.legalActions[Number(value)]);
       break;
+    case 'arrange-move':
+    case 'arrange-confirm': {
+      const candidate = game?.legalActions.find(item => item.value === 'arrange');
+      if (!candidate || !game.pending?.arrangeDeck) break;
+      const current = boardChoice.arrangement || candidate;
+      if (action === 'arrange-confirm') {
+        await act({ ...candidate, topIds: current.topIds, bottomIds: current.bottomIds });
+        break;
+      }
+      const [id, direction] = JSON.parse(value);
+      const order = { topIds: [...current.topIds], bottomIds: [...current.bottomIds] };
+      const group = order.topIds.includes(id) ? 'topIds' : 'bottomIds';
+      const cards = order[group];
+      const index = cards.indexOf(id);
+      if (index < 0) break;
+      const neighbor = index + (direction === 'up' ? -1 : 1);
+      if (direction === 'up' || direction === 'down') {
+        if (neighbor < 0 || neighbor >= cards.length) break;
+        [cards[index], cards[neighbor]] = [cards[neighbor], cards[index]];
+      } else if (direction === 'topIds' || direction === 'bottomIds') {
+        cards.splice(index, 1);
+        order[direction].push(id);
+      }
+      boardChoice.arrangement = order;
+      render();
+      break;
+    }
     case 'discard-cards': {
       const model = game && boardModel(game, session.playerId, boardChoice);
       if (model?.discard && model.selectedCards.length === model.discardCount) await act({ type: 'discard', cardIds: model.selectedCards });
@@ -476,6 +595,7 @@ async function handleAction(action, value) {
 document.addEventListener('click', async (event) => {
   const control = event.target.closest('[data-action]');
   if (!control || control.disabled) return;
+  animateControl(control);
   await handleAction(control.dataset.action, control.dataset.value);
 });
 
@@ -483,6 +603,7 @@ document.addEventListener('input', (event) => {
   const field = event.target;
   if (field.matches('input[name="name"]')) draft.name = field.value;
   if (field.id === 'join-code') draft.code = field.value;
+  if (field.id === 'manual-card-search') filterPrintCards(field.form);
   if (field.id === 'catalog-search') {
     const query = field.value.trim().toLowerCase();
     let count = 0;
@@ -496,16 +617,27 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('change', async (event) => {
   const field = event.target;
-  if (field.id === 'bot-difficulty') {
+  if (field.id === 'card-name-theme') {
+    draft.cardTheme = field.value;
+    writePreference('cardTheme', field.value);
+    setCardNames(catalog.cards || [], field.value);
+    render();
+  } else if (field.id === 'jev-origin' && modal?.kind === 'agent') {
+    modal.agentOrigin = field.value;
+    dialog.querySelector('#agent-credential').value = jevInstructions(agentConfig(modal.credential, room, modal.agentOrigin));
+  } else if (field.dataset.agentChat) {
+    await request('room:agentChat', { playerId: field.dataset.agentChat, mode: field.value });
+    if (modal?.kind === 'agent' && room) dialog.querySelector('#agent-roster').innerHTML = agentRoster(room);
+  } else if (field.id === 'bot-difficulty') {
     draft.difficulty = field.value;
   } else if (field.dataset.setting && room?.stage === 'lobby') {
     const setting = field.dataset.setting;
-    const value = setting === 'manual' ? field.checked : setting === 'offerCount' ? Number(field.value) : field.value;
+    const value = setting === 'manual' ? field.checked : ['offerCount', 'doubleOfferCount'].includes(setting) ? Number(field.value) : field.value;
     await request('room:configure', { [setting]: value });
   } else if (field.dataset.pack && room?.stage === 'lobby') {
     const packs = Array.from(app.querySelectorAll('[data-pack]:checked'), (item) => item.dataset.pack);
     await request('room:configure', { packs });
-  } else if (modal?.kind === 'manual' && ['operation', 'targetId', 'sourceId', 'fromZone', 'toZone'].includes(field.name)) {
+  } else if (modal?.kind === 'manual' && ['operation', 'targetId', 'sourceId', 'fromZone', 'toZone', 'destination'].includes(field.name)) {
     modal.draft = fieldValues(field.form);
     if (field.name === 'operation') modal.draft = { operation: field.value, reason: modal.draft.reason };
     else if (field.name !== 'toZone') delete modal.draft.cardId;
@@ -518,10 +650,25 @@ document.addEventListener('submit', async (event) => {
   if (!form.dataset.form) return;
   event.preventDefault();
   const values = fieldValues(form);
-  if (form.dataset.form === 'bot') {
+  if (form.dataset.form === 'agent-openai' || form.dataset.form === 'agent-key') {
+    const update = form.dataset.form === 'agent-key';
+    const result = await request(update ? 'room:updateAgentKey' : 'room:addAgent',
+      update ? { playerId: values.playerId, apiKey: values.apiKey } : { kind: 'openai', apiKey: values.apiKey, chatMode: values.chatMode });
+    if (result && modal?.kind === 'agent') {
+      delete modal.editing;
+      renderDialog();
+      flash(update ? 'Agent 连接已更新。' : 'OpenAI Agent 已加入。');
+    }
+  } else if (form.dataset.form === 'bot') {
     await request('room:addBot', { difficulty: values.difficulty });
   } else if (form.dataset.form === 'manual') {
-    if (await act(forceAction(values)) && dialog.open) dialog.close();
+    if (await act(forceAction(values)) && dialog.open) {
+      if (modal?.value === 'print') {
+        modal.draft = values;
+        renderDialog();
+        flash(`已印制 ${values.amount || 1} 张牌。`);
+      } else dialog.close();
+    }
   } else {
     const name = values.name?.trim();
     if (!name || Array.from(name.normalize('NFC')).length > 20) {

@@ -1,0 +1,139 @@
+{
+  "version": 2,
+  "state": 144,
+  "action": 136,
+  "candidates": 10,
+  "floats": 1532,
+  "started": "2026-12-08T02:29:56.764Z",
+  "elapsed": 0.212,
+  "series": "ai-large-field",
+  "key": 9931427,
+  "workers": 1,
+  "cap": 2300,
+  "variedPacks": true,
+  "wide": true,
+  "fixture": 11439,
+  "settings": [
+    {
+      "label": "deployment-field",
+      "profiles": {
+        "duel": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.32,
+          "margin": 0.36
+        },
+        "identity": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.43,
+          "margin": 0.64
+        },
+        "teams": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.32,
+          "margin": 0.36
+        },
+        "free": {
+          "file": "tree-v2-rl.json",
+          "weight": 0.36,
+          "margin": 0.65
+        },
+        "landlord": {
+          "file": "tree-v2-rl.json",
+          "weight": 0.36,
+          "margin": 0.65
+        }
+      },
+      "weight": 0,
+      "margin": 0,
+      "model": null,
+      "modes": [
+        "identity"
+      ]
+    }
+  ],
+  "variants": {
+    "deployment-field": {
+      "identity": {
+        "pairs": 1,
+        "complete": 1,
+        "neural": 0,
+        "baseline": 0.8,
+        "diff": -0.8,
+        "sq": 0.6400000000000001,
+        "changed": 1,
+        "decisions": 200,
+        "actions": 484,
+        "failures": 0,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {},
+        "byRole": {
+          "lord": {
+            "neural": 0,
+            "baseline": 1,
+            "neuralSeats": 1,
+            "baselineSeats": 1
+          },
+          "rebel": {
+            "neural": 0,
+            "baseline": 2,
+            "neuralSeats": 2,
+            "baselineSeats": 2
+          },
+          "guard": {
+            "neural": 0,
+            "baseline": 1,
+            "neuralSeats": 1,
+            "baselineSeats": 1
+          },
+          "renegade": {
+            "neural": 0,
+            "baseline": 0,
+            "neuralSeats": 1,
+            "baselineSeats": 1
+          }
+        },
+        "byHero": {},
+        "byWindow": {
+          "play": {
+            "decisions": 66,
+            "changed": 0
+          },
+          "skill": {
+            "decisions": 86,
+            "changed": 1
+          },
+          "rescue": {
+            "decisions": 7,
+            "changed": 0
+          },
+          "choice": {
+            "decisions": 9,
+            "changed": 0
+          },
+          "dodge": {
+            "decisions": 7,
+            "changed": 0
+          },
+          "counter": {
+            "decisions": 20,
+            "changed": 0
+          },
+          "attack": {
+            "decisions": 1,
+            "changed": 0
+          },
+          "discard": {
+            "decisions": 4,
+            "changed": 0
+          }
+        },
+        "gain": -0.8,
+        "interval": [
+          -0.8,
+          -0.8
+        ]
+      }
+    }
+  }
+}

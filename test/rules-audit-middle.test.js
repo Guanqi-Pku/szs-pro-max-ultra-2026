@@ -202,7 +202,7 @@ test('变换移去黑桃时，一张杀能额外指定两名不同的攻击范�
   const state = game(['hero_064', 'hero_001', 'hero_001', 'hero_001', 'hero_001', 'hero_001'])
   const [owner, first, second, distant, third, other] = state.players
   owner.hand = [card('attack', 'heart', 'attack'), card('heal', 'heart', 'reserve')]
-  owner.equipment = [card('warAxe', 'club', 'range')]
+  owner.equipment = [card('longbow', 'club', 'range')]
   owner.sideCards = ['first', 'second'].map((id) => ({ ...card('dodge', 'spade', id), hair: true }))
   for (const peer of [first, second, third, distant, other]) peer.hand = []
   act(state, owner.id, ({ cardId, targetIds }) => cardId === 'attack' && targetIds.length === 1 && targetIds[0] === first.id)

@@ -1,4 +1,6 @@
+const { grantSkills } = require('./skills')
 const { targetSets } = require('./actions')
+const { modify } = require('./skills')
 const AGENT_SKILL = 'hero_077:Vibe Research'
 const MASTER_SKILL = 'hero_077:宗师'
 
@@ -36,9 +38,9 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
   register(76, '美食', {
     kind: 'reactive',
     globalEvents: {
-      beforeDamage(context, id) {
-        const { target, player, amount, kind, effect } = context
-        if (target.id === player.id || amount + Number(isAttack(kind)) <= 1) return null
+      beforeApplyDamage(context, id) {
+        const { target, player, amount, effect } = context
+        if (target.id === player.id || amount <= 1) return null
         return offer(player, id, singleCards(player.hand), '美食：向受到伤害的角色展示一张手牌。', {
           step: 'display', targetId: target.id, damageId: effect.damageId,
         })
@@ -62,12 +64,14 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
         return
       }
       const manager = api.player(state, data.managerId)
-      const higher = takeCard(context, player, action.cardIds[0])
-      const shown = takeCard(context, manager, data.shownId)
-      if (!higher || !shown) return
+      const offered = [...player.hand, ...player.equipment].find(card => card.id === action.cardIds[0])
+      const display = manager?.hand.find(card => card.id === data.shownId)
+      if (!manager?.alive || !offered || !display || api.rankValue(offered) <= api.rankValue(display) || damage.amount <= 1) return
+      const higher = takeCard(context, player, offered.id)
+      const shown = takeCard(context, manager, display.id)
       api.gainHandCards(state, manager, higher)
       api.gainHandCards(state, player, shown)
-      damage.canteenMeal = true
+      damage.amount = 1
     },
   })
 
@@ -173,7 +177,7 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
         card.exhausted = true
         const damageBonus = isAttack(card.kind) ? player.flags.focus : 0
         if (isAttack(card.kind)) {
-          state.turn.attacks++
+          if (modify('countAttack', { state, player, card, kind: card.kind, api }, true)) state.turn.attacks++
           player.flags.focus = 0
         }
         state.turn.plays++
@@ -219,10 +223,10 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
       return !player.flags.substituteSkills && ready.length === 1 ? singleCards(ready) : []
     },
     hooks: {
-      damageReceived({ player }, amount) {
+      damageReceived(context, amount) {
+        const { player } = context
         if (amount <= 0 || !player.flags.substituteSkills) return amount
-        const skills = new Set(player.flags.substituteSkills)
-        player.extraSkills = player.extraSkills.filter(id => !skills.has(id))
+        grantSkills(context, 'substitute', [])
         delete player.flags.substituteSkills
         return 0
       },
@@ -237,9 +241,9 @@ module.exports = ({ register, offer, skillEffect, takeCard, logSkill, isStudent,
       const card = takeCard(context, player, action.cardIds[0])
       delete card.campusAgent
       api.discard(state, card)
-      const added = substitute.skills.map(skill => skill.id).filter(id => !player.extraSkills.includes(id))
+      const added = substitute.skills.filter(skill => skill.kind !== 'manual').map(skill => skill.id)
+      grantSkills(context, 'substitute', added)
       player.flags.substituteSkills = added
-      player.extraSkills.push(...added)
       api.changeMaxHp(state, player, 1)
       logSkill(context, substitute.name + '在名师工作室代打。')
     },

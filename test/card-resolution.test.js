@@ -39,7 +39,7 @@ test('火攻弃置最后一张手牌后，跑步先于火焰伤害结算', () =>
   const [source, target] = state.players
   source.hand = [card('fireProbe'), card('dodge')]
   target.hand = [card('attack')]
-  act(state, source, (action) => action.cardId === 'fireProbe')
+  act(state, source, (action) => action.cardId === 'fireProbe' && action.targetIds[0] === target.id)
   act(state, target, (action) => action.cardId === 'attack')
   const previous = state.lastLogId
   act(state, source, (action) => action.cardId === 'dodge')

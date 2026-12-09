@@ -9,7 +9,8 @@ attachSkillModule(require('./skills-missing'))
 
 const { createGame, applyAction, getPlayerView, getLegalActions } = require('./engine')
 const { getCatalog } = require('./catalog')
-const { chooseBotAction } = require('./bots')
+const { chooseBotAction, explainBotAction, chooseBotHero, chooseBotBid } = require('./bots')
+const { chooseTrainedBotAction, chooseTrainedBotHero, chooseTrainedBotBid, chooseDoubleTeamLineup } = require('./trained-bots')
 const { RuleError } = require('./state')
 
-module.exports = { createGame, applyAction, getPlayerView, getLegalActions, chooseBotAction, getCatalog, RuleError }
+module.exports = { createGame, applyAction, getPlayerView, getLegalActions, chooseBotAction, explainBotAction, chooseBotHero, chooseBotBid, chooseTrainedBotAction, chooseTrainedBotHero, chooseTrainedBotBid, chooseDoubleTeamLineup, getCatalog, RuleError }

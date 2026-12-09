@@ -1,10 +1,10 @@
 import {
-  avatar, button, cardFace, characterOf, difficulties, h, inviteLink, modeName, modeSize, skillList, typeSampler, vitality,
+  avatar, button, cardFace, characterOf, cardText, difficulties, h, inviteLink, modeName, modeSize, roleName, skillList, typeSampler, vitality,
 } from './components.js';
 
 const arrow = '<span class="button-arrow" aria-hidden="true">↗</span>';
 
-export function header(room, connection) {
+export function header(room, connection, cardTheme) {
   const status = { online: '联机在线', loading: '正在连接', offline: '重新连接中', unavailable: '连接不可用' }[connection];
   return `<header class="topbar">
     <div class="shell topbar-inner">
@@ -16,6 +16,9 @@ export function header(room, connection) {
         <button type="button" data-action="catalog">牌册</button>
         <button type="button" data-action="help">玩法</button>
       </nav>
+      <label class="card-name-preference"><span>牌名</span><select id="card-name-theme" aria-label="牌名显示">
+        <option value="standard">三国杀</option><option value="campus"${cardTheme === 'campus' ? ' selected' : ''}>三中杀校园</option>
+      </select></label>
       <span class="connection" data-state="${h(connection)}"><i aria-hidden="true"></i>${h(status)}</span>
     </div>
   </header>`;
@@ -90,15 +93,16 @@ function roomHeading(room, title, description) {
 
 function lobbySeat(player, room, session, owner, busy) {
   const isSelf = player.id === session.playerId;
-  const title = player.isBot ? `陪练 · ${difficulties[player.difficulty] || '标准'}` : player.connected ? '在线' : '暂时离线';
+  const agentStatus = player.agentStatus === 'fallback' ? '大师托管' : player.connected ? '在线' : '待连接';
+  const title = player.isAgent ? 'Agent · ' + agentStatus : player.isBot ? `陪练 · ${difficulties[player.difficulty] || '标准'}` : player.connected ? '在线' : '暂时离线';
   const status = player.isBot ? '' : `<i class="seat-status ${player.connected ? 'is-online' : ''}" aria-hidden="true"></i>`;
-  const removeAction = player.isBot ? 'remove-bot' : 'kick-player';
+  const removeAction = player.isAgent ? 'revoke-agent' : player.isBot ? 'remove-bot' : 'kick-player';
   return `<li class="lobby-seat">
     ${avatar(player.name, player.id)}
     <div class="seat-copy"><div><strong>${h(player.name)}${isSelf ? '（你）' : ''}</strong>
       ${player.id === room.hostId ? '<span class="pill">房主</span>' : ''}</div>
       <span class="seat-caption">${status}${h(title)}</span></div>
-    ${owner && !isSelf ? button('移除', removeAction, { value: player.id, variant: 'quiet', disabled: busy, title: `移除 ${player.name}` }) : ''}
+    ${!isSelf && (owner || player.canManageAgent) ? button('移除', removeAction, { value: player.id, variant: 'quiet', disabled: busy, title: `移除 ${player.name}` }) : ''}
   </li>`;
 }
 
@@ -108,6 +112,8 @@ function roomSettings(room, catalog, owner, busy) {
   const chosen = catalog.modes.find((mode) => mode.id === settings.mode);
   const modes = catalog.modes.length ? catalog.modes : [{ id: settings.mode, name: modeName(catalog, settings.mode) }];
   const disabled = owner && !busy ? '' : ' disabled';
+  const double = settings.mode === 'doubleTeams';
+  const offers = double ? settings.doubleOfferCount ?? 5 : settings.offerCount;
   return `<section class="panel settings-panel" aria-labelledby="settings-title">
     <div class="panel-title"><h2 id="settings-title">对局设置</h2>${owner ? '' : '<span class="pill pill-subtle">房主设置</span>'}</div>
     <div class="settings-fields">
@@ -117,8 +123,8 @@ function roomSettings(room, catalog, owner, busy) {
         </select>
       </label>
       <label class="field"><span>每人可选角色数</span>
-        <select data-setting="offerCount"${disabled}>
-          ${[2, 3, 4, 5, 6].map((count) => `<option value="${count}"${count === settings.offerCount ? ' selected' : ''}>${count} 位</option>`).join('')}
+        <select data-setting="${double ? 'doubleOfferCount' : 'offerCount'}"${disabled}>
+          ${[2, 3, 4, 5, 6].map((count) => `<option value="${count}"${count === offers ? ' selected' : ''}>${count} 位</option>`).join('')}
         </select>
       </label>
     </div>
@@ -129,12 +135,18 @@ function roomSettings(room, catalog, owner, busy) {
           <span><strong>${h(pack.name)}${pack.required ? ' <small>必选</small>' : ''}</strong><small>${h(pack.description)}</small></span>
         </label>`).join('')}</div>` : '<p class="muted">正在载入卡包…</p>'}
     </fieldset>
-    <label class="manual-toggle"><span><strong>允许手动裁定</strong><small>房主可在对局中处理需人工确认的牌或技能。</small></span>
+    <label class="manual-toggle"><span><strong>允许手动裁定</strong><small>有权限的玩家可在对局中裁定、印牌或撤销。操作记入公共记录。</small></span>
       <input type="checkbox" data-setting="manual" role="switch"${settings.manual ? ' checked' : ''}${disabled}>
+    </label>
+    <label class="field"><span>可裁定的玩家</span>
+      <select data-setting="manualAccess"${disabled} aria-label="裁定权限范围">
+        <option value="members">全体在座玩家</option>
+        <option value="host"${settings.manualAccess === 'host' ? ' selected' : ''}>仅房主</option>
+      </select>
     </label>
     <div class="settings-start">
       <p class="muted">${h(room.startReason || (owner && room.canStart ? '人员齐备，可以进入选将。' : !owner ? '等待房主开始选将。' : chosen ? `当前模式需要 ${modeSize(chosen)}。` : '等待玩家入座。'))}</p>
-      ${owner ? button('开始选将 <span aria-hidden="true">→</span>', 'start', { variant: 'primary', focus: 'start-room', disabled: busy || !room.canStart }) : ''}
+      ${owner ? button((settings.mode === 'landlord' ? '开始叫分' : '开始选将') + ' <span aria-hidden="true">→</span>', 'start', { variant: 'primary', focus: 'start-room', disabled: busy || !room.canStart }) : ''}
     </div>
   </section>`;
 }
@@ -156,6 +168,10 @@ export function roomPage(room, session, catalog, draft, busy) {
           <label class="field"><span>陪练难度</span><select name="difficulty" id="bot-difficulty"${busy || (mode && !vacancies) ? ' disabled' : ''}>${Object.entries(difficulties).map(([id, label]) => `<option value="${id}"${id === draft.difficulty ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
           <button class="button button--ghost" type="submit"${busy || (mode && !vacancies) ? ' disabled' : ''}><span aria-hidden="true">＋</span> 添加陪练</button>
         </form>` : ''}
+        ${room.canAddAgent || room.players.some(player => player.isAgent) ? `<div class="agent-entry-actions">
+          ${room.canAddAgent ? button('一键加入大师 Agent', 'agent-add-master', { variant: 'primary', disabled: busy }) : ''}
+          ${room.canAddAgent ? button('一键加入 Jev', 'agent-add-jev', { variant: 'primary', disabled: busy }) : ''}
+          ${button('接入 Agent', 'agent', { variant: 'ghost', disabled: busy })}</div>` : ''}
       </section>
       ${roomSettings(room, catalog, owner, busy)}
     </div>
@@ -166,33 +182,65 @@ export function roomPage(room, session, catalog, draft, busy) {
   </main>`;
 }
 
-export function selectionPage(room, session, catalog, choice, busy) {
+export function bidPage(room, session, catalog, busy) {
+  const auction = room.auction;
+  const active = auction.actorId === session.playerId;
+  const name = id => room.players.find(player => player.id === id)?.name || '玩家';
+  const options = [0, 1, 2, 3].filter(points => !points || points > auction.points);
+  return `<main id="main" class="shell selection-view" tabindex="-1">
+    <div class="selection-heading"><h1>斗地主 · 叫分</h1>
+      <p role="status">${active ? '轮到你叫分。' : `等待 ${h(name(auction.actorId))} 叫分。`}</p></div>
+    <section class="panel character-details">
+      <h2>你的候选武将</h2><ul>${room.choices.map(id => `<li>${h(characterOf(catalog, id)?.name || id)}</li>`).join('')}</ul>
+      ${auction.calls.length ? `<ul>${auction.calls.map(call => `<li>${h(name(call.id))} · ${call.points ? call.points + ' 分' : '不叫'}</li>`).join('')}</ul>` : ''}
+      <div class="decision-actions">${options.map(points => button(points ? points + ' 分' : '不叫', 'bid', { value: points, disabled: !active || busy, variant: points ? 'primary' : 'ghost' })).join('')}
+        ${room.hostId === session.playerId ? button('取消开局', 'cancel-start', { variant: 'quiet', disabled: busy }) : ''}
+      </div>
+    </section>
+  </main>`;
+}
+
+export function selectionPage(room, session, catalog, choice, busy, order = []) {
   const self = room.players.find((player) => player.id === session.playerId);
   const current = characterOf(catalog, choice || self?.characterId) || { id: choice || self?.characterId };
   const readyCount = room.players.filter((player) => player.ready).length;
   const owner = room.hostId === session.playerId;
   const locked = Boolean(self?.ready || self?.characterId);
   const name = current.name || (current.id ? '角色' : '');
+  const double = room.settings.mode === 'doubleTeams';
+  const lineup = locked ? room.lineup || [] : order;
+  const lineupNames = [0, 1].map(index => characterOf(catalog, lineup[index])?.name || '待选择');
+  const privateDuty = room.privateDuty;
+  const duty = privateDuty ? (privateDuty.team ? roleName(privateDuty.team) + ' · ' : '') + roleName(privateDuty.role) : '';
+  const description = double ? '选两名角色并排列首发和接替顺序。'
+    : room.auction ? '本局 ' + room.auction.points + ' 分。选将结束后由地主先行动。' : '每人选好一位角色后，牌局自动开始。';
   return `<main id="main" class="shell room-view selection-view view-enter" tabindex="-1">
-    ${roomHeading(room, '挑选角色', '每人选好一位角色后，牌局自动开始。')}
+    ${roomHeading(room, '挑选角色', description)}
+    ${duty ? `<p class="private-duty"><span>你的身份 · 仅你可见</span><strong>${h(duty)}</strong></p>` : ''}
     <div class="selection-progress"><span>${readyCount} / ${room.players.length} 人已选</span><progress aria-label="选将进度" value="${readyCount}" max="${room.players.length || 1}"></progress>${owner ? button('取消选将', 'cancel-start', { variant: 'quiet', disabled: busy }) : ''}</div>
     <div class="selection-grid">
       <section class="selection-choices" aria-label="你的候选角色">
         ${locked ? `<div class="panel selection-wait"><span class="section-mark" aria-hidden="true">✓</span><h2>已选 ${h(name)}</h2><p>等其他玩家选好后一起开局。</p></div>` : !room.choices.length ? '<p class="muted">正在准备候选角色…</p>' : room.choices.map((id) => {
           const character = characterOf(catalog, id);
           const isSelected = id === current.id;
+          const slot = double ? lineup.indexOf(id) : -1;
           return `<button type="button" class="character-choice${isSelected ? ' is-selected' : ''}" data-action="character-choice" data-value="${h(id)}" data-focus="character-${h(id)}" aria-pressed="${isSelected}">
             ${avatar(character?.name, id, 'avatar--portrait')}
             <strong>${h(character?.name || '候选角色')}</strong>
             <span>${character?.maxHp ? `体力 ${h(character.initialHp || character.hp)} / ${h(character.maxHp)}` : '查看角色'}</span>
-            <span class="choice-indicator">${isSelected ? '已选中' : '选此角色'}</span>
+            <span class="choice-indicator">${slot === 0 ? '首发' : slot === 1 ? '接替' : isSelected ? '正在查看' : '查看并选择'}</span>
           </button>`;
         }).join('')}
       </section>
       ${current.id ? `<section class="panel character-details" aria-label="角色详情">
         <div class="panel-title"><h2>${h(name)}</h2>${current.maxHp ? vitality(current.initialHp || current.hp, current.maxHp) : ''}</div>
+        ${double ? `<ol class="lineup-order"><li>首发 <strong>${h(lineupNames[0])}</strong></li><li>接替 <strong>${h(lineupNames[1])}</strong></li></ol>` : ''}
         ${current.skills ? skillList(current.skills) : '<p class="muted">正在载入技能…</p>'}
-        ${locked ? '' : button('确认角色 <span aria-hidden="true">→</span>', 'select', { value: current.id, variant: 'primary', focus: 'confirm-character', disabled: busy })}
+        ${locked ? '' : double ? `<div class="decision-actions">
+          ${button('设为首发', 'lineup-first', { value: current.id, variant: 'ghost', disabled: busy })}
+          ${button('设为接替', 'lineup-second', { value: current.id, variant: 'ghost', disabled: busy })}
+          ${button('确认出场顺序', 'select', { variant: 'primary', focus: 'confirm-character', disabled: busy || !lineup[0] || !lineup[1] })}
+        </div>` : button('确认角色 <span aria-hidden="true">→</span>', 'select', { value: current.id, variant: 'primary', focus: 'confirm-character', disabled: busy })}
       </section>` : ''}
     </div>
   </main>`;
@@ -254,5 +302,7 @@ export function helpDialog(catalog) {
     <li><strong>按牌桌提示操作</strong><p>点击手牌查看说明，按提示选择目标，再确认出牌。需要响应时，牌桌会列出可用的牌和操作。</p></li>
     <li><strong>回看对局</strong><p>在牌桌查看过程记录。对局结束后，选择 JSON 或 CSV 下载结果。</p></li>
   </ol>
+  <details class="player-zone"><summary>斗地主规则</summary><p>三人按顺序叫分，再从各自候选中选将。地主加一点体力和上限，由地主先手。跋扈在准备阶段多摸一张，出牌阶段可多使用一张杀。飞扬可用两张手牌弃掉判定区的一张牌。农民队友阵亡时，存活农民可摸两张或回一点体力。</p></details>
+  <details class="player-zone"><summary>双命对抗规则</summary><p>四人或六人入桌，每方一名主将，其余为副将。默认五选二并排定顺序。第一命只公开首发角色。阵亡时亮明阵营及身份，弃掉牌并让接替角色摸四张。击败对方主将的两条命即获胜。</p></details>
   ${catalog.modes.length ? `<div class="help-modes"><h3>对局模式</h3><ul>${catalog.modes.map((mode) => `<li><strong>${h(mode.name)}</strong><span>${h(modeSize(mode))}</span></li>`).join('')}</ul></div>` : ''}`;
 }

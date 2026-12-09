@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "state": 112,
+  "action": 96,
+  "candidates": 10,
+  "floats": 1100,
+  "started": "2026-12-07T17:00:53.579Z",
+  "elapsed": 12.076,
+  "series": "tree-calibration-bc",
+  "key": 41352,
+  "workers": 8,
+  "cap": 2300,
+  "settings": [
+    {
+      "label": "bc-low",
+      "model": "tree-bc.json",
+      "weight": 0.4
+    },
+    {
+      "label": "bc-full",
+      "model": "tree-bc.json",
+      "weight": 1
+    }
+  ],
+  "variants": {
+    "bc-low": {
+      "duel": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 60.5,
+        "baseline": 59.5,
+        "diff": 1,
+        "sq": 19,
+        "changed": 890,
+        "decisions": 7729,
+        "actions": 18806,
+        "failures": 0,
+        "gain": 0.008333333333333333,
+        "interval": [
+          -0.06314485018411659,
+          0.07981151685078325
+        ]
+      },
+      "free": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 28,
+        "baseline": 32,
+        "diff": -4,
+        "sq": 9.5,
+        "changed": 2280,
+        "decisions": 17001,
+        "actions": 42140,
+        "failures": 0,
+        "gain": -0.03333333333333333,
+        "interval": [
+          -0.08353111210355435,
+          0.016864445436887684
+        ]
+      },
+      "identity": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 41.400000000000006,
+        "baseline": 44.6,
+        "diff": -3.2,
+        "sq": 7.920000000000002,
+        "changed": 3103,
+        "decisions": 21339,
+        "actions": 53048,
+        "failures": 0,
+        "gain": -0.02666666666666667,
+        "interval": [
+          -0.07257613142338504,
+          0.019242798090051704
+        ]
+      },
+      "landlord": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 66,
+        "baseline": 70,
+        "diff": -3.9999999999999996,
+        "sq": 10.888888888888888,
+        "changed": 1583,
+        "decisions": 11265,
+        "actions": 28209,
+        "failures": 0,
+        "gain": -0.03333333333333333,
+        "interval": [
+          -0.08712418141821326,
+          0.020457514751546606
+        ]
+      },
+      "teams": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 62,
+        "baseline": 58,
+        "diff": 4,
+        "sq": 28,
+        "changed": 2299,
+        "decisions": 16575,
+        "actions": 40136,
+        "failures": 0,
+        "gain": 0.03333333333333333,
+        "interval": [
+          -0.053250035384695256,
+          0.11991670205136193
+        ]
+      }
+    },
+    "bc-full": {
+      "duel": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 57.5,
+        "baseline": 62.5,
+        "diff": -5,
+        "sq": 19,
+        "changed": 1290,
+        "decisions": 7624,
+        "actions": 18469,
+        "failures": 0,
+        "gain": -0.041666666666666664,
+        "interval": [
+          -0.11276748802187761,
+          0.029434154688544288
+        ]
+      },
+      "free": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 27.5,
+        "baseline": 32.5,
+        "diff": -5,
+        "sq": 9,
+        "changed": 3125,
+        "decisions": 16882,
+        "actions": 43493,
+        "failures": 0,
+        "gain": -0.041666666666666664,
+        "interval": [
+          -0.0902992762918374,
+          0.006965942958504064
+        ]
+      },
+      "identity": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 42.800000000000004,
+        "baseline": 43.8,
+        "diff": -0.9999999999999998,
+        "sq": 8.440000000000001,
+        "changed": 4040,
+        "decisions": 19526,
+        "actions": 49234,
+        "failures": 0,
+        "gain": -0.008333333333333331,
+        "interval": [
+          -0.05595983499082146,
+          0.0392931683241548
+        ]
+      },
+      "landlord": {
+        "pairs": 120,
+        "complete": 120,
+        "neural": 64.66666666666667,
+        "baseline": 69.33333333333334,
+        "diff": -4.666666666666666,
+        "sq": 11.777777777777777,
+        "changed": 2152,
+        "decisions": 11141,
+        "actions": 27994,
+        "failures": 0,
+        "gain": -0.03888888888888888,
+        "interval": [
+          -0.09474254662105942,
+          0.016964768843281658
+        ]
+      },
+      "teams": {
+        "pairs": 120,
+        "complete": 119,
+        "neural": 55.5,
+        "baseline": 63.5,
+        "diff": -8,
+        "sq": 26,
+        "changed": 2934,
+        "decisions": 14851,
+        "actions": 37596,
+        "failures": 1,
+        "gain": -0.06722689075630252,
+        "interval": [
+          -0.15068901241730093,
+          0.016235230904695877
+        ]
+      }
+    }
+  }
+}

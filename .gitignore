@@ -6,4 +6,19 @@ dist/
 
 .codegraph/
 runtime/
-reports/
+__pycache__/
+!reports/
+reports/*
+!reports/ai/
+!reports/strength-study.json
+!reports/三中杀AI训练与决策树.html
+!reports/三中杀复杂角色专项调参.md
+!reports/三中杀六模式强度与克制搭配.html
+!reports/six-mode-strength.json
+!reports/six-mode-audit.json
+!reports/三中杀深度对局与选将报告.html
+!reports/三中杀五模式强度与陪练决策.html
+
+.env
+.env.*
+!.env.example

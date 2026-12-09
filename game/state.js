@@ -1,6 +1,7 @@
 const { randomInt } = require('node:crypto')
-const { isRed, rankValue } = require('./cards')
-const { modify, modifyGlobal } = require('./skills')
+const { cardDefinitions, makeCard, isAttack, isRed, rankValue, spearFace } = require('./cards')
+const { clearSidePile } = require('./side-piles')
+const { modify, modifyGlobal, onConversion, resolveSkill } = require('./skills')
 
 class RuleError extends Error {
   constructor(message) {
@@ -55,12 +56,18 @@ function inOrder(state, fromId, includeFirst = false) {
 
 function log(state, type, message, actorId = null, details = {}) {
   const id = ++state.lastLogId
-  state.log.push({ id, type, message, actorId, time: new Date().toISOString(), ...structuredClone(details) })
+  state.log.push({ id, type, message, actorId, time: state.simulation ? null : new Date().toISOString(), ...(state.simulation ? details : structuredClone(details)) })
   if (state.log.length > 250) state.log.shift()
 }
 
 function queue(state, ...effects) {
-  state.effects.unshift(...effects.filter(Boolean))
+  const items = effects.filter(Boolean)
+  if (state.mode !== 'doubleTeams') {
+    state.effects.unshift(...items)
+    return
+  }
+  state.effects.unshift(...items.map(effect => effect.type === 'skillEvent' && effect.life === undefined
+    ? { ...effect, life: player(state, effect.playerId)?.life } : effect))
 }
 
 function cardLifecycle(state, entry, card, name) {
@@ -72,43 +79,54 @@ function removeCard(cards, id) {
   return index < 0 ? undefined : cards.splice(index, 1)[0]
 }
 
-function discard(state, card, { discarded = true, notify = true } = {}) {
+function restoreCardFace(card) {
+  if (!card.originalFace) return
+  Object.assign(card, card.originalFace)
+  delete card.originalFace
+}
+
+function discard(state, card, { discarded = true, notify = true, discardBatch, byId } = {}) {
   if (!card) return
+  restoreCardFace(card)
   const ownerId = card.lastOwnerId
   delete card.effectiveKind
   delete card.originId
+  delete card.redirectedBy
+  delete card.delayedUseId
+  delete card.quizTargetId
+  delete card.discipline
   delete card.exhausted
-  delete card.playableSide
-  delete card.aidFrom
   delete card.lastOwnerId
   const fromZone = card.fromZone
   delete card.fromZone
   const safeDiscard = card.safeDiscard
   delete card.safeDiscard
-  delete card.public
-  delete card.hidden
-  delete card.returnToHandAtTurnClose
-  delete card.pledgeTurn
+  clearSidePile(card)
   state.discard.push(card)
   if (ownerId && notify) {
     const entry = { type: 'skillEvent', playerId: ownerId, card: { ...card, fromZone, safeDiscard } }
     queue(state, { ...entry, name: 'cardEnteredDiscard' }, discarded ?
-      { ...entry, name: 'cardDiscarded', discardEntryEmitted: true } : null)
+      { ...entry, name: 'cardDiscarded', discardEntryEmitted: true, discardBatch, byId } : null)
   }
 }
 
-function takeTop(state, bottom = false) {
+function ensureDeck(state) {
   if (!state.deck.length && state.discard.length) {
     state.deck = shuffle(state, state.discard)
     state.discard = []
     log(state, 'deck', '牌堆耗尽，弃牌已重新洗入。')
   }
+}
+
+function takeTop(state, bottom = false) {
+  ensureDeck(state)
   return bottom ? state.deck.shift() : state.deck.pop()
 }
 
 function gainHandCards(state, target, ...cards) {
   const gained = cards.filter(Boolean)
   if (!target?.alive || !gained.length) return
+  for (const card of gained) clearSidePile(card)
   target.hand.push(...gained)
   if (state.turn.number > 0) {
     queue(state, { type: 'skillEvent', name: 'handGained', playerId: target.id,
@@ -157,11 +175,14 @@ function changeMaxHp(state, target, amount) {
 }
 
 function equipCards(entry, slot) {
-  return entry.equipment.filter((card) => !card.exhausted && card.slot === slot && !entry.disabledSlots.includes(slot))
+  return [
+    ...entry.equipment.filter(card => !card.exhausted && !entry.disabledSlots.includes(card.slot)),
+    ...entry.sideCards.filter(card => card.study && !card.exhausted),
+  ].filter(card => !slot || card.slot === slot)
 }
 
 function hasEquipment(entry, kind) {
-  return entry.equipment.some((card) => !card.exhausted && card.kind === kind && !entry.disabledSlots.includes(card.slot))
+  return equipCards(entry, cardDefinitions[kind]?.slot).some(card => card.kind === kind)
 }
 
 function removeZoneCard(state, entry, zone, id) {
@@ -200,6 +221,7 @@ function putEquipment(state, entry, card) {
     discard(state, card)
     return
   }
+  clearSidePile(card)
   const allowMultiple = modify('multipleEquipment', { state, player: entry, card, api }, false)
   const previous = entry.equipment.find((item) => item.slot === card.slot)
   if (previous && !allowMultiple) discard(state, removeZoneCard(state, entry, 'equipment', previous.id), { discarded: false })
@@ -242,7 +264,7 @@ function attackRange(state, entry) {
 }
 
 function attackLimit(state, entry, card) {
-  const limit = (hasEquipment(entry, 'repeater') ? 100 : 1) + (entry.flags.extraAttacks || 0)
+  const limit = (hasEquipment(entry, 'repeater') ? 100 : 1) + Number(entry.role === 'landlord') + (entry.flags.extraAttacks || 0)
   return modify('attackLimit', { state, player: entry, card, api }, limit)
 }
 
@@ -262,7 +284,43 @@ function damage(state, target, amount = 1, sourceId = null, details = {}) {
 }
 
 function pendingDamage(state, damageId) {
-  return state.effects.find((effect) => effect.damageId === damageId && ['damageReaction', 'dealDamage'].includes(effect.type))
+  return state.effects.find((effect) => effect.damageId === damageId && ['damageReaction', 'dealDamage', 'applyDamage'].includes(effect.type))
+}
+
+function useForcedCard(state, actor, target, source, action, reasonId) {
+  if (!actor?.alive || !target?.alive) return
+  const pending = { kind: 'attack', playerId: actor.id, sourceId: source?.id, targetId: target.id,
+    effect: { sourceId: source?.id, targetId: target.id }, noRecruit: true }
+  const context = { state, player: actor, target, pending, api }
+  const cardId = action.cardIds?.[0]
+  const zone = cardId && findZoneCard(actor, cardId)
+  const card = zone && actor[zone].find(card => card.id === cardId)
+  if (action.equipment === 'spear') {
+    const materials = action.cardIds.map(id => actor.hand.find(item => item.id === id))
+    if (materials.length !== 2 || materials.some(item => !item)) return
+    const card = spearFace(...materials)
+    const useId = virtualCard(state, actor, 'attack', [target.id], { card, skillId: reasonId, damageBonus: actor.flags.focus || 0 })
+    actor.flags.focus = 0
+    for (const item of materials) discard(state, removeZoneCard(state, actor, 'hand', item.id), { discarded: false })
+    return useId
+  }
+  if (action.virtualProvider) {
+    const provider = action.virtualProvider
+    const result = resolveSkill(context, provider)
+    if (!result) return
+    const declared = result.kind || result
+    const kind = isAttack(declared) ? declared : 'attack'
+    return virtualCard(state, actor, kind, [target.id], { card: result.card || card, skillId: reasonId })
+  }
+  if (!card) return
+  const kind = action.as || card.kind
+  const damageBonus = isAttack(kind) ? actor.flags.focus || 0 : 0
+  if (isAttack(kind)) actor.flags.focus = 0
+  const useId = virtualCard(state, actor, kind, [target.id], { card, skillId: reasonId,
+    damageBonus: damageBonus + Number(Boolean(card.aidFrom)), physicalCard: true })
+  removeZoneCard(state, actor, zone, cardId)
+  if (action.as && action.value.includes(':')) onConversion({ ...context, card, kind }, { ...action, skillId: action.value }, card)
+  return useId
 }
 
 function virtualAttack(state, source, target, { element, amount = 1, card, ignoreArmor = false, physicalCard = false } = {}) {
@@ -271,12 +329,18 @@ function virtualAttack(state, source, target, { element, amount = 1, card, ignor
   return virtualCard(state, source, kind, [target.id], { card, damageBonus: amount - 1, ignoreArmor, physicalCard })
 }
 
-function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0, ignoreArmor = false, physicalCard = false } = {}) {
+function virtualCard(state, source, kind, targetIds = [], { card, skillId, damageBonus = 0, ignoreArmor = false, physicalCard = false, materialize = false, quarrelOwnerId, retaliation, zombieBonus } = {}) {
   if (!source?.alive) return
+  const insert = materialize && !physicalCard && ['equipment', 'delayed'].includes(cardDefinitions[kind]?.type)
+  if (insert) {
+    card = makeCard(kind, 'virtual-' + ++state.createdCardCount, card?.suit ?? null, card?.rank ?? null)
+    physicalCard = true
+  }
   const effective = physicalCard ? card : card ? { ...card } : { kind, suit: null, rank: null }
   const useId = state.lastCardUseId = (state.lastCardUseId || 0) + 1
   queue(state, { type: 'virtualCardUse', virtual: true, physicalCard, card: effective, kind, targets: targetIds,
-    sourceId: source.id, damageBonus, converted: skillId || null, ignoreArmor, useId })
+    sourceId: source.id, damageBonus, converted: skillId || null, ignoreArmor, useId, quarrelOwnerId, retaliation, zombieBonus })
+  if (insert) cardLifecycle(state, source, card, 'cardCreated')
   return useId
 }
 
@@ -287,9 +351,9 @@ function flip(state, target) {
 }
 
 const api = {
-  player, living, inOrder, log, queue, cardLifecycle, random, discard, removeCard, removeZoneCard, findZoneCard, randomOwnedCard, takeOwnedCard, takeTop,
+  player, living, inOrder, log, queue, cardLifecycle, random, discard, restoreCardFace, removeCard, removeZoneCard, findZoneCard, randomOwnedCard, takeOwnedCard, takeTop,
   draw, gainHandCards, heal, changeMaxHp, judge, beginJudgment, ownedCount, distance, attackRange, attackLimit, handLimit, hasEquipment, equipCards,
-  putEquipment, loseHp, damage, pendingDamage, virtualAttack, virtualCard, flip, isRed, rankValue,
+  putEquipment, loseHp, damage, pendingDamage, useForcedCard, virtualAttack, virtualCard, flip, isRed, rankValue,
 }
 
 module.exports = { RuleError, requireRule, initialSeed, shuffle, api }

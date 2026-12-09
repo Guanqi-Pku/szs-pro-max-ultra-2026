@@ -1,5 +1,4 @@
-const { contextFor, responseActions } = require('./actions')
-const { onConversion } = require('./skills')
+const { forcedAttacks } = require('./actions')
 
 const ELEMENTS = [
   { value: 'normal', element: null, label: '普通' },
@@ -203,10 +202,8 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
       if (data.step === 'demand') {
         delete player.flags.schoolAttack
         const targets = api.inOrder(state, player.id).filter(target => inRange(context, player, target))
-        const options = targets.flatMap(target => responseActions(state, player, schoolDemand(player, principal, target))
-          .filter(action => action.type === 'respond' && action.cardId)
-          .map(action => ({ targetIds: [target.id], cardIds: [action.cardId],
-            as: action.as, value: action.skillId })))
+        const options = targets.flatMap(target => forcedAttacks(state, player, target, principal)
+          .map(action => ({ ...action, targetIds: [target.id] })))
         api.queue(state, offer(player, id, options, '铁腕治校：对攻击范围内的一人出杀，否则受到 1 点伤害。', {
           ...data, step: 'strike',
         }), skillEffect(player, id, {}, { ...data, step: 'fallback' }))
@@ -219,37 +216,21 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
         }
       } else {
         const target = api.player(state, action.targetIds[0])
-        const cardId = action.cardIds[0]
-        const zone = api.findZoneCard(player, cardId)
-        const card = player[zone]?.find(entry => entry.id === cardId)
-        if (!target?.alive || !card) return
-        player.flags.schoolAttack = true
-        const kind = action.as || card.kind
+        if (!target?.alive) return
         const reward = skillEffect(player, id, {}, { ...data, step: 'reward' })
         api.queue(state, reward)
-        reward.data.useId = api.virtualAttack(state, player, target, {
-          element: cardDefinitions[kind].element, amount: 1 + Number(Boolean(card.aidFrom)), card, physicalCard: true,
-        })
-        takeCard(context, player, cardId)
-        if (action.as) {
-          const pending = schoolDemand(player, principal, target)
-          onConversion(contextFor(state, player, { card, kind, pending }), { ...action, skillId: action.value }, card)
-        }
+        reward.data.useId = api.useForcedCard(state, player, target, principal, action, id)
+        if (reward.data.useId) player.flags.schoolAttack = true
       }
     },
   })
-
-  function schoolDemand(player, principal, target) {
-    return { kind: 'attack', playerId: player.id, sourceId: principal.id, targetId: target.id,
-      effect: { sourceId: principal.id, targetId: target.id }, noRecruit: true }
-  }
 
   function contraband(state, api) {
     return {
       id: 'contraband-' + ++state.createdCardCount,
       kind: 'contraband',
       name: '赃物',
-      type: 'basic',
+      type: 'token',
       suit: TOKEN_SUITS[api.random(state, TOKEN_SUITS.length)],
       rank: TOKEN_RANKS[api.random(state, TOKEN_RANKS.length)],
       description: '可以弃置。进入弃牌堆时，要么弃同色牌，要么接受代价。',
@@ -280,11 +261,10 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
       const { api, state, player, data } = context
       if (!data.step) {
         const target = api.player(state, action.targetIds[0])
-        for (let index = 0; index < data.amount; index++) {
-          const card = contraband(state, api)
-          target.hand.push(card)
-          api.cardLifecycle(state, target, card, 'cardCreated')
-        }
+        if (!target?.alive) return
+        const cards = Array.from({ length: data.amount }, () => contraband(state, api))
+        api.gainHandCards(state, target, ...cards)
+        for (const card of cards) api.cardLifecycle(state, target, card, 'cardCreated')
         return
       }
       const id = action.skillId
@@ -350,7 +330,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
       return [
         ...api.living(state).map(target => ({ targetIds: [target.id], value: 'link' })),
         ...singleCards(ownedCards(player), 'extract'),
-        ...api.living(state).flatMap(owner => removed(owner).map(card => ({
+        ...state.players.flatMap(owner => removed(owner).map(card => ({
           targetIds: [owner.id], cardIds: [card.id], value: 'return',
         }))),
       ]
@@ -370,7 +350,10 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
       if (action.value === 'extract') {
         const card = takeCard(context, player, action.cardIds[0])
         if (card) {
+          delete card.effectiveKind
+          delete card.originId
           card.physicallyRemoved = true
+          card.sidePileOrigin = 'Phys'
           player.sideCards.push(card)
           api.cardLifecycle(state, player, card, 'cardRemoved')
         }
@@ -379,6 +362,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
         const card = takeCard(context, api.player(state, action.targetIds[0]), action.cardIds[0])
         if (card) {
           delete card.physicallyRemoved
+          delete card.sidePileOrigin
           state.deck.push(card)
           api.cardLifecycle(state, player, card, 'cardCreated')
         }
@@ -398,7 +382,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
         if ((!outgoing && !incoming) || (outgoing && !player.hand.length) || (incoming && !removed(player).length)) return null
         const options = ELEMENTS.filter(option => option.element !== (element || null))
           .map(({ value }) => ({ value }))
-        return offer(player, id, options, 'Bio：交换你的手牌与移除区，改变此次伤害的属性。', {
+        return offer(player, id, options, 'Bio：造成伤害时可移出全部手牌；受到伤害时可取回所有移除牌。然后改变伤害属性。', {
           outgoing, damageId: effect.damageId,
         })
       },
@@ -412,6 +396,7 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
         for (const entry of [...player.hand]) {
           const card = takeCard(context, player, entry.id)
           card.physicallyRemoved = true
+          card.sidePileOrigin = 'Bio'
           player.sideCards.push(card)
           api.cardLifecycle(state, player, card, 'cardRemoved')
         }
@@ -420,9 +405,10 @@ module.exports = ({ register, offer, skillEffect, ownedCards, takeCard, unusedIn
         for (const card of cards) {
           takeCard(context, player, card.id)
           delete card.physicallyRemoved
-          player.hand.push(card)
+          delete card.sidePileOrigin
           api.cardLifecycle(state, player, card, 'cardCreated')
         }
+        api.gainHandCards(state, player, ...cards)
       }
     },
   })

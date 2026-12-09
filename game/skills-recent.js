@@ -1,3 +1,5 @@
+const { grantSkills, FOUR_EXPERTS } = require('./skills')
+const { arrangeDeckOffer } = require('./deck-arrangement')
 const { SUITS, cardDefinitions, isAttack, isRed, rankValue } = require('./cards')
 
 module.exports = ({ register, offer, skillEffect }) => {
@@ -42,13 +44,13 @@ module.exports = ({ register, offer, skillEffect }) => {
         skillEffect(c.player, id, { value: 'store' }, { amount: 1 }) : null,
       hpLost: (c, id) => enduring(c) ?
         skillEffect(c.player, id, { value: 'store' }, { amount: c.amount }) : null,
-      dying: (c, id) => !c.player.flags.awoken ? skillEffect(c.player, id, { value: 'awake' },
-        { amount: enduring(c) ? c.amount : 0 }) : null,
+      dying: (c, id) => !c.player.flags.awoken ? skillEffect(c.player, id, { value: 'awake' }) : null,
     },
     hooks: { handLimit: (c, n) => c.player.flags.awoken && c.state.turn.attacks === 0 ? Math.max(n, c.player.hand.length) : n },
     resolve(c, a) {
       if (a.value === 'awake') {
-        storeEndurance(c, c.data.amount)
+        // 兼容旧版已排队的觉醒。新结算在 hpLost 时已经放入藏牌。
+        if (c.data.amount) storeEndurance(c, c.data.amount)
         c.player.flags.awoken = true
         c.player.disabledSkills.push('hero_056:蛰伏')
         c.api.changeMaxHp(c.state, c.player, -1)
@@ -200,23 +202,75 @@ module.exports = ({ register, offer, skillEffect }) => {
       }
     },
   })
+  function zombieCost(c, id) {
+    const responding = Boolean(c.pending)
+    if (c.effect?.zombieBonus) return null
+    const effect = responding ? c.state.effects.find(item => item.type === 'assistedResponse' && item.pending.playerId === c.player.id) : c.effect
+    if (!effect) return null
+    const payment = [...c.player.hand, ...stack(c, 'dancer')]
+    if (!payment.length) {
+      effect.canceled = true
+      return null
+    }
+    const ticket = c.state.lastZombieTicket = (c.state.lastZombieTicket || 0) + 1
+    effect.zombieTicket = ticket
+    const options = payment.map(card => ({ value: 'pay', cardIds: [card.id] }))
+    const data = { ticket, suit: c.card?.suit, kind: c.kind, responding }
+    return offer(c.player, id, options, '僵尸：选择一张其他手牌或舞伴作为费用。', {
+      ...data, onPass: skillEffect(c.player, id, options[0], data),
+    })
+  }
+
   register(58, '僵尸', {
     kind: 'passive',
-    note: '出牌、应答须支付另一张牌，优先消耗同花色舞伴并自动补一张手牌。',
+    note: '费用自行选择。同花色舞伴可补入手牌或舞伴区，或让同一次用牌再生效一次。重复的虚拟牌免支付本技能。',
     hooks: {
       canPlay: (c, n) => n && c.player.hand.length + stack(c, 'dancer').length >= 2,
       canRespond: (c, n) => n && c.player.hand.length + stack(c, 'dancer').length >= 2,
     },
-    events: {
-      cardUsed: (c, id) => skillEffect(c.player, id, {}, { suit: c.card.suit }),
-      cardResponded: (c, id) => skillEffect(c.player, id, {}, { suit: c.card.suit }),
-    },
-    resolve(c) {
-      const dancers = stack(c, 'dancer')
-      const same = dancers.find((card) => card.suit === c.data.suit)
-      const card = same || dancers[0] || c.player.hand[0]
-      if (card) discard(c, take(c, card.id))
-      if (same) c.api.draw(c.state, c.player, 1)
+    events: { cardUsed: zombieCost, cardResponded: zombieCost },
+    resolve(c, a) {
+      const { api, state, player, data } = c
+      const id = a.skillId
+      if (!data?.ticket) {
+        const legacy = [...stack(c, 'dancer'), ...player.hand].find(card => card.suit === data?.suit) || player.hand[0]
+        if (legacy) discard(c, take(c, legacy.id))
+        return
+      }
+      const effect = state.effects.find(effect => effect.zombieTicket === data.ticket)
+      if (a.value === 'repeat') {
+        if (effect?.pending) effect.pending.required = Math.max(1, effect.pending.required - 1)
+        else if (effect?.type === 'cardPlay' && ['basic', 'trick'].includes(cardDefinitions[effect.kind]?.type)) {
+          const repeated = skillEffect(player, id, { value: 'copy' }, { kind: effect.kind, card: effect.card, targets: effect.targets, ticket: data.ticket })
+          state.effects.splice(state.effects.indexOf(effect) + 1, 0, repeated)
+        }
+        return
+      }
+      if (a.value === 'copy') {
+        api.virtualCard(state, player, data.kind, data.targets, { card: data.card, zombieBonus: true })
+        return
+      }
+      if (a.value === 'hand' || a.value === 'dancer') {
+        if (a.value === 'hand') api.draw(state, player, 1)
+        else {
+          const card = api.takeTop(state)
+          if (card) player.sideCards.push({ ...card, dancer: true })
+        }
+        return
+      }
+      if (!effect) return
+      const card = player.hand.find(card => card.id === a.cardIds[0]) || stack(c, 'dancer').find(card => card.id === a.cardIds[0])
+      if (!card) { effect.canceled = true; return }
+      const same = card.dancer && data.suit && card.suit === data.suit
+      discard(c, take(c, card.id))
+      if (!same) return
+      const options = [{ value: 'hand', label: '摸入手牌' }, { value: 'dancer', label: '补入舞伴区' }]
+      if (effect.pending?.required > 1 || effect.type === 'cardPlay' && ['basic', 'trick'].includes(cardDefinitions[effect.kind]?.type)) {
+        options.push({ value: 'repeat', label: '再使用或打出一次同名牌' })
+      }
+      api.queue(state, offer(player, id, options, '僵尸：同花色舞伴的奖励。', {
+        ...data, onPass: skillEffect(player, id, options[0], data),
+      }))
     },
   })
   register(59, '出题', {
@@ -244,7 +298,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         return c.effect?.useId && c.player.flags.popQuiz?.[c.target.id] === c.effect.useId ? n + 1 : n
       },
     },
-    note: '突袭与逐目标结算的非延时计策会触发亮牌、禁响应和加伤。',
+    note: '杀、锦囊以及有花色的虚拟牌在指定其他目标时检查出题。延时锦囊首次入区时登记其目标。',
     resolve(c, a) {
       if (a.value === 'failed') {
         const quiz = c.player.flags.popQuiz ||= {}
@@ -303,7 +357,7 @@ module.exports = ({ register, offer, skillEffect }) => {
   })
   register(60, '踢球', {
     kind: 'active',
-    note: '牺牲体力上限可应答或主动使用基本牌和非延时计策；延时计策需手动裁定。',
+    note: '牺牲体力上限可使用非装备牌。无素材的延时锦囊无花色、无点数，印制独立实体进入判定区。',
     responses: (c) => c.player.flags.fit && !c.player.flags.kick && c.player.maxHp > 1 ? [{}] : [],
     actions(c, id) {
       if (!c.player.flags.fit) return []
@@ -311,7 +365,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         c.player.hand.slice(i + 1).map((second) => ({ cardIds: [card.id, second.id] })))
       if (c.player.maxHp <= 1) return []
       const { targetSets } = require('./actions')
-      return Object.values(cardDefinitions).filter((definition) => ['basic', 'trick'].includes(definition.type))
+      return Object.values(cardDefinitions).filter(definition => definition.type !== 'equipment')
         .flatMap(({ kind }) => targetSets(c.state, c.player, { kind, suit: null, rank: null }, kind, id)
           .filter((targets) => kind !== 'link' || targets.length)
           .map((targetIds) => ({ value: kind, targetIds })))
@@ -337,7 +391,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         c.state.turn.plays++
         c.api.log(c.state, 'skill', `${c.player.name}因踢球视为使用了${cardDefinitions[kind].name}。`, c.player.id,
           { kind, targetIds: a.targetIds })
-        c.api.virtualCard(c.state, c.player, kind, a.targetIds, { card, skillId: a.skillId, damageBonus })
+        c.api.virtualCard(c.state, c.player, kind, a.targetIds, { card, skillId: a.skillId, damageBonus, materialize: true })
         return
       }
       for (const id of a.cardIds) discard(c, take(c, id))
@@ -348,7 +402,7 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(60, '围攻', {
     kind: 'reactive',
     events: {
-      afterDealtDamage: (c, id) => c.player.flags.fit && c.target !== c.player && c.target.hp > 0 ?
+      afterDealtDamage: (c, id) => c.player.flags.fit && c.target !== c.player && c.target.alive ?
         offer(c.target, id, [{ value: 'protect' }, { value: 'punish' }], '选择让进攻者增加体力上限，或令他失去体力。', { targetId: c.player.id }) : null,
     },
     globalEvents: {
@@ -413,12 +467,29 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'reactive',
     events: { handLost: brilliant, handGained: brilliant },
     resolve(c, a) {
-      if (c.player.hand.length !== c.data.handCount) return
+      if (a.value === 'redPick' || a.value === 'redHand') {
+        const peer = target(c, a)
+        if (!peer?.alive) return
+        const zone = a.value === 'redHand' ? 'hand' : c.api.findZoneCard(peer, a.cardIds[0])
+        const card = zone === 'hand' ? c.api.takeOwnedCard(c.state, peer, ['hand']) :
+          ['equipment', 'judgment'].includes(zone) ? c.api.removeZoneCard(c.state, peer, zone, a.cardIds[0]) : null
+        discard(c, card)
+        return
+      }
+      if (c.player.hand.length !== c.data.handCount || !c.player.hand.some(card => card.id === a.cardIds[0])) return false
       const p = target(c, a)
       const card = take(c, a.cardIds[0])
       if (card && p) {
         c.api.log(c.state, 'reveal', `${c.player.name}展示了手牌。`, c.player.id, { cards: [card, ...c.player.hand] })
-        if (isRed(card)) discard(c, c.api.takeOwnedCard(c.state, p))
+        if (isRed(card)) {
+          const cards = [...p.equipment, ...p.judgment]
+          const options = cards.map(card => ({ cardIds: [card.id], value: 'redPick' }))
+          if (p.hand.length) options.push({ value: 'redHand' })
+          const data = { targetId: p.id }
+          if (options.length) c.api.queue(c.state, offer(c.player, a.skillId, options, '杰青：选择从其哪个区域弃牌。', {
+            ...data, cards, onPass: skillEffect(c.player, a.skillId, options[0], data),
+          }))
+        }
         else c.api.damage(c.state, p, 1, c.player.id)
       }
       discard(c, card)
@@ -432,16 +503,31 @@ module.exports = ({ register, offer, skillEffect }) => {
         const originPlayerId = c.originTurnPlayerId || c.state.turn.playerId
         if (c.subject === c.player || !c.subject.hand.length || (originPhase === 'draw' && originPlayerId === c.subject.id) ||
           c.player.flags.interference?.[c.subject.id] === c.state.turn.round) return null
-        return offer(c.player, id, [{ value: 'take' }, ...people(c, (p) => p !== c.subject)], '获得其一张牌，可交给另一名角色。',
-          { fromId: c.subject.id })
+        const cards = [...c.subject.equipment, ...c.subject.judgment]
+        const options = [{ value: 'hand' }, ...cards.map(card => ({ value: 'pick', cardIds: [card.id] }))]
+        return offer(c.player, id, options, '干扰：可获得其区域内一张牌。', { fromId: c.subject.id, cards })
       },
     },
     resolve(c, a) {
+      if (a.value === 'give') {
+        const to = target(c, a)
+        if (to?.alive) give(c, to, c.api.removeZoneCard(c.state, c.player, 'hand', a.cardIds[0]))
+        return
+      }
       const from = c.api.player(c.state, c.data.fromId)
-      const to = target(c, a) || c.player
+      if (!from?.alive) return
       const used = c.player.flags.interference ||= {}
+      if (used[from.id] === c.state.turn.round) return
+      const zone = a.value === 'pick' ? c.api.findZoneCard(from, a.cardIds[0]) : 'hand'
+      const card = zone === 'hand' ? c.api.takeOwnedCard(c.state, from, ['hand']) :
+        ['equipment', 'judgment'].includes(zone) ? c.api.removeZoneCard(c.state, from, zone, a.cardIds[0]) : null
+      if (!card) return
       used[from.id] = c.state.turn.round
-      give(c, to, c.api.takeOwnedCard(c.state, from, ['hand']))
+      delete card.originId
+      delete card.effectiveKind
+      give(c, c.player, card)
+      c.api.queue(c.state, offer(c.player, a.skillId, people(c).map(option => ({ ...option, value: 'give', cardIds: [card.id] })),
+        '干扰：可以把刚取得的牌交给另一名角色。'))
     },
   })
   function activeTraining(c) {
@@ -517,7 +603,7 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'passive',
     events: {
       setup: (c, id) => skillEffect(c.player, id, { value: 'grow' }),
-      prepare: (c, id) => skillEffect(c.player, id, { value: 'grow' }),
+      turnStart: (c, id) => skillEffect(c.player, id, { value: 'grow' }),
       handLost(c, id) {
         if (c.player.hand.length) return null
         const play = c.state.effects.find((effect) => effect.type === 'cardPlay' &&
@@ -548,11 +634,11 @@ module.exports = ({ register, offer, skillEffect }) => {
       if (!card) return
       c.api.log(c.state, 'reveal', `${c.player.name}为生发翻开${card.name} ${card.rank}。`, c.player.id, { card })
       const count = rankValue(card)
-      discard(c, card)
       for (let i = 0; i < count; i++) {
         const next = c.api.takeTop(c.state)
         if (next) c.player.sideCards.push({ ...next, hair: true })
       }
+      discard(c, card)
       updateHair(c)
     },
   })
@@ -702,14 +788,19 @@ module.exports = ({ register, offer, skillEffect }) => {
     },
     hooks: { handLimit: (c, n) => c.player.flags.courtesyLimit === c.state.turn.number ? c.player.maxHp : n },
     resolve(c, a) {
+      if (a.value === 'recover') {
+        give(c, c.player, c.api.removeCard(c.state.discard, a.cardIds[0]))
+        return
+      }
       const card = take(c, a.cardIds[0])
       const peer = target(c, a)
       if (!card || !peer?.alive) return
       discard(c, card)
       c.state.turn.skipPlay = true
       c.state.turn.extraTurnId = peer.id
-      const chosen = c.state.discard.find((item) => item.type === 'basic' && item.suit !== card.suit)
-      if (chosen) give(c, c.player, c.api.removeCard(c.state.discard, chosen.id))
+      const cards = c.state.discard.filter(item => item.type === 'basic' && item.suit !== card.suit)
+      c.api.queue(c.state, offer(c.player, a.skillId, cards.map(item => ({ value: 'recover', cardIds: [item.id] })),
+        '礼贤：可以从弃牌堆获得一张不同花色的基本牌。', { cards }))
       if (peer.role === 'lord' || peer.markers.lord) {
         c.api.draw(c.state, c.player, 1)
         c.player.flags.courtesyLimit = c.state.turn.number
@@ -724,7 +815,11 @@ module.exports = ({ register, offer, skillEffect }) => {
     },
     resolve(c, a) {
       const card = c.api.removeCard(c.state.discard, a.cardIds[0])
-      if (card) c.api.putEquipment(c.state, c.player, card)
+      if (!card) return
+      c.api.putEquipment(c.state, c.player, card)
+      const cards = c.data.cards.filter(item => item.id !== card.id && item.type === 'equipment' &&
+        !c.player.disabledSlots.includes(item.slot) && c.state.discard.some(discard => discard.id === item.id))
+      c.api.queue(c.state, offer(c.player, a.skillId, cards.map(item => ({ cardIds: [item.id] })), '书记：可继续装备刚弃置的装备牌。', { cards }))
     },
   })
   register(65, '禅让', {
@@ -765,7 +860,7 @@ module.exports = ({ register, offer, skillEffect }) => {
         const reserve = stack(c, 'authority')
         if (n <= 0 || reserve.length < n) return n
         for (const card of reserve.slice(0, n)) discard(c, take(c, card.id))
-        c.api.queue(c.state, { type: 'skillEvent', name: 'authoritySpent', playerId: c.player.id })
+        c.api.queue(c.state, { type: 'skillEvent', name: 'authoritySpent', playerId: c.player.id, amount: n })
         return 0
       },
     },
@@ -796,24 +891,54 @@ module.exports = ({ register, offer, skillEffect }) => {
   register(66, '校长', {
     kind: 'reactive',
     events: {
-      authoritySpent: headmasterOffer,
-      afterDamage: headmasterOffer,
+      authoritySpent: (c, id) => Array.from({ length: c.amount || 1 }, () => headmasterOffer(c, id)).filter(Boolean),
+      afterDamage: (c, id) => Array.from({ length: c.amount || 1 }, () => headmasterOffer(c, id)).filter(Boolean),
     },
     resolve(c, a) {
+      const { api, state, player, data } = c
+      if (a.value === 'equip') {
+        const card = api.removeZoneCard(state, player, 'hand', a.cardIds[0])
+        if (card) api.putEquipment(state, player, card)
+        api.queue(state, headmasterEquipment(c, a.skillId))
+        return
+      }
+      if (a.value === 'donate') {
+        const owner = api.player(state, data.ownerId)
+        const card = owner?.alive && api.removeZoneCard(state, player, 'equipment', a.cardIds[0])
+        if (card) owner.sideCards.push({ ...card, authority: true, public: true })
+        return
+      }
+      if (a.value === 'asked') {
+        const options = [{ value: 'extra', label: '再摸一张牌' }, { value: 'readyEquip', label: '直接选择装备' }]
+        api.queue(state, offer(player, a.skillId, options, '校长：可额外摸一张，再选择要使用的装备。', {
+          onPass: skillEffect(player, a.skillId, { value: 'readyEquip' }),
+        }))
+        return
+      }
+      if (a.value === 'extra') {
+        api.queue(state, skillEffect(player, a.skillId, { value: 'readyEquip' }))
+        api.draw(state, player, 1)
+        return
+      }
+      if (a.value === 'readyEquip') {
+        api.queue(state, headmasterEquipment(c, a.skillId))
+        return
+      }
       const peer = target(c, a)
       if (!peer?.alive) return
-      const smaller = c.api.living(c.state).some((p) => p.equipment.length > peer.equipment.length)
-      c.api.draw(c.state, peer, smaller ? 2 : 1)
-      if (smaller) {
-        const item = peer.hand.find((card) => card.type === 'equipment' && !peer.disabledSlots.includes(card.slot))
-        if (item) c.api.putEquipment(c.state, peer, c.api.removeZoneCard(c.state, peer, 'hand', item.id))
-      } else {
-        const item = peer.equipment[0]
-        if (item) c.player.sideCards.push({ ...c.api.removeZoneCard(c.state, peer, 'equipment', item.id), authority: true, public: true })
-      }
+      const smaller = api.living(state).some(p => p.equipment.length > peer.equipment.length)
+      if (smaller) api.queue(state, skillEffect(peer, a.skillId, { value: 'asked' }))
+      else api.queue(state, offer(peer, a.skillId, peer.equipment.map(card => ({ value: 'donate', cardIds: [card.id] })),
+        '校长：可将装备区的一张牌交作「权」。', { ownerId: player.id }))
+      api.draw(state, peer, 1)
     },
-    note: '目标获得装备或上交第一张可用器材，自动选择。',
   })
+  function headmasterEquipment(c, id) {
+    const options = c.player.hand.filter(card => card.type === 'equipment' && !c.player.disabledSlots.includes(card.slot))
+      .map(card => ({ value: 'equip', cardIds: [card.id] }))
+    return offer(c.player, id, options, '校长：可依次装备任意张手牌中的装备。')
+  }
+
   function headmasterOffer(c, id) {
     return c.player.role === 'lord' || c.player.markers.lord ? offer(c.player, id, people(c), '令一名其他角色摸牌并处理器材。') : null
   }
@@ -825,11 +950,16 @@ module.exports = ({ register, offer, skillEffect }) => {
       return c.player.linked ? [] : ranks.flatMap((kind) => SUITS.flatMap((suit) =>
         targetSets(c.state, c.player, { kind, suit, rank: '' }, kind).map((targetIds) => ({ targetIds, value: `${kind}.${suit}` }))))
     },
-    responses: (c) => c.player.linked ? (['dodge', 'counter'].includes(c.pending.kind) ? [{}] : []) :
-      (c.pending.kind === 'attack' ? [{}] : []),
+    responses: c => c.player.linked ? (['dodge', 'counter'].includes(c.pending.kind) ? [{}] : []) :
+      c.pending.kind === 'attack' ? ['attack', 'fireAttack', 'thunderAttack'].flatMap(kind =>
+        SUITS.map(suit => ({ value: kind + '.' + suit }))) : [],
     resolve(c, a) {
       c.player.linked = !c.player.linked
-      if (c.pending) return true
+      if (c.pending) {
+        if (!a.value) return true
+        const [kind, suit] = a.value.split('.')
+        return { kind, card: { kind, suit, rank: null } }
+      }
       c.state.turn.attacks++
       c.state.turn.plays++
       const [kind, suit] = a.value.split('.')
@@ -863,22 +993,26 @@ module.exports = ({ register, offer, skillEffect }) => {
       c.state.deck.push(card)
     },
   })
-  const experts = ['hero_008:绝顶', 'hero_034:极限', 'hero_061:杰青', 'hero_005:收大小本']
+  const experts = FOUR_EXPERTS
   register(68, '四杰', {
     kind: 'passive',
     events: { prepare: (c, id) => skillEffect(c.player, id) },
     resolve(c) {
-      c.player.extraSkills = c.player.extraSkills.filter((id) => !experts.includes(id))
       const candidates = [...experts]
+      const chosen = []
       const count = Math.min(4, Math.max(1, c.player.maxHp - c.player.hp))
-      for (let i = 0; i < count; i++) c.player.extraSkills.push(candidates.splice(c.api.random(c.state, candidates.length), 1)[0])
-      const context = { ...c, data: {} }
-      // A newly granted preparation skill takes effect during this same start phase.
-      if (c.player.extraSkills.includes(experts[0])) {
-        const cards = c.state.deck.slice(-(c.api.living(c.state).length >= 4 ? 5 : 3)).reverse()
-        c.api.queue(c.state, offer(c.player, experts[0], cards.map((card) => ({ cardIds: [card.id] })), '绝顶：决定下一张牌。', { cards }))
+      for (let i = 0; i < count; i++) chosen.push(candidates.splice(c.api.random(c.state, candidates.length), 1)[0])
+      const alreadyHadObservation = c.player.extraSkills.includes(experts[0])
+      grantSkills(c, 'fourExperts', chosen)
+      if (alreadyHadObservation && !c.player.extraSkills.includes(experts[0])) {
+        c.state.effects = c.state.effects.filter(effect => effect.type !== 'skillOffer' ||
+          effect.playerId !== c.player.id || effect.skillId !== experts[0])
       }
-      return context.player.extraSkills.length
+      // The prepare event has already been collected. Offer only a newly acquired 绝顶 here.
+      if (chosen.includes(experts[0]) && !alreadyHadObservation) {
+        c.api.queue(c.state, arrangeDeckOffer(c.state, c.player, experts[0], c.api.living(c.state).length >= 4 ? 5 : 3))
+      }
+      return chosen.length
     },
   })
   register(68, '教务', {

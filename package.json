@@ -8,6 +8,7 @@
     "play": "node scripts/launch.js",
     "play:public": "node scripts/launch.js --public",
     "test": "node --test",
+    "study": "node scripts/strength-study.js",
     "test:stress": "node scripts/stress.js"
   },
   "engines": {

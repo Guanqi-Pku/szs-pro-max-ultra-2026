@@ -1,0 +1,2554 @@
+{
+  "version": 2,
+  "state": 144,
+  "action": 136,
+  "candidates": 10,
+  "floats": 1532,
+  "started": "2026-12-07T17:24:04.278Z",
+  "elapsed": 305.3,
+  "series": "ai-final-field",
+  "key": 8567261,
+  "workers": 6,
+  "cap": 2300,
+  "variedPacks": true,
+  "wide": true,
+  "settings": [
+    {
+      "label": "deployment-field",
+      "profiles": {
+        "duel": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.32,
+          "margin": 0.36
+        },
+        "identity": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.43,
+          "margin": 0.64
+        },
+        "teams": {
+          "file": "tree-v2-cf.json",
+          "weight": 0.32,
+          "margin": 0.36
+        },
+        "free": {
+          "file": "tree-v2-rl.json",
+          "weight": 0.36,
+          "margin": 0.65
+        },
+        "landlord": {
+          "file": "tree-v2-rl.json",
+          "weight": 0.36,
+          "margin": 0.65
+        }
+      },
+      "weight": 0,
+      "margin": 0,
+      "model": null
+    }
+  ],
+  "variants": {
+    "deployment-field": {
+      "duel": {
+        "pairs": 3200,
+        "complete": 3195,
+        "neural": 1597,
+        "baseline": 1598,
+        "diff": -1,
+        "sq": 45,
+        "changed": 807,
+        "decisions": 235575,
+        "actions": 563357,
+        "failures": 7,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 7
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 3194,
+            "baseline": 3196,
+            "neuralSeats": 6390,
+            "baselineSeats": 6390
+          }
+        },
+        "byHero": {
+          "hero_001": {
+            "neural": 47,
+            "baseline": 46,
+            "neuralSeats": 91,
+            "baselineSeats": 91
+          },
+          "hero_033": {
+            "neural": 21,
+            "baseline": 22,
+            "neuralSeats": 78,
+            "baselineSeats": 78
+          },
+          "hero_007": {
+            "neural": 70,
+            "baseline": 70,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_065": {
+            "neural": 17,
+            "baseline": 14,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_013": {
+            "neural": 58,
+            "baseline": 58,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_015": {
+            "neural": 35,
+            "baseline": 36,
+            "neuralSeats": 86,
+            "baselineSeats": 86
+          },
+          "hero_019": {
+            "neural": 44,
+            "baseline": 43,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_014": {
+            "neural": 49,
+            "baseline": 49,
+            "neuralSeats": 89,
+            "baselineSeats": 89
+          },
+          "hero_025": {
+            "neural": 18,
+            "baseline": 18,
+            "neuralSeats": 78,
+            "baselineSeats": 78
+          },
+          "hero_060": {
+            "neural": 68,
+            "baseline": 68,
+            "neuralSeats": 87,
+            "baselineSeats": 87
+          },
+          "hero_031": {
+            "neural": 4,
+            "baseline": 2,
+            "neuralSeats": 80,
+            "baselineSeats": 80
+          },
+          "hero_070": {
+            "neural": 60,
+            "baseline": 60,
+            "neuralSeats": 90,
+            "baselineSeats": 90
+          },
+          "hero_037": {
+            "neural": 41,
+            "baseline": 41,
+            "neuralSeats": 80,
+            "baselineSeats": 80
+          },
+          "hero_043": {
+            "neural": 60,
+            "baseline": 60,
+            "neuralSeats": 89,
+            "baselineSeats": 89
+          },
+          "hero_038": {
+            "neural": 50,
+            "baseline": 47,
+            "neuralSeats": 86,
+            "baselineSeats": 86
+          },
+          "hero_049": {
+            "neural": 33,
+            "baseline": 32,
+            "neuralSeats": 73,
+            "baselineSeats": 73
+          },
+          "hero_055": {
+            "neural": 52,
+            "baseline": 52,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_003": {
+            "neural": 65,
+            "baseline": 65,
+            "neuralSeats": 85,
+            "baselineSeats": 85
+          },
+          "hero_061": {
+            "neural": 41,
+            "baseline": 41,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_012": {
+            "neural": 72,
+            "baseline": 73,
+            "neuralSeats": 90,
+            "baselineSeats": 90
+          },
+          "hero_067": {
+            "neural": 66,
+            "baseline": 66,
+            "neuralSeats": 84,
+            "baselineSeats": 84
+          },
+          "hero_073": {
+            "neural": 22,
+            "baseline": 21,
+            "neuralSeats": 79,
+            "baselineSeats": 79
+          },
+          "hero_074": {
+            "neural": 17,
+            "baseline": 18,
+            "neuralSeats": 86,
+            "baselineSeats": 86
+          },
+          "hero_002": {
+            "neural": 55,
+            "baseline": 58,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_008": {
+            "neural": 31,
+            "baseline": 29,
+            "neuralSeats": 86,
+            "baselineSeats": 86
+          },
+          "hero_042": {
+            "neural": 66,
+            "baseline": 65,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_020": {
+            "neural": 35,
+            "baseline": 35,
+            "neuralSeats": 92,
+            "baselineSeats": 92
+          },
+          "hero_018": {
+            "neural": 62,
+            "baseline": 63,
+            "neuralSeats": 91,
+            "baselineSeats": 91
+          },
+          "hero_026": {
+            "neural": 17,
+            "baseline": 19,
+            "neuralSeats": 88,
+            "baselineSeats": 88
+          },
+          "hero_032": {
+            "neural": 41,
+            "baseline": 41,
+            "neuralSeats": 79,
+            "baselineSeats": 79
+          },
+          "hero_057": {
+            "neural": 12,
+            "baseline": 14,
+            "neuralSeats": 80,
+            "baselineSeats": 80
+          },
+          "hero_044": {
+            "neural": 70,
+            "baseline": 69,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_052": {
+            "neural": 29,
+            "baseline": 28,
+            "neuralSeats": 91,
+            "baselineSeats": 91
+          },
+          "hero_050": {
+            "neural": 57,
+            "baseline": 56,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_023": {
+            "neural": 35,
+            "baseline": 35,
+            "neuralSeats": 84,
+            "baselineSeats": 84
+          },
+          "hero_056": {
+            "neural": 24,
+            "baseline": 26,
+            "neuralSeats": 89,
+            "baselineSeats": 89
+          },
+          "hero_062": {
+            "neural": 35,
+            "baseline": 35,
+            "neuralSeats": 76,
+            "baselineSeats": 76
+          },
+          "hero_024": {
+            "neural": 34,
+            "baseline": 38,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_068": {
+            "neural": 56,
+            "baseline": 57,
+            "neuralSeats": 85,
+            "baselineSeats": 85
+          },
+          "hero_009": {
+            "neural": 35,
+            "baseline": 36,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_054": {
+            "neural": 45,
+            "baseline": 45,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_039": {
+            "neural": 71,
+            "baseline": 72,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_021": {
+            "neural": 34,
+            "baseline": 34,
+            "neuralSeats": 72,
+            "baselineSeats": 72
+          },
+          "hero_027": {
+            "neural": 58,
+            "baseline": 57,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_069": {
+            "neural": 30,
+            "baseline": 30,
+            "neuralSeats": 78,
+            "baselineSeats": 78
+          },
+          "hero_059": {
+            "neural": 42,
+            "baseline": 41,
+            "neuralSeats": 85,
+            "baselineSeats": 85
+          },
+          "hero_045": {
+            "neural": 9,
+            "baseline": 9,
+            "neuralSeats": 85,
+            "baselineSeats": 85
+          },
+          "hero_051": {
+            "neural": 42,
+            "baseline": 42,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_064": {
+            "neural": 22,
+            "baseline": 22,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_016": {
+            "neural": 35,
+            "baseline": 34,
+            "neuralSeats": 80,
+            "baselineSeats": 80
+          },
+          "hero_063": {
+            "neural": 31,
+            "baseline": 33,
+            "neuralSeats": 76,
+            "baselineSeats": 76
+          },
+          "hero_011": {
+            "neural": 41,
+            "baseline": 40,
+            "neuralSeats": 75,
+            "baselineSeats": 75
+          },
+          "hero_075": {
+            "neural": 28,
+            "baseline": 28,
+            "neuralSeats": 75,
+            "baselineSeats": 75
+          },
+          "hero_004": {
+            "neural": 43,
+            "baseline": 43,
+            "neuralSeats": 94,
+            "baselineSeats": 94
+          },
+          "hero_022": {
+            "neural": 30,
+            "baseline": 28,
+            "neuralSeats": 77,
+            "baselineSeats": 77
+          },
+          "hero_010": {
+            "neural": 24,
+            "baseline": 22,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_028": {
+            "neural": 23,
+            "baseline": 23,
+            "neuralSeats": 88,
+            "baselineSeats": 88
+          },
+          "hero_034": {
+            "neural": 81,
+            "baseline": 80,
+            "neuralSeats": 96,
+            "baselineSeats": 96
+          },
+          "hero_040": {
+            "neural": 34,
+            "baseline": 35,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_077": {
+            "neural": 56,
+            "baseline": 55,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_046": {
+            "neural": 51,
+            "baseline": 52,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_058": {
+            "neural": 12,
+            "baseline": 13,
+            "neuralSeats": 77,
+            "baselineSeats": 77
+          },
+          "hero_076": {
+            "neural": 43,
+            "baseline": 43,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_005": {
+            "neural": 58,
+            "baseline": 60,
+            "neuralSeats": 81,
+            "baselineSeats": 81
+          },
+          "hero_017": {
+            "neural": 38,
+            "baseline": 38,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_029": {
+            "neural": 24,
+            "baseline": 25,
+            "neuralSeats": 82,
+            "baselineSeats": 82
+          },
+          "hero_035": {
+            "neural": 62,
+            "baseline": 62,
+            "neuralSeats": 77,
+            "baselineSeats": 77
+          },
+          "hero_041": {
+            "neural": 27,
+            "baseline": 27,
+            "neuralSeats": 83,
+            "baselineSeats": 83
+          },
+          "hero_047": {
+            "neural": 46,
+            "baseline": 46,
+            "neuralSeats": 86,
+            "baselineSeats": 86
+          },
+          "hero_053": {
+            "neural": 56,
+            "baseline": 56,
+            "neuralSeats": 88,
+            "baselineSeats": 88
+          },
+          "hero_071": {
+            "neural": 20,
+            "baseline": 20,
+            "neuralSeats": 84,
+            "baselineSeats": 84
+          },
+          "hero_006": {
+            "neural": 9,
+            "baseline": 9,
+            "neuralSeats": 77,
+            "baselineSeats": 77
+          },
+          "hero_030": {
+            "neural": 23,
+            "baseline": 22,
+            "neuralSeats": 73,
+            "baselineSeats": 73
+          },
+          "hero_036": {
+            "neural": 76,
+            "baseline": 76,
+            "neuralSeats": 84,
+            "baselineSeats": 84
+          },
+          "hero_048": {
+            "neural": 54,
+            "baseline": 56,
+            "neuralSeats": 78,
+            "baselineSeats": 78
+          },
+          "hero_066": {
+            "neural": 82,
+            "baseline": 82,
+            "neuralSeats": 96,
+            "baselineSeats": 96
+          },
+          "hero_072": {
+            "neural": 30,
+            "baseline": 30,
+            "neuralSeats": 87,
+            "baselineSeats": 87
+          }
+        },
+        "gain": -0.00031298904538341156,
+        "interval": [
+          -0.00442882380643265,
+          0.0038028457156658265
+        ]
+      },
+      "identity": {
+        "pairs": 3200,
+        "complete": 3191,
+        "neural": 1180.0384920634983,
+        "baseline": 1164.259920634927,
+        "diff": 15.778571428571427,
+        "sq": 23.754811350466113,
+        "changed": 1270,
+        "decisions": 598564,
+        "actions": 1472197,
+        "failures": 13,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 13
+        },
+        "byRole": {
+          "renegade": {
+            "neural": 573,
+            "baseline": 564,
+            "neuralSeats": 3304,
+            "baselineSeats": 3304
+          },
+          "lord": {
+            "neural": 1386,
+            "baseline": 1372,
+            "neuralSeats": 3191,
+            "baselineSeats": 3191
+          },
+          "guard": {
+            "neural": 1449,
+            "baseline": 1418,
+            "neuralSeats": 3358,
+            "baselineSeats": 3358
+          },
+          "rebel": {
+            "neural": 2754,
+            "baseline": 2728,
+            "neuralSeats": 6776,
+            "baselineSeats": 6776
+          }
+        },
+        "byHero": {
+          "hero_015": {
+            "neural": 67,
+            "baseline": 61,
+            "neuralSeats": 237,
+            "baselineSeats": 237
+          },
+          "hero_022": {
+            "neural": 53,
+            "baseline": 53,
+            "neuralSeats": 192,
+            "baselineSeats": 192
+          },
+          "hero_016": {
+            "neural": 55,
+            "baseline": 55,
+            "neuralSeats": 213,
+            "baselineSeats": 213
+          },
+          "hero_062": {
+            "neural": 78,
+            "baseline": 76,
+            "neuralSeats": 215,
+            "baselineSeats": 215
+          },
+          "hero_055": {
+            "neural": 87,
+            "baseline": 85,
+            "neuralSeats": 221,
+            "baselineSeats": 221
+          },
+          "hero_021": {
+            "neural": 67,
+            "baseline": 65,
+            "neuralSeats": 231,
+            "baselineSeats": 231
+          },
+          "hero_027": {
+            "neural": 105,
+            "baseline": 104,
+            "neuralSeats": 208,
+            "baselineSeats": 208
+          },
+          "hero_043": {
+            "neural": 96,
+            "baseline": 89,
+            "neuralSeats": 220,
+            "baselineSeats": 220
+          },
+          "hero_056": {
+            "neural": 53,
+            "baseline": 54,
+            "neuralSeats": 213,
+            "baselineSeats": 213
+          },
+          "hero_042": {
+            "neural": 110,
+            "baseline": 113,
+            "neuralSeats": 216,
+            "baselineSeats": 216
+          },
+          "hero_017": {
+            "neural": 81,
+            "baseline": 83,
+            "neuralSeats": 222,
+            "baselineSeats": 222
+          },
+          "hero_077": {
+            "neural": 104,
+            "baseline": 104,
+            "neuralSeats": 237,
+            "baselineSeats": 237
+          },
+          "hero_057": {
+            "neural": 48,
+            "baseline": 47,
+            "neuralSeats": 205,
+            "baselineSeats": 205
+          },
+          "hero_033": {
+            "neural": 65,
+            "baseline": 62,
+            "neuralSeats": 210,
+            "baselineSeats": 210
+          },
+          "hero_035": {
+            "neural": 119,
+            "baseline": 115,
+            "neuralSeats": 200,
+            "baselineSeats": 200
+          },
+          "hero_002": {
+            "neural": 80,
+            "baseline": 76,
+            "neuralSeats": 211,
+            "baselineSeats": 211
+          },
+          "hero_063": {
+            "neural": 66,
+            "baseline": 59,
+            "neuralSeats": 232,
+            "baselineSeats": 232
+          },
+          "hero_039": {
+            "neural": 102,
+            "baseline": 102,
+            "neuralSeats": 219,
+            "baselineSeats": 219
+          },
+          "hero_025": {
+            "neural": 46,
+            "baseline": 42,
+            "neuralSeats": 208,
+            "baselineSeats": 208
+          },
+          "hero_003": {
+            "neural": 133,
+            "baseline": 135,
+            "neuralSeats": 228,
+            "baselineSeats": 228
+          },
+          "hero_037": {
+            "neural": 81,
+            "baseline": 84,
+            "neuralSeats": 208,
+            "baselineSeats": 208
+          },
+          "hero_040": {
+            "neural": 103,
+            "baseline": 99,
+            "neuralSeats": 223,
+            "baselineSeats": 223
+          },
+          "hero_045": {
+            "neural": 46,
+            "baseline": 49,
+            "neuralSeats": 213,
+            "baselineSeats": 213
+          },
+          "hero_029": {
+            "neural": 24,
+            "baseline": 23,
+            "neuralSeats": 205,
+            "baselineSeats": 205
+          },
+          "hero_075": {
+            "neural": 96,
+            "baseline": 91,
+            "neuralSeats": 235,
+            "baselineSeats": 235
+          },
+          "hero_067": {
+            "neural": 94,
+            "baseline": 94,
+            "neuralSeats": 208,
+            "baselineSeats": 208
+          },
+          "hero_018": {
+            "neural": 130,
+            "baseline": 127,
+            "neuralSeats": 200,
+            "baselineSeats": 200
+          },
+          "hero_051": {
+            "neural": 65,
+            "baseline": 58,
+            "neuralSeats": 220,
+            "baselineSeats": 220
+          },
+          "hero_053": {
+            "neural": 92,
+            "baseline": 87,
+            "neuralSeats": 234,
+            "baselineSeats": 234
+          },
+          "hero_010": {
+            "neural": 79,
+            "baseline": 76,
+            "neuralSeats": 217,
+            "baselineSeats": 217
+          },
+          "hero_046": {
+            "neural": 103,
+            "baseline": 99,
+            "neuralSeats": 230,
+            "baselineSeats": 230
+          },
+          "hero_044": {
+            "neural": 134,
+            "baseline": 136,
+            "neuralSeats": 235,
+            "baselineSeats": 235
+          },
+          "hero_058": {
+            "neural": 53,
+            "baseline": 55,
+            "neuralSeats": 232,
+            "baselineSeats": 232
+          },
+          "hero_024": {
+            "neural": 66,
+            "baseline": 60,
+            "neuralSeats": 217,
+            "baselineSeats": 217
+          },
+          "hero_004": {
+            "neural": 94,
+            "baseline": 93,
+            "neuralSeats": 237,
+            "baselineSeats": 237
+          },
+          "hero_006": {
+            "neural": 61,
+            "baseline": 61,
+            "neuralSeats": 210,
+            "baselineSeats": 210
+          },
+          "hero_013": {
+            "neural": 95,
+            "baseline": 92,
+            "neuralSeats": 210,
+            "baselineSeats": 210
+          },
+          "hero_028": {
+            "neural": 59,
+            "baseline": 56,
+            "neuralSeats": 230,
+            "baselineSeats": 230
+          },
+          "hero_069": {
+            "neural": 73,
+            "baseline": 73,
+            "neuralSeats": 213,
+            "baselineSeats": 213
+          },
+          "hero_009": {
+            "neural": 78,
+            "baseline": 80,
+            "neuralSeats": 218,
+            "baselineSeats": 218
+          },
+          "hero_012": {
+            "neural": 112,
+            "baseline": 114,
+            "neuralSeats": 229,
+            "baselineSeats": 229
+          },
+          "hero_061": {
+            "neural": 64,
+            "baseline": 62,
+            "neuralSeats": 200,
+            "baselineSeats": 200
+          },
+          "hero_011": {
+            "neural": 79,
+            "baseline": 76,
+            "neuralSeats": 206,
+            "baselineSeats": 206
+          },
+          "hero_023": {
+            "neural": 73,
+            "baseline": 71,
+            "neuralSeats": 231,
+            "baselineSeats": 231
+          },
+          "hero_007": {
+            "neural": 123,
+            "baseline": 121,
+            "neuralSeats": 213,
+            "baselineSeats": 213
+          },
+          "hero_059": {
+            "neural": 78,
+            "baseline": 78,
+            "neuralSeats": 218,
+            "baselineSeats": 218
+          },
+          "hero_001": {
+            "neural": 80,
+            "baseline": 76,
+            "neuralSeats": 204,
+            "baselineSeats": 204
+          },
+          "hero_066": {
+            "neural": 106,
+            "baseline": 105,
+            "neuralSeats": 203,
+            "baselineSeats": 203
+          },
+          "hero_052": {
+            "neural": 48,
+            "baseline": 45,
+            "neuralSeats": 222,
+            "baselineSeats": 222
+          },
+          "hero_068": {
+            "neural": 113,
+            "baseline": 110,
+            "neuralSeats": 236,
+            "baselineSeats": 236
+          },
+          "hero_073": {
+            "neural": 47,
+            "baseline": 48,
+            "neuralSeats": 217,
+            "baselineSeats": 217
+          },
+          "hero_034": {
+            "neural": 130,
+            "baseline": 130,
+            "neuralSeats": 225,
+            "baselineSeats": 225
+          },
+          "hero_047": {
+            "neural": 52,
+            "baseline": 49,
+            "neuralSeats": 216,
+            "baselineSeats": 216
+          },
+          "hero_038": {
+            "neural": 94,
+            "baseline": 96,
+            "neuralSeats": 210,
+            "baselineSeats": 210
+          },
+          "hero_072": {
+            "neural": 48,
+            "baseline": 50,
+            "neuralSeats": 184,
+            "baselineSeats": 184
+          },
+          "hero_026": {
+            "neural": 60,
+            "baseline": 60,
+            "neuralSeats": 226,
+            "baselineSeats": 226
+          },
+          "hero_064": {
+            "neural": 64,
+            "baseline": 62,
+            "neuralSeats": 211,
+            "baselineSeats": 211
+          },
+          "hero_076": {
+            "neural": 72,
+            "baseline": 73,
+            "neuralSeats": 241,
+            "baselineSeats": 241
+          },
+          "hero_070": {
+            "neural": 72,
+            "baseline": 72,
+            "neuralSeats": 202,
+            "baselineSeats": 202
+          },
+          "hero_054": {
+            "neural": 88,
+            "baseline": 88,
+            "neuralSeats": 234,
+            "baselineSeats": 234
+          },
+          "hero_049": {
+            "neural": 74,
+            "baseline": 76,
+            "neuralSeats": 219,
+            "baselineSeats": 219
+          },
+          "hero_005": {
+            "neural": 96,
+            "baseline": 99,
+            "neuralSeats": 207,
+            "baselineSeats": 207
+          },
+          "hero_060": {
+            "neural": 116,
+            "baseline": 115,
+            "neuralSeats": 211,
+            "baselineSeats": 211
+          },
+          "hero_074": {
+            "neural": 31,
+            "baseline": 33,
+            "neuralSeats": 194,
+            "baselineSeats": 194
+          },
+          "hero_065": {
+            "neural": 57,
+            "baseline": 55,
+            "neuralSeats": 206,
+            "baselineSeats": 206
+          },
+          "hero_041": {
+            "neural": 72,
+            "baseline": 75,
+            "neuralSeats": 214,
+            "baselineSeats": 214
+          },
+          "hero_014": {
+            "neural": 80,
+            "baseline": 80,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_050": {
+            "neural": 86,
+            "baseline": 83,
+            "neuralSeats": 200,
+            "baselineSeats": 200
+          },
+          "hero_030": {
+            "neural": 43,
+            "baseline": 41,
+            "neuralSeats": 220,
+            "baselineSeats": 220
+          },
+          "hero_071": {
+            "neural": 73,
+            "baseline": 77,
+            "neuralSeats": 212,
+            "baselineSeats": 212
+          },
+          "hero_036": {
+            "neural": 155,
+            "baseline": 157,
+            "neuralSeats": 229,
+            "baselineSeats": 229
+          },
+          "hero_048": {
+            "neural": 115,
+            "baseline": 117,
+            "neuralSeats": 195,
+            "baselineSeats": 195
+          },
+          "hero_019": {
+            "neural": 64,
+            "baseline": 62,
+            "neuralSeats": 207,
+            "baselineSeats": 207
+          },
+          "hero_031": {
+            "neural": 36,
+            "baseline": 41,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_020": {
+            "neural": 66,
+            "baseline": 62,
+            "neuralSeats": 223,
+            "baselineSeats": 223
+          },
+          "hero_032": {
+            "neural": 72,
+            "baseline": 69,
+            "neuralSeats": 227,
+            "baselineSeats": 227
+          },
+          "hero_008": {
+            "neural": 82,
+            "baseline": 81,
+            "neuralSeats": 226,
+            "baselineSeats": 226
+          }
+        },
+        "gain": 0.0049447105699064325,
+        "interval": [
+          0.001955484598322071,
+          0.007933936541490794
+        ]
+      },
+      "teams": {
+        "pairs": 3200,
+        "complete": 3199,
+        "neural": 1606.5,
+        "baseline": 1592.5,
+        "diff": 14,
+        "sq": 118,
+        "changed": 1730,
+        "decisions": 447851,
+        "actions": 1109697,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "red": {
+            "neural": 3979,
+            "baseline": 3947,
+            "neuralSeats": 6856,
+            "baselineSeats": 6856
+          },
+          "blue": {
+            "neural": 2909,
+            "baseline": 2877,
+            "neuralSeats": 6856,
+            "baselineSeats": 6856
+          }
+        },
+        "byHero": {
+          "hero_029": {
+            "neural": 64,
+            "baseline": 61,
+            "neuralSeats": 177,
+            "baselineSeats": 177
+          },
+          "hero_059": {
+            "neural": 70,
+            "baseline": 70,
+            "neuralSeats": 160,
+            "baselineSeats": 160
+          },
+          "hero_037": {
+            "neural": 84,
+            "baseline": 79,
+            "neuralSeats": 177,
+            "baselineSeats": 177
+          },
+          "hero_077": {
+            "neural": 108,
+            "baseline": 109,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_035": {
+            "neural": 121,
+            "baseline": 124,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_060": {
+            "neural": 125,
+            "baseline": 126,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_055": {
+            "neural": 95,
+            "baseline": 94,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_020": {
+            "neural": 87,
+            "baseline": 86,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_041": {
+            "neural": 92,
+            "baseline": 94,
+            "neuralSeats": 182,
+            "baselineSeats": 182
+          },
+          "hero_019": {
+            "neural": 81,
+            "baseline": 78,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_016": {
+            "neural": 79,
+            "baseline": 79,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_061": {
+            "neural": 83,
+            "baseline": 86,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_048": {
+            "neural": 141,
+            "baseline": 134,
+            "neuralSeats": 198,
+            "baselineSeats": 198
+          },
+          "hero_052": {
+            "neural": 58,
+            "baseline": 60,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_047": {
+            "neural": 92,
+            "baseline": 94,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_023": {
+            "neural": 91,
+            "baseline": 91,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_062": {
+            "neural": 100,
+            "baseline": 96,
+            "neuralSeats": 182,
+            "baselineSeats": 182
+          },
+          "hero_067": {
+            "neural": 108,
+            "baseline": 109,
+            "neuralSeats": 178,
+            "baselineSeats": 178
+          },
+          "hero_053": {
+            "neural": 88,
+            "baseline": 86,
+            "neuralSeats": 182,
+            "baselineSeats": 182
+          },
+          "hero_071": {
+            "neural": 78,
+            "baseline": 80,
+            "neuralSeats": 166,
+            "baselineSeats": 166
+          },
+          "hero_054": {
+            "neural": 78,
+            "baseline": 76,
+            "neuralSeats": 176,
+            "baselineSeats": 176
+          },
+          "hero_065": {
+            "neural": 59,
+            "baseline": 60,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_036": {
+            "neural": 160,
+            "baseline": 158,
+            "neuralSeats": 198,
+            "baselineSeats": 198
+          },
+          "hero_069": {
+            "neural": 86,
+            "baseline": 82,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_008": {
+            "neural": 101,
+            "baseline": 106,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_042": {
+            "neural": 123,
+            "baseline": 122,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_063": {
+            "neural": 66,
+            "baseline": 62,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_004": {
+            "neural": 83,
+            "baseline": 81,
+            "neuralSeats": 180,
+            "baselineSeats": 180
+          },
+          "hero_032": {
+            "neural": 87,
+            "baseline": 88,
+            "neuralSeats": 176,
+            "baselineSeats": 176
+          },
+          "hero_072": {
+            "neural": 77,
+            "baseline": 76,
+            "neuralSeats": 195,
+            "baselineSeats": 195
+          },
+          "hero_006": {
+            "neural": 64,
+            "baseline": 64,
+            "neuralSeats": 172,
+            "baselineSeats": 172
+          },
+          "hero_022": {
+            "neural": 65,
+            "baseline": 61,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_012": {
+            "neural": 139,
+            "baseline": 141,
+            "neuralSeats": 196,
+            "baselineSeats": 196
+          },
+          "hero_009": {
+            "neural": 68,
+            "baseline": 72,
+            "neuralSeats": 160,
+            "baselineSeats": 160
+          },
+          "hero_031": {
+            "neural": 79,
+            "baseline": 73,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_018": {
+            "neural": 144,
+            "baseline": 143,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_043": {
+            "neural": 85,
+            "baseline": 86,
+            "neuralSeats": 169,
+            "baselineSeats": 169
+          },
+          "hero_005": {
+            "neural": 89,
+            "baseline": 87,
+            "neuralSeats": 148,
+            "baselineSeats": 148
+          },
+          "hero_021": {
+            "neural": 88,
+            "baseline": 86,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_024": {
+            "neural": 93,
+            "baseline": 87,
+            "neuralSeats": 203,
+            "baselineSeats": 203
+          },
+          "hero_030": {
+            "neural": 67,
+            "baseline": 64,
+            "neuralSeats": 195,
+            "baselineSeats": 195
+          },
+          "hero_045": {
+            "neural": 63,
+            "baseline": 60,
+            "neuralSeats": 188,
+            "baselineSeats": 188
+          },
+          "hero_064": {
+            "neural": 86,
+            "baseline": 84,
+            "neuralSeats": 198,
+            "baselineSeats": 198
+          },
+          "hero_028": {
+            "neural": 54,
+            "baseline": 51,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_073": {
+            "neural": 55,
+            "baseline": 50,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_051": {
+            "neural": 104,
+            "baseline": 100,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_066": {
+            "neural": 127,
+            "baseline": 127,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_025": {
+            "neural": 69,
+            "baseline": 70,
+            "neuralSeats": 158,
+            "baselineSeats": 158
+          },
+          "hero_011": {
+            "neural": 107,
+            "baseline": 107,
+            "neuralSeats": 170,
+            "baselineSeats": 170
+          },
+          "hero_001": {
+            "neural": 97,
+            "baseline": 96,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_034": {
+            "neural": 102,
+            "baseline": 102,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_007": {
+            "neural": 126,
+            "baseline": 127,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_046": {
+            "neural": 92,
+            "baseline": 90,
+            "neuralSeats": 190,
+            "baselineSeats": 190
+          },
+          "hero_068": {
+            "neural": 124,
+            "baseline": 121,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_013": {
+            "neural": 108,
+            "baseline": 107,
+            "neuralSeats": 164,
+            "baselineSeats": 164
+          },
+          "hero_026": {
+            "neural": 77,
+            "baseline": 76,
+            "neuralSeats": 169,
+            "baselineSeats": 169
+          },
+          "hero_039": {
+            "neural": 113,
+            "baseline": 115,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_017": {
+            "neural": 62,
+            "baseline": 61,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_049": {
+            "neural": 94,
+            "baseline": 86,
+            "neuralSeats": 177,
+            "baselineSeats": 177
+          },
+          "hero_070": {
+            "neural": 97,
+            "baseline": 96,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_050": {
+            "neural": 97,
+            "baseline": 94,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_076": {
+            "neural": 82,
+            "baseline": 82,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_010": {
+            "neural": 65,
+            "baseline": 67,
+            "neuralSeats": 178,
+            "baselineSeats": 178
+          },
+          "hero_015": {
+            "neural": 81,
+            "baseline": 82,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_057": {
+            "neural": 28,
+            "baseline": 25,
+            "neuralSeats": 165,
+            "baselineSeats": 165
+          },
+          "hero_003": {
+            "neural": 124,
+            "baseline": 122,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_002": {
+            "neural": 95,
+            "baseline": 98,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_014": {
+            "neural": 93,
+            "baseline": 91,
+            "neuralSeats": 158,
+            "baselineSeats": 158
+          },
+          "hero_056": {
+            "neural": 53,
+            "baseline": 56,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_038": {
+            "neural": 114,
+            "baseline": 111,
+            "neuralSeats": 184,
+            "baselineSeats": 184
+          },
+          "hero_044": {
+            "neural": 114,
+            "baseline": 115,
+            "neuralSeats": 165,
+            "baselineSeats": 165
+          },
+          "hero_040": {
+            "neural": 89,
+            "baseline": 87,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_074": {
+            "neural": 45,
+            "baseline": 46,
+            "neuralSeats": 161,
+            "baselineSeats": 161
+          },
+          "hero_027": {
+            "neural": 96,
+            "baseline": 101,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_033": {
+            "neural": 75,
+            "baseline": 75,
+            "neuralSeats": 182,
+            "baselineSeats": 182
+          },
+          "hero_058": {
+            "neural": 56,
+            "baseline": 60,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_075": {
+            "neural": 78,
+            "baseline": 75,
+            "neuralSeats": 169,
+            "baselineSeats": 169
+          }
+        },
+        "gain": 0.00437636761487965,
+        "interval": [
+          -0.002278477415182744,
+          0.011031212644942043
+        ]
+      },
+      "free": {
+        "pairs": 3200,
+        "complete": 3198,
+        "neural": 786.6027777777779,
+        "baseline": 779.9519841269843,
+        "diff": 6.650793650793652,
+        "sq": 55.165196523053666,
+        "changed": 3757,
+        "decisions": 509013,
+        "actions": 1267531,
+        "failures": 2,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 2
+        },
+        "byRole": {
+          "fighter": {
+            "neural": 3206,
+            "baseline": 3190,
+            "neuralSeats": 13704,
+            "baselineSeats": 13704
+          }
+        },
+        "byHero": {
+          "hero_043": {
+            "neural": 46,
+            "baseline": 46,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_071": {
+            "neural": 13,
+            "baseline": 15,
+            "neuralSeats": 160,
+            "baselineSeats": 160
+          },
+          "hero_018": {
+            "neural": 103,
+            "baseline": 105,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_068": {
+            "neural": 71,
+            "baseline": 77,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_049": {
+            "neural": 34,
+            "baseline": 31,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_057": {
+            "neural": 12,
+            "baseline": 17,
+            "neuralSeats": 193,
+            "baselineSeats": 193
+          },
+          "hero_021": {
+            "neural": 24,
+            "baseline": 20,
+            "neuralSeats": 189,
+            "baselineSeats": 189
+          },
+          "hero_038": {
+            "neural": 52,
+            "baseline": 45,
+            "neuralSeats": 159,
+            "baselineSeats": 159
+          },
+          "hero_055": {
+            "neural": 50,
+            "baseline": 55,
+            "neuralSeats": 169,
+            "baselineSeats": 169
+          },
+          "hero_076": {
+            "neural": 22,
+            "baseline": 20,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_052": {
+            "neural": 3,
+            "baseline": 2,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_069": {
+            "neural": 17,
+            "baseline": 17,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_061": {
+            "neural": 26,
+            "baseline": 27,
+            "neuralSeats": 188,
+            "baselineSeats": 188
+          },
+          "hero_070": {
+            "neural": 43,
+            "baseline": 47,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_077": {
+            "neural": 49,
+            "baseline": 56,
+            "neuralSeats": 177,
+            "baselineSeats": 177
+          },
+          "hero_006": {
+            "neural": 9,
+            "baseline": 8,
+            "neuralSeats": 157,
+            "baselineSeats": 157
+          },
+          "hero_003": {
+            "neural": 73,
+            "baseline": 73,
+            "neuralSeats": 166,
+            "baselineSeats": 166
+          },
+          "hero_067": {
+            "neural": 56,
+            "baseline": 54,
+            "neuralSeats": 172,
+            "baselineSeats": 172
+          },
+          "hero_002": {
+            "neural": 36,
+            "baseline": 45,
+            "neuralSeats": 186,
+            "baselineSeats": 186
+          },
+          "hero_066": {
+            "neural": 92,
+            "baseline": 92,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_073": {
+            "neural": 13,
+            "baseline": 15,
+            "neuralSeats": 187,
+            "baselineSeats": 187
+          },
+          "hero_072": {
+            "neural": 28,
+            "baseline": 26,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_051": {
+            "neural": 37,
+            "baseline": 31,
+            "neuralSeats": 196,
+            "baselineSeats": 196
+          },
+          "hero_045": {
+            "neural": 3,
+            "baseline": 4,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_042": {
+            "neural": 84,
+            "baseline": 83,
+            "neuralSeats": 172,
+            "baselineSeats": 172
+          },
+          "hero_025": {
+            "neural": 11,
+            "baseline": 11,
+            "neuralSeats": 176,
+            "baselineSeats": 176
+          },
+          "hero_008": {
+            "neural": 36,
+            "baseline": 32,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_007": {
+            "neural": 121,
+            "baseline": 119,
+            "neuralSeats": 180,
+            "baselineSeats": 180
+          },
+          "hero_012": {
+            "neural": 55,
+            "baseline": 48,
+            "neuralSeats": 178,
+            "baselineSeats": 178
+          },
+          "hero_014": {
+            "neural": 54,
+            "baseline": 57,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_054": {
+            "neural": 51,
+            "baseline": 46,
+            "neuralSeats": 170,
+            "baselineSeats": 170
+          },
+          "hero_056": {
+            "neural": 17,
+            "baseline": 17,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_020": {
+            "neural": 23,
+            "baseline": 23,
+            "neuralSeats": 148,
+            "baselineSeats": 148
+          },
+          "hero_023": {
+            "neural": 27,
+            "baseline": 23,
+            "neuralSeats": 184,
+            "baselineSeats": 184
+          },
+          "hero_026": {
+            "neural": 10,
+            "baseline": 9,
+            "neuralSeats": 165,
+            "baselineSeats": 165
+          },
+          "hero_019": {
+            "neural": 50,
+            "baseline": 47,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_032": {
+            "neural": 23,
+            "baseline": 24,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_004": {
+            "neural": 43,
+            "baseline": 40,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_022": {
+            "neural": 21,
+            "baseline": 24,
+            "neuralSeats": 172,
+            "baselineSeats": 172
+          },
+          "hero_033": {
+            "neural": 17,
+            "baseline": 14,
+            "neuralSeats": 182,
+            "baselineSeats": 182
+          },
+          "hero_044": {
+            "neural": 111,
+            "baseline": 110,
+            "neuralSeats": 188,
+            "baselineSeats": 188
+          },
+          "hero_048": {
+            "neural": 118,
+            "baseline": 106,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_050": {
+            "neural": 63,
+            "baseline": 63,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_001": {
+            "neural": 30,
+            "baseline": 35,
+            "neuralSeats": 160,
+            "baselineSeats": 160
+          },
+          "hero_053": {
+            "neural": 30,
+            "baseline": 34,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_011": {
+            "neural": 37,
+            "baseline": 40,
+            "neuralSeats": 179,
+            "baselineSeats": 179
+          },
+          "hero_062": {
+            "neural": 48,
+            "baseline": 48,
+            "neuralSeats": 185,
+            "baselineSeats": 185
+          },
+          "hero_060": {
+            "neural": 41,
+            "baseline": 41,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_034": {
+            "neural": 82,
+            "baseline": 83,
+            "neuralSeats": 167,
+            "baselineSeats": 167
+          },
+          "hero_010": {
+            "neural": 28,
+            "baseline": 25,
+            "neuralSeats": 202,
+            "baselineSeats": 202
+          },
+          "hero_015": {
+            "neural": 33,
+            "baseline": 32,
+            "neuralSeats": 210,
+            "baselineSeats": 210
+          },
+          "hero_074": {
+            "neural": 2,
+            "baseline": 1,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_030": {
+            "neural": 15,
+            "baseline": 16,
+            "neuralSeats": 205,
+            "baselineSeats": 205
+          },
+          "hero_009": {
+            "neural": 52,
+            "baseline": 50,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_037": {
+            "neural": 41,
+            "baseline": 40,
+            "neuralSeats": 191,
+            "baselineSeats": 191
+          },
+          "hero_059": {
+            "neural": 39,
+            "baseline": 38,
+            "neuralSeats": 168,
+            "baselineSeats": 168
+          },
+          "hero_024": {
+            "neural": 28,
+            "baseline": 33,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_027": {
+            "neural": 73,
+            "baseline": 69,
+            "neuralSeats": 168,
+            "baselineSeats": 168
+          },
+          "hero_016": {
+            "neural": 28,
+            "baseline": 27,
+            "neuralSeats": 180,
+            "baselineSeats": 180
+          },
+          "hero_039": {
+            "neural": 63,
+            "baseline": 66,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_058": {
+            "neural": 3,
+            "baseline": 2,
+            "neuralSeats": 188,
+            "baselineSeats": 188
+          },
+          "hero_046": {
+            "neural": 93,
+            "baseline": 93,
+            "neuralSeats": 194,
+            "baselineSeats": 194
+          },
+          "hero_063": {
+            "neural": 21,
+            "baseline": 16,
+            "neuralSeats": 184,
+            "baselineSeats": 184
+          },
+          "hero_075": {
+            "neural": 43,
+            "baseline": 43,
+            "neuralSeats": 181,
+            "baselineSeats": 181
+          },
+          "hero_041": {
+            "neural": 8,
+            "baseline": 9,
+            "neuralSeats": 183,
+            "baselineSeats": 183
+          },
+          "hero_017": {
+            "neural": 47,
+            "baseline": 49,
+            "neuralSeats": 168,
+            "baselineSeats": 168
+          },
+          "hero_028": {
+            "neural": 20,
+            "baseline": 21,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_065": {
+            "neural": 11,
+            "baseline": 9,
+            "neuralSeats": 175,
+            "baselineSeats": 175
+          },
+          "hero_031": {
+            "neural": 1,
+            "baseline": 0,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_064": {
+            "neural": 23,
+            "baseline": 21,
+            "neuralSeats": 176,
+            "baselineSeats": 176
+          },
+          "hero_040": {
+            "neural": 33,
+            "baseline": 30,
+            "neuralSeats": 177,
+            "baselineSeats": 177
+          },
+          "hero_029": {
+            "neural": 6,
+            "baseline": 5,
+            "neuralSeats": 180,
+            "baselineSeats": 180
+          },
+          "hero_035": {
+            "neural": 81,
+            "baseline": 79,
+            "neuralSeats": 170,
+            "baselineSeats": 170
+          },
+          "hero_005": {
+            "neural": 60,
+            "baseline": 63,
+            "neuralSeats": 173,
+            "baselineSeats": 173
+          },
+          "hero_047": {
+            "neural": 24,
+            "baseline": 26,
+            "neuralSeats": 171,
+            "baselineSeats": 171
+          },
+          "hero_013": {
+            "neural": 66,
+            "baseline": 68,
+            "neuralSeats": 174,
+            "baselineSeats": 174
+          },
+          "hero_036": {
+            "neural": 149,
+            "baseline": 154,
+            "neuralSeats": 178,
+            "baselineSeats": 178
+          }
+        },
+        "gain": 0.0020796728113801287,
+        "interval": [
+          -0.0024725515287631855,
+          0.0066318971515234425
+        ]
+      },
+      "landlord": {
+        "pairs": 3200,
+        "complete": 3196,
+        "neural": 1785.9999999999995,
+        "baseline": 1800,
+        "diff": -13.999999999999996,
+        "sq": 62.2222222222222,
+        "changed": 2933,
+        "decisions": 329330,
+        "actions": 792502,
+        "failures": 5,
+        "changedBids": 0,
+        "changedDraft": 0,
+        "errors": {
+          "步数上限": 5
+        },
+        "byRole": {
+          "farmer": {
+            "neural": 4349,
+            "baseline": 4383,
+            "neuralSeats": 6392,
+            "baselineSeats": 6392
+          },
+          "landlord": {
+            "neural": 1009,
+            "baseline": 1017,
+            "neuralSeats": 3196,
+            "baselineSeats": 3196
+          }
+        },
+        "byHero": {
+          "hero_057": {
+            "neural": 34,
+            "baseline": 38,
+            "neuralSeats": 133,
+            "baselineSeats": 133
+          },
+          "hero_003": {
+            "neural": 98,
+            "baseline": 96,
+            "neuralSeats": 128,
+            "baselineSeats": 128
+          },
+          "hero_014": {
+            "neural": 79,
+            "baseline": 80,
+            "neuralSeats": 136,
+            "baselineSeats": 136
+          },
+          "hero_063": {
+            "neural": 76,
+            "baseline": 77,
+            "neuralSeats": 145,
+            "baselineSeats": 145
+          },
+          "hero_037": {
+            "neural": 66,
+            "baseline": 69,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_010": {
+            "neural": 47,
+            "baseline": 48,
+            "neuralSeats": 121,
+            "baselineSeats": 121
+          },
+          "hero_069": {
+            "neural": 60,
+            "baseline": 63,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_074": {
+            "neural": 50,
+            "baseline": 48,
+            "neuralSeats": 132,
+            "baselineSeats": 132
+          },
+          "hero_013": {
+            "neural": 77,
+            "baseline": 80,
+            "neuralSeats": 114,
+            "baselineSeats": 114
+          },
+          "hero_075": {
+            "neural": 61,
+            "baseline": 60,
+            "neuralSeats": 113,
+            "baselineSeats": 113
+          },
+          "hero_048": {
+            "neural": 106,
+            "baseline": 102,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_047": {
+            "neural": 73,
+            "baseline": 68,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_004": {
+            "neural": 72,
+            "baseline": 79,
+            "neuralSeats": 112,
+            "baselineSeats": 112
+          },
+          "hero_049": {
+            "neural": 75,
+            "baseline": 75,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_019": {
+            "neural": 64,
+            "baseline": 61,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_016": {
+            "neural": 59,
+            "baseline": 63,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          },
+          "hero_007": {
+            "neural": 105,
+            "baseline": 105,
+            "neuralSeats": 136,
+            "baselineSeats": 136
+          },
+          "hero_022": {
+            "neural": 49,
+            "baseline": 50,
+            "neuralSeats": 120,
+            "baselineSeats": 120
+          },
+          "hero_006": {
+            "neural": 44,
+            "baseline": 49,
+            "neuralSeats": 126,
+            "baselineSeats": 126
+          },
+          "hero_028": {
+            "neural": 48,
+            "baseline": 46,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_023": {
+            "neural": 64,
+            "baseline": 63,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_050": {
+            "neural": 93,
+            "baseline": 91,
+            "neuralSeats": 136,
+            "baselineSeats": 136
+          },
+          "hero_034": {
+            "neural": 89,
+            "baseline": 89,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          },
+          "hero_077": {
+            "neural": 70,
+            "baseline": 77,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          },
+          "hero_040": {
+            "neural": 55,
+            "baseline": 56,
+            "neuralSeats": 114,
+            "baselineSeats": 114
+          },
+          "hero_046": {
+            "neural": 86,
+            "baseline": 90,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_064": {
+            "neural": 51,
+            "baseline": 54,
+            "neuralSeats": 128,
+            "baselineSeats": 128
+          },
+          "hero_052": {
+            "neural": 63,
+            "baseline": 64,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          },
+          "hero_062": {
+            "neural": 82,
+            "baseline": 80,
+            "neuralSeats": 132,
+            "baselineSeats": 132
+          },
+          "hero_018": {
+            "neural": 97,
+            "baseline": 96,
+            "neuralSeats": 118,
+            "baselineSeats": 118
+          },
+          "hero_058": {
+            "neural": 43,
+            "baseline": 41,
+            "neuralSeats": 137,
+            "baselineSeats": 137
+          },
+          "hero_039": {
+            "neural": 97,
+            "baseline": 97,
+            "neuralSeats": 128,
+            "baselineSeats": 128
+          },
+          "hero_027": {
+            "neural": 102,
+            "baseline": 98,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_070": {
+            "neural": 88,
+            "baseline": 85,
+            "neuralSeats": 128,
+            "baselineSeats": 128
+          },
+          "hero_072": {
+            "neural": 54,
+            "baseline": 53,
+            "neuralSeats": 117,
+            "baselineSeats": 117
+          },
+          "hero_073": {
+            "neural": 42,
+            "baseline": 43,
+            "neuralSeats": 130,
+            "baselineSeats": 130
+          },
+          "hero_076": {
+            "neural": 51,
+            "baseline": 50,
+            "neuralSeats": 117,
+            "baselineSeats": 117
+          },
+          "hero_036": {
+            "neural": 109,
+            "baseline": 109,
+            "neuralSeats": 120,
+            "baselineSeats": 120
+          },
+          "hero_059": {
+            "neural": 65,
+            "baseline": 69,
+            "neuralSeats": 114,
+            "baselineSeats": 114
+          },
+          "hero_005": {
+            "neural": 82,
+            "baseline": 85,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          },
+          "hero_067": {
+            "neural": 81,
+            "baseline": 80,
+            "neuralSeats": 127,
+            "baselineSeats": 127
+          },
+          "hero_011": {
+            "neural": 74,
+            "baseline": 74,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_043": {
+            "neural": 84,
+            "baseline": 82,
+            "neuralSeats": 128,
+            "baselineSeats": 128
+          },
+          "hero_017": {
+            "neural": 67,
+            "baseline": 71,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_012": {
+            "neural": 97,
+            "baseline": 98,
+            "neuralSeats": 125,
+            "baselineSeats": 125
+          },
+          "hero_029": {
+            "neural": 54,
+            "baseline": 58,
+            "neuralSeats": 112,
+            "baselineSeats": 112
+          },
+          "hero_035": {
+            "neural": 95,
+            "baseline": 93,
+            "neuralSeats": 121,
+            "baselineSeats": 121
+          },
+          "hero_015": {
+            "neural": 63,
+            "baseline": 63,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_002": {
+            "neural": 78,
+            "baseline": 82,
+            "neuralSeats": 136,
+            "baselineSeats": 136
+          },
+          "hero_041": {
+            "neural": 60,
+            "baseline": 62,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_032": {
+            "neural": 64,
+            "baseline": 63,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_053": {
+            "neural": 63,
+            "baseline": 63,
+            "neuralSeats": 120,
+            "baselineSeats": 120
+          },
+          "hero_031": {
+            "neural": 43,
+            "baseline": 50,
+            "neuralSeats": 104,
+            "baselineSeats": 104
+          },
+          "hero_066": {
+            "neural": 111,
+            "baseline": 110,
+            "neuralSeats": 143,
+            "baselineSeats": 143
+          },
+          "hero_030": {
+            "neural": 53,
+            "baseline": 53,
+            "neuralSeats": 130,
+            "baselineSeats": 130
+          },
+          "hero_065": {
+            "neural": 44,
+            "baseline": 45,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_071": {
+            "neural": 60,
+            "baseline": 60,
+            "neuralSeats": 132,
+            "baselineSeats": 132
+          },
+          "hero_021": {
+            "neural": 65,
+            "baseline": 66,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_008": {
+            "neural": 67,
+            "baseline": 71,
+            "neuralSeats": 132,
+            "baselineSeats": 132
+          },
+          "hero_026": {
+            "neural": 48,
+            "baseline": 50,
+            "neuralSeats": 113,
+            "baselineSeats": 113
+          },
+          "hero_045": {
+            "neural": 41,
+            "baseline": 42,
+            "neuralSeats": 116,
+            "baselineSeats": 116
+          },
+          "hero_024": {
+            "neural": 58,
+            "baseline": 62,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_055": {
+            "neural": 86,
+            "baseline": 89,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_042": {
+            "neural": 82,
+            "baseline": 83,
+            "neuralSeats": 127,
+            "baselineSeats": 127
+          },
+          "hero_054": {
+            "neural": 79,
+            "baseline": 82,
+            "neuralSeats": 129,
+            "baselineSeats": 129
+          },
+          "hero_060": {
+            "neural": 81,
+            "baseline": 80,
+            "neuralSeats": 108,
+            "baselineSeats": 108
+          },
+          "hero_001": {
+            "neural": 67,
+            "baseline": 65,
+            "neuralSeats": 130,
+            "baselineSeats": 130
+          },
+          "hero_038": {
+            "neural": 83,
+            "baseline": 81,
+            "neuralSeats": 136,
+            "baselineSeats": 136
+          },
+          "hero_025": {
+            "neural": 48,
+            "baseline": 47,
+            "neuralSeats": 120,
+            "baselineSeats": 120
+          },
+          "hero_020": {
+            "neural": 65,
+            "baseline": 63,
+            "neuralSeats": 117,
+            "baselineSeats": 117
+          },
+          "hero_061": {
+            "neural": 59,
+            "baseline": 58,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_033": {
+            "neural": 55,
+            "baseline": 57,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_044": {
+            "neural": 87,
+            "baseline": 91,
+            "neuralSeats": 111,
+            "baselineSeats": 111
+          },
+          "hero_009": {
+            "neural": 63,
+            "baseline": 59,
+            "neuralSeats": 123,
+            "baselineSeats": 123
+          },
+          "hero_056": {
+            "neural": 45,
+            "baseline": 42,
+            "neuralSeats": 122,
+            "baselineSeats": 122
+          },
+          "hero_068": {
+            "neural": 85,
+            "baseline": 84,
+            "neuralSeats": 116,
+            "baselineSeats": 116
+          },
+          "hero_051": {
+            "neural": 77,
+            "baseline": 74,
+            "neuralSeats": 124,
+            "baselineSeats": 124
+          }
+        },
+        "gain": -0.004380475594493115,
+        "interval": [
+          -0.009216359721937267,
+          0.00045540853295103576
+        ]
+      }
+    }
+  }
+}

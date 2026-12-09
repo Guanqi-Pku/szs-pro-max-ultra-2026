@@ -7,8 +7,8 @@ export const emptyCatalog = { characters: [], modes: [], packs: [] };
 export const difficulties = { easy: '轻松', normal: '标准', hard: '进阶', expert: '大师' };
 
 export const roles = {
-  lord: '主公', guard: '忠臣', loyalist: '忠臣', rebel: '反贼', renegade: '内奸', fighter: '参战者',
-  spy: '内奸', red: '红队', blue: '蓝队',
+  landlord: '地主', farmer: '农民', lord: '主公', guard: '忠臣', loyalist: '忠臣', rebel: '反贼', renegade: '内奸', fighter: '参战者',
+  spy: '内奸', red: '红队', blue: '蓝队', captain: '主将', deputy: '副将',
   teamA: '青队', teamB: '赤队', 'team-a': '青队', 'team-b': '赤队', free: '自由', duelist: '对手',
 };
 
@@ -45,10 +45,47 @@ export function cardType(card) {
   return cardTypes[card?.type] || cardTypes.basic;
 }
 
+let useCampusNames = false;
+let labelByKind = new Map();
+let campusToStandard = new Map();
+let standardToCampus = new Map();
+let campusPattern;
+let standardPattern;
+
+export function setCardNames(cards, theme) {
+  useCampusNames = theme === 'campus';
+  labelByKind = new Map(cards.map(card => [card.kind, useCampusNames ? card.name : card.standardName || card.name]));
+  campusToStandard = new Map(cards.filter(card => card.standardName && card.standardName !== card.name)
+    .map(card => [card.name, card.standardName]));
+  standardToCampus = new Map(Array.from(campusToStandard, ([campus, standard]) => [standard, campus]));
+  const pattern = entries => Array.from(entries).sort((a, b) => b.length - a.length)
+    .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const campus = pattern(Array.from(campusToStandard.keys()).filter(name => name !== '反制'));
+  const standard = pattern(standardToCampus.keys());
+  campusPattern = campus ? new RegExp(campus, 'g') : null;
+  standardPattern = standard ? new RegExp(`([【「“])(${standard})([】」”])`, 'g') : null;
+}
+
+export function cardTitle(card) {
+  return (!useCampusNames && card?.standardName) || labelByKind.get(card?.kind) || card?.name || '';
+}
+
+export function cardText(text = '') {
+  if (useCampusNames) return standardPattern ? text.replace(standardPattern, (_, left, name, right) => left + standardToCampus.get(name) + right) : text;
+  const normalized = String(text ?? '').replace(/(打出|使用|声明|张|【|「)反制/g, '$1无懈可击');
+  return campusPattern ? normalized.replace(campusPattern, name => campusToStandard.get(name)) : normalized;
+}
+
 export function cardName(card) {
   if (!card) return '卡牌';
   const [symbol] = suits[card.suit] ?? [card.suit];
-  return [card.name, [symbol, card.rank].filter(Boolean).join('')].filter(Boolean).join(' ');
+  return [cardTitle(card), [symbol, card.rank].filter(Boolean).join('')].filter(Boolean).join(' ');
+}
+
+export function cardLogName(card) {
+  if (!card) return '';
+  const [symbol, suit] = suits[card.suit] || [];
+  return [`【${cardTitle(card) || '卡牌'}】`, symbol ? `${symbol} ${suit}` : '无花色', card.rank || '无点数'].join(' ');
 }
 
 export function cardFace(card) {
@@ -58,7 +95,7 @@ export function cardFace(card) {
   return `<span class="card-face card-face--${category.theme}">
     <span class="card-meta"><span class="card-rank${red ? ' is-red' : ''}" aria-label="${h(suitName + (card.rank || ''))}">${h(symbol + (card.rank || ''))}</span><span>${category.label}</span></span>
     <span class="card-art" aria-hidden="true"></span>
-    <strong class="card-title">${h(card.name || category.label + '牌')}</strong>
+    <strong class="card-title">${h(cardTitle(card) || category.label + '牌')}</strong>
   </span>`;
 }
 
@@ -90,7 +127,7 @@ export function vitality(hp, maxHp) {
 
 export function skillList(skills = []) {
   if (!skills.length) return '<p class="muted">这个角色没有独立技能。</p>';
-  return `<ul class="skill-list">${skills.map((skill) => `<li><div><strong>${h(skill.name)}</strong><span class="pill pill-subtle">${h(skillKinds[skill.kind] || '技能')}</span></div><p>${h(skill.description)}</p>${skill.note ? `<p class="skill-note">${h(skill.note)}</p>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="skill-list">${skills.map((skill) => `<li><div><strong>${h(skill.name)}</strong><span class="pill pill-subtle">${h(skillKinds[skill.kind] || '技能')}</span></div><p>${h(cardText(skill.description))}</p>${skill.note ? `<p class="skill-note">${h(cardText(skill.note))}</p>` : ''}</li>`).join('')}</ul>`;
 }
 
 export function button(label, action, options = {}) {

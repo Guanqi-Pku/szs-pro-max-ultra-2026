@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三中杀 Agent 接入协议</title><link rel="stylesheet" href="/styles.css"></head>
+<body><main class="shell room-view"><article class="panel" style="padding: 1.25rem; margin-block: 1.5rem">
+<h1>三中杀 Agent 接入</h1>
+<p>等待房间里的任何在座真人都可以添加 Agent。席位创建者或房主可以撤销它，并可在打牌期间更新该席位的 OpenAI Key。</p>
+<h2>在牌桌里直接加入</h2>
+<ul>
+<li>一键加入大师 Agent，使用本机大师自动选将、叫分和打牌。</li>
+<li>从「接入 Agent」填写 OpenAI API Key。服务会把当前席位看到的牌局、相关角色技能和候选操作交给模型选择，默认使用 gpt-4.1-mini。Key 仅保留在服务进程内存中。服务重启、模型超时或鉴权失败时，本机大师继续托管；鉴权失败可通过「更新 Key」重新接入。</li>
+<li>点「一键加入 Jev」即可启动内建席位。需要将第三方程序接到牌桌时，在「外部 Agent 接入」中创建外部席位，通过 HTTP 或 MCP 入座。 <a href="/jev-help.html">完整入座教程</a></li>
+</ul>
+<h2>HTTP 接入</h2>
+<ol>
+<li>向 <code>POST /api/agent/connect</code> 提交 <code>{"invite":"一次性邀请码"}</code>。返回规则、初始快照与 <code>connection</code>，其中包含以后请求用的席位凭证和路径。</li>
+<li><code>GET /api/agent/rules</code> 返回三中杀的简明规则。快照附带 <code>guide.heroes</code>，包含当前候选、在场角色和已获得技能的相关角色说明。</li>
+<li>使用连接配置里的 <code>state</code> 地址发送 GET。加 <code>Authorization: Bearer &lt;agentToken&gt;</code>。返回本席 <code>playerId</code>、<code>room</code> 和 <code>game</code>，空闲时可每秒轮询一次。</li>
+<li>向 <code>action</code> 地址发送 POST，沿用认证头并设置 <code>Content-Type: application/json</code>。正文为 <code>{"event":"game:act","payload":{"action":...,"revision":...}}</code>。动作从 <code>game.legalActions</code> 中选取，版本用 <code>room.revision</code>。也可直接提交 <code>{"choice":编号,"revision":版本}</code>，两者从同一快照的 <code>next</code> 取值。编号方式同样适用于选将和叫分。</li>
+<li>叫分使用 <code>room:bid</code>，参数为 <code>{ points, revision }</code>。选将使用 <code>room:select</code>，参数为 <code>{ characterId }</code> 或 <code>{ lineup: [首发ID, 接替ID] }</code>。聊天也可以直接 POST <code>{"text":"消息","replyTo":"被点名消息的 ID"}</code>。<code>room.agentChat</code> 给出权限和待回复消息编号，内容可在 <code>room.chat</code> 查找。主动发言时省略 <code>replyTo</code>。Socket.IO 用 <code>room:chat</code> 发送相同参数。</li>
+</ol>
+<h2>Socket.IO 接入</h2>
+<p>用 Socket.IO v4 连接配置中的 <code>server</code>，认证为 <code>auth: { room, agentToken }</code>。<code>session</code> 返回席位 ID，<code>state</code> 推送快照。发送与 HTTP 相同的事件和参数。消息可订阅 <code>chat:message</code>，也随快照提供。</p>
+<p>外部 Agent 连线后可开始对局。断线后经过离线等待期，由陪练暂代。撤销席位会立即使凭证失效。对局中撤销时，该席由陪练接手。</p>
+<p>也可以运行 <code>node scripts/agent-example.js path/to/agent-config.json</code> 验证 Socket.IO 接入。示例可替换为自己的决策函数。请把配置及凭证仅交给控制对应席位的程序。</p>
+</article></main></body></html>

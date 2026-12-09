@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三中杀六模式强度与克制搭配</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6ef;--ink:#172925;--muted:#4b645c;--line:#c9d7cc;--green:#205b49;--green-deep:#163b33;--green-wash:#dcebe2;--rust:#9a4a34;--rust-wash:#f3e4da;--white:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}a{color:var(--green)}
+main{width:min(1190px,100% - 48px);margin:auto;padding:38px 0 84px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,55px);line-height:1.13;letter-spacing:-.04em}
+h2{font-size:25px}h3{font-size:16px}p,small{color:var(--muted)}header{background:var(--green-deep);color:#f2f7ef;border-radius:20px;padding:30px 32px}
+header p{color:#d8e7df;margin-top:12px}.nav{display:flex;flex-wrap:wrap;gap:16px;margin:17px 0 24px}section{margin:34px 0}.desc{margin:6px 0 12px}
+.filters{display:flex;flex-wrap:wrap;align-items:end;gap:9px 14px;margin:12px 0}.filters label{display:grid;gap:4px;min-width:108px;font-weight:650;font-size:13px}
+button,input,select{font:inherit;color:inherit}input,select,button{border:1px solid #a3b8ab;border-radius:7px;background:#fff;padding:6px 9px}
+button{cursor:pointer}.text-control{border:0;padding:0;background:none;color:var(--green);text-decoration:underline;text-align:left}.filters input[type=checkbox]{accent-color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr));gap:8px;margin:12px 0 6px}.cards div,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.cards strong{display:block;font-variant-numeric:tabular-nums;font-size:23px}.cards small{font-size:13px} .table{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:left;white-space:nowrap}thead th{background:var(--green-wash)}
+tbody tr+tr{border-top:1px solid #dce5dc}tbody tr:hover{background:#f4f7f1}.scroll{max-height:630px}.scroll th{position:sticky;top:0;z-index:1}
+.positive{color:#126047}.negative{color:var(--rust)}.baseline{color:var(--muted)}.chart{display:grid;gap:7px;padding:12px 15px;margin:8px 0 12px}
+.bar-row{display:grid;grid-template-columns:minmax(66px,205px) minmax(30px,1fr) 68px;gap:9px;align-items:center;font-variant-numeric:tabular-nums}
+.bar-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-track{position:relative;background:#edf1ec;height:12px;border-radius:5px;overflow:hidden}
+.bar-track::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #98a8a1}.bar{position:absolute;top:0;height:100%;background:#45967c}.bar.down{background:#bd795b}
+.matrix td{min-width:95px;vertical-align:top}.matrix small{display:block}.matrix td.up{background:#e1f0e6}.matrix td.down{background:#f6e8dd}.matrix td.empty{color:#64736b}
+.comparison{display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr);gap:12px}.legend{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0}.pill{border-radius:25px;background:var(--green-wash);padding:2px 9px;font-size:13px}
+details{margin-top:12px}.method{display:grid;gap:8px}.notice{padding:8px 10px;background:var(--rust-wash);border-radius:7px;margin-top:10px}
+@media(max-width:660px){main{width:calc(100% - 24px);padding-top:12px}header{padding:22px 16px}.cards{grid-template-columns:repeat(2,minmax(110px,1fr))}.comparison{grid-template-columns:1fr}th,td{padding:7px 8px}.bar-row{grid-template-columns:minmax(62px,110px) minmax(28px,1fr) 59px}.filters label{min-width:90px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>六模式强度与克制搭配</h1><p id="headline"></p></header>
+  <nav class="nav" aria-label="章节"><a href="#strength">角色总表</a><a href="#seats">身份与站位</a><a href="#relations">克制与搭配</a><a href="#true-draft">房间选将</a><a href="#method">统计口径</a></nav>
+  <section aria-labelledby="mode-heading">
+    <h2 id="mode-heading">对局范围</h2>
+    <div class="filters"><label>模式<select id="mode"></select></label></div>
+    <div class="cards" id="mode-stats"></div><p id="mode-detail"></p>
+  </section>
+  <section id="strength">
+    <h2>角色强度总表</h2><p class="desc">胜率按座位结算。同条件差值以所选身份、站位和出场顺序的全角色平均值为基准。</p>
+    <div class="filters">
+      <label>身份<select id="role"></select></label><label>站位<select id="seat"></select></label>
+      <label id="stage-label">出场顺序<select id="stage"></select></label>
+      <label id="active-label">第二命样本<select id="active"><option value="assigned">按编入阵容</option><option value="active">只看实际登场</option></select></label>
+      <label>角色搜索<input id="search" type="search" placeholder="姓名或编号"></label>
+      <label>排序<select id="rank"><option value="lift">同条件差值</option><option value="win">胜率</option><option value="damage">场均伤害</option><option value="sample">样本量</option></select></label>
+    </div>
+    <p id="active-note" class="desc"></p>
+    <div id="strength-plot" class="panel chart" aria-label="当前条件的前十五名相对强度"></div>
+    <div class="table scroll"><table><thead><tr><th>角色</th><th>样本</th><th>胜率</th><th>胜率 95% 区间</th><th>同条件基准</th><th>差值</th><th id="entered-cell">登场率</th><th>登场场均伤害</th><th>每百次操作技能数</th></tr></thead><tbody id="hero-table"></tbody></table></div>
+  </section>
+  <section id="seats">
+    <h2>单角色的身份与站位</h2><p class="desc">站位从本局首手顺着行动顺序编号。每格显示胜率、相对差值和样本数。</p>
+    <div class="filters"><label>查看角色<select id="focus"></select></label></div>
+    <div class="table"><table class="matrix"><thead id="seat-head"></thead><tbody id="seat-matrix"></tbody></table></div>
+  </section>
+  <section id="relations">
+    <h2>克制与搭配</h2><p class="desc">以下从所选角色的视角计算。正差值表示表现高于综合阵容预期。双命模式可切换编入阵容或两人都曾登场的样本。</p>
+    <div class="filters">
+      <label>关系<select id="relation"></select></label><label>最少共同局数<select id="min-pairs">
+        <option value="20">20 局</option><option value="40">40 局</option><option value="80">80 局</option><option value="150">150 局</option></select></label>
+      <label>比较对象<select id="peer"></select></label>
+      <label>排序<select id="pair-sort"><option value="desc">相对优势</option><option value="asc">相对劣势</option><option value="n">样本量</option></select></label>
+    </div>
+    <div class="comparison"><div class="panel"><h3 id="pair-title"></h3><p class="desc" id="pair-trend-note"></p><div id="pair-plot" class="chart"></div></div>
+      <div class="panel"><h3>跨模式对照</h3><div id="cross-plot" class="chart"></div></div></div>
+    <div class="table scroll"><table><thead><tr><th>比较角色</th><th>共同局</th><th>实际胜率</th><th>阵容预期</th><th>原始差值与 95% 区间</th><th>收缩后差值</th><th id="relay-head" hidden>接替登场率</th></tr></thead><tbody id="pair-table"></tbody></table></div>
+  </section>
+  <section id="true-draft">
+    <h2>房间选将抽样</h2><p class="desc">独立模拟实际候选池和大师选将。双命局用五选二，普通模式每席三选一，斗地主含真实叫分流程。</p>
+    <div id="draft-plot" class="panel chart"></div>
+    <div class="table scroll"><table><thead><tr><th>角色</th><th>候选次数</th><th>选中率</th><th>首发</th><th>接替</th><th>入选后的阵营胜率</th><th>实际登场率</th></tr></thead><tbody id="draft-table"></tbody></table></div>
+  </section>
+  <section id="method">
+    <h2>统计口径</h2>
+    <div class="panel method">
+      <p>主样本均匀抽取互不重复的角色，并使用游戏实际的角色、座位、牌运和终局计分。所有座位均通过大师陪练入口行动。规则引擎推进至真实终局后才计入，操作封顶和异常均另记并补抽。平局记 0.5 胜。</p>
+      <p>双命模式的首发与接替均记录编入阵容的胜负。只看实际登场时，第二名角色的样本已经经历首发阵亡，胜负会受进场局势影响。首手按实际第一回合起始位置定义，地主或主公因此固定在首手。</p>
+      <p>克制或搭配的预期用异折数据估计角色在身份、站位与出场顺序下的基准，并计入同队与敌方阵容的角色强度。差值是实测关联。排序时按 n／(n+80) 向零收缩，低频组合的不确定性更大。区间按单一配对的局为样本，适合结合样本量阅读。</p>
+      <p>「均已登场」按两角色都在该局出现筛选。其预期仍按完整初始阵容计算，接替角色能否进场会影响这组结果。</p>
+      <p>默认卡包和规则、权重指纹如下。<span id="study-id" class="pill"></span></p>
+      <p id="details"></p>
+      <p id="data-links"><a href="six-mode-strength.json">汇总数据</a> · <a href="six-mode-audit.json">分模式审计与复现种子</a></p>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="data"><!-- SIX_MODE_DATA --></script>
+<script>
+'use strict'
+const data = JSON.parse(document.getElementById('data').textContent)
+const byId = id => document.getElementById(id)
+const names = data.heroes.map(hero => hero.name)
+const roles = { fighter:'参战者', lord:'主公', guard:'忠臣', rebel:'反贼', renegade:'内奸', captain:'主将', deputy:'副将', landlord:'地主', farmer:'农民' }
+const relNames = { enemy:'敌方对阵', ally:'同阵营搭配', relay:'接替搭配 · 焦点先出场', enemyEntered:'敌方 · 均已登场', allyEntered:'同队 · 均已登场' }
+const relLabels = { enemy:'对阵', ally:'同队', relay:'首发 → 接替', enemyEntered:'对阵 · 均已登场', allyEntered:'同队 · 均已登场' }
+const count = n => n.toLocaleString('zh-CN')
+const pct = n => Number.isFinite(n) ? (n*100).toFixed(2)+'%' : '—'
+const pp = n => (n > 0 ? '+' : '') + (100*n).toFixed(2)
+const signed = n => n > 0 ? 'positive' : n < 0 ? 'negative' : 'baseline'
+const nameOf = index => names[index] || '角色'
+const phaseName = (mode, order) => mode.double ? order ? '接替' : '首发' : '单角色'
+const seatName = seat => seat === 0 ? '首手' : '第 '+(seat + 1)+' 席'
+const mode = () => data.modes[byId('mode').value]
+function e(tag,text,cls){
+  const node=document.createElement(tag)
+  if(text !== undefined) node.textContent=text
+  if(cls) node.className=cls
+  return node
+}
+function row(values){
+  const tr=e('tr')
+  values.forEach(value=>tr.append(value instanceof Node?value:e('td',value)))
+  return tr
+}
+function txt(value,cls){return e('td',value,cls)}
+function trHeader(values){const tr=e('tr');values.forEach(text=>tr.append(e('th',text)));return tr}
+function options(select,rows,prior=select.value){
+  select.replaceChildren(...rows.map(([value,label])=>{const item=e('option',label);item.value=value;return item}))
+  if([...select.options].some(option=>option.value===prior)) select.value=prior
+}
+function btn(label, handler){const node=e('button',label,'text-control');node.type='button';node.addEventListener('click',handler);return node}
+function grouped(items, selectors, pick){
+  return items.filter(context=>selectors.every(([key,value])=>value===''||String(context[key])===value)).map(pick)
+}
+function statistic(contexts,hero,active){
+  let n=0,w=0,expected=0,assigned=0,entered=0,damage=0,actions=0,skills=0
+  for(const c of contexts){
+    const stats=c.heroes[hero]
+    const onlyEntered=active && c.order===1
+    const [total,wins,live,liveWins,dealt,operated,used]=stats
+    const samples=onlyEntered?live:total
+    n+=samples
+    w+=onlyEntered?liveWins:wins
+    expected+=samples*(onlyEntered?c.totals[3]/Math.max(1,c.totals[2]):c.totals[1]/Math.max(1,c.totals[0]))
+    assigned+=total;entered+=live;damage+=dealt;actions+=operated;skills+=used
+  }
+  const win=w/n,base=expected/n
+  const z=1.96,denom=1+z*z/Math.max(1,n)
+  const margin=z*Math.sqrt((win*(1-win)+z*z/(4*n))/n)/denom
+  const midpoint=(win+z*z/(2*n))/denom
+  return {hero,n,win,base,lift:win-base,entry:entered/assigned,damage:damage/entered,
+    skills:100*skills/Math.max(1,actions),interval:[midpoint-margin,midpoint+margin]}
+}
+function barPlot(parent,items){
+  const max=Math.max(.04,...items.map(item=>Math.abs(item.value)))
+  parent.replaceChildren(...items.map(({label,value,sub})=>{
+    const node=e('div',undefined,'bar-row'), track=e('div',undefined,'bar-track')
+    const marker=e('i',undefined,value<0?'bar down':'bar')
+    const size=Math.abs(value)*50/max
+    marker.style.left=(value<0?50-size:50)+'%';marker.style.width=size+'%'
+    track.title=sub||pp(value);track.append(marker)
+    const by=e('span',label);by.title=label
+    node.append(by,track,e('span',pp(value),signed(value)))
+    return node
+  }))
+}
+function updateStrength(){
+  const d=mode(), usingActive=d.double&&byId('active').value==='active'
+  const contexts=grouped(d.contexts,[['role',byId('role').value],['seat',byId('seat').value],['order',byId('stage').value]],x=>x)
+  const needle=byId('search').value.trim().toLowerCase()
+  const order=byId('rank').value
+  const stats=data.heroes.map((hero,idx)=>statistic(contexts,idx,usingActive)).filter(r=>r.n&&(!needle||
+    (nameOf(r.hero)+data.heroes[r.hero].id).toLowerCase().includes(needle)))
+  stats.sort((a,b)=>order==='sample'?b.n-a.n:(b[order]||0)-(a[order]||0))
+  byId('active-note').textContent=usingActive?'接替角色按实际进入第二命的对局计算。':'编入接替位的角色按该席位完整胜负计入，登场率单列。'
+  byId('active-note').hidden=!d.double
+  byId('entered-cell').hidden=!d.double
+  barPlot(byId('strength-plot'),stats.slice(0,15).map(r=>({label:nameOf(r.hero),value:r.lift,sub:'胜率 '+pct(r.win)+' · '+count(r.n)+' 样本'})))
+  byId('hero-table').replaceChildren(...stats.map(r=>{
+    const first=e('td')
+    first.append(btn(nameOf(r.hero),()=>{byId('focus').value=r.hero; updateFocus(); byId('seats').scrollIntoView({block:'start'})}))
+    return row([first,count(r.n),pct(r.win),r.interval.map(pct).join(' – '),pct(r.base),txt(pp(r.lift),signed(r.lift)),
+      ...(d.double?[pct(r.entry)]:[]),Number.isFinite(r.damage)?r.damage.toFixed(2):'—',r.skills.toFixed(1)])
+  }))
+}
+function updateFocus(){
+  const d=mode(),hero=Number(byId('focus').value)
+  byId('seat-head').replaceChildren(trHeader(['身份与次序',...Array.from({length:d.seats},(_,index)=>seatName(index))]))
+  const bands=[...new Set(d.contexts.map(c=>c.role+':'+c.order))].sort()
+  byId('seat-matrix').replaceChildren(...bands.map(band=>{
+    const [role,order]=band.split(':')
+    const values=Array.from({length:d.seats},(_,seat)=>{
+      const stats=statistic(d.contexts.filter(c=>c.seat===seat&&c.role===role&&c.order===Number(order)),hero,byId('active').value==='active')
+      if(!stats.n) return txt('—','empty')
+      const cell=e('td',undefined,stats.lift>.015?'up':stats.lift<-.015?'down':undefined)
+      cell.append(e('strong',pct(stats.win)),e('small',pp(stats.lift)+' 点 · '+count(stats.n)+' 样本'))
+      cell.title='同条件基准 '+pct(stats.base)+' · '+stats.interval.map(pct).join(' – ')
+      return cell
+    })
+    return row([roles[role]+' · '+phaseName(d,Number(order)),...values])
+  }))
+  updateRelations()
+}
+function updateRelations(){
+  const d=mode(),hero=Number(byId('focus').value),type=byId('relation').value
+  const all=d.pairs[type]?.[hero]||[]
+  const cutoff=Number(byId('min-pairs').value)
+  const order=byId('pair-sort').value
+  const list=all.filter(v=>v[1]>=cutoff).sort((a,b)=>order==='n'?b[1]-a[1]:order==='asc'?a[5]-b[5]:b[5]-a[5])
+  if(list.length&&(!byId('peer').value||Number(byId('peer').value)===hero))byId('peer').value=list[0][0]
+  const peer=Number(byId('peer').value)
+  const selected=all.find(item=>item[0]===peer)
+  byId('pair-title').textContent=nameOf(hero)+' · '+relLabels[type]
+  byId('pair-trend-note').textContent=selected?nameOf(peer)+' · '+count(selected[1])+' 局 · 差值 '+pp(selected[4])+' 个百分点':
+    '该条件暂无共同出场样本。'
+  barPlot(byId('pair-plot'),list.slice(0,10).map(item=>({label:nameOf(item[0]),value:item[5],sub:count(item[1])+' 局'})))
+  barPlot(byId('cross-plot'),Object.values(data.modes).flatMap(current=>{
+    const item=current.pairs[type]?.[hero]?.find(value=>value[0]===peer)
+    return item&&item[1]>=cutoff?[{label:current.name,value:item[5],sub:count(item[1])+' 局'}]:[]
+  }))
+  byId('relay-head').hidden=type!=='relay'
+  byId('pair-table').replaceChildren(...list.map(([opponent,n,win,base,diff,stabilized,radius,entered])=>{
+    const first=e('td')
+    first.append(btn(nameOf(opponent),()=>{byId('peer').value=opponent;updateRelations()}))
+    return row([first,count(n),pct(win),pct(base),txt(pp(diff)+' ['+pp(diff-radius)+', '+pp(diff+radius)+']',signed(diff)),
+      txt(pp(stabilized),signed(stabilized)),...(type==='relay'?[pct(entered/n)]:[])])
+  }))
+}
+function updateDraft(){
+  const all=mode().drafted.map(([seen,picked,wins,first,second,entered],i)=>({seen,picked,wins,first,second,entered,i}))
+    .filter(row=>row.seen).sort((a,b)=>b.picked/b.seen-a.picked/a.seen)
+  const rate=mode().double ? .4 : 1/3
+  barPlot(byId('draft-plot'),all.slice(0,14).map(r=>({label:nameOf(r.i),value:r.picked/r.seen-rate,sub:pct(r.picked/r.seen)+' 入选率'})))
+  byId('draft-table').replaceChildren(...all.map(r=>row([nameOf(r.i),count(r.seen),pct(r.picked/r.seen),count(r.first),count(r.second),pct(r.wins/r.picked),pct(r.entered/r.picked)])))
+}
+function updateMode(){
+  const d=mode()
+  const cards=[['均匀阵容完成局',count(d.sampledGames)],['大师选将完成局',count(d.draftedGames)],['有效操作',count(d.actions)],
+    [d.double?'第二命实际登场率':'每局平均回合',d.double?pct(d.startedCount/d.setCount):(d.turns/(d.sampledGames+d.draftedGames)).toFixed(1)]]
+  byId('mode-stats').replaceChildren(...cards.map(([label,value])=>{const card=e('div');card.append(e('strong',value),e('small',label));return card}))
+  byId('mode-detail').textContent='尝试 '+count(d.attempts)+' 局 · 补抽 '+count(d.attempts-d.sampledGames-d.draftedGames)+' 局'+
+    (Object.keys(d.failures).length?' · '+Object.entries(d.failures).map(([key,n])=>key+' '+count(n)).join('，'):'')
+  byId('stage-label').hidden=!d.double
+  byId('active-label').hidden=!d.double
+  options(byId('role'),[['','全部身份'],...[...new Set(d.contexts.map(c=>c.role))].map(key=>[key,roles[key]])])
+  options(byId('seat'),[['','全部站位'],...Array.from({length:d.seats},(_,index)=>[index,seatName(index)])])
+  options(byId('stage'),d.double?[['','全部次序'],[0,'首发'],[1,'接替']]:[['','单角色']])
+  options(byId('relation'),Object.keys(d.pairs).filter(key=>key!=='ally'||d.seats>2).map(key=>[key,relNames[key]]))
+  byId('details').textContent='交叉检验 Brier 误差 · 本模式阵容估计 '+d.modelCheck.brier.toFixed(4)+' · 单用身份与站位 '+d.modelCheck.priorBrier.toFixed(4)+'。原始数表包含各情境与配对的样本数。'
+  updateStrength();updateFocus();updateDraft()
+}
+const heroOptions=data.heroes.map((hero,index)=>[index,hero.name])
+options(byId('mode'),Object.entries(data.modes).map(([key,d])=>[key,d.name]))
+options(byId('focus'),heroOptions)
+options(byId('peer'),heroOptions,'1')
+byId('headline').textContent=(data.complete?'正式复测':'预览样本')+' · '+names.length+' 名角色 · '+count(Object.values(data.modes).reduce((n,m)=>n+m.sampledGames+m.draftedGames,0))+' 个完成局 · 全桌大师陪练'
+byId('data-links').hidden=!data.complete
+byId('study-id').textContent=data.study+' · '+data.fingerprint.slice(0,16)+' · '+(data.packs||[]).join(' / ')
+byId('mode').addEventListener('change',updateMode)
+for(const id of ['role','seat','stage','rank'])byId(id).addEventListener('change',updateStrength)
+byId('active').addEventListener('change',()=>{updateStrength();updateFocus()})
+byId('search').addEventListener('input',updateStrength)
+byId('focus').addEventListener('change',updateFocus)
+for(const id of ['relation','peer','min-pairs','pair-sort'])byId(id).addEventListener('change',updateRelations)
+updateMode()
+</script>
+</body>
+</html>

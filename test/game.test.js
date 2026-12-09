@@ -264,7 +264,7 @@ for (const { title, mode, heroes, seed, difficultyOffset } of [
         }));
         const packs = getCatalog().packs.map((pack) => pack.id);
         const state = createGame({ mode, players, packs, seed });
-        finishWithBots(state, 1200);
+        finishWithBots(state, 1800);
         assert.ok(state.result.winnerIds.length);
     });
 }

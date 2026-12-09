@@ -1,0 +1,28 @@
+{
+  "revision": "tree-v2-cf",
+  "samples": 3269,
+  "byMode": {
+    "duel": 40,
+    "landlord": 40,
+    "teams": 40,
+    "identity": 40,
+    "free": 40
+  },
+  "baseline_ms": {
+    "median": 0.07549999999991996,
+    "p95": 0.3247000000000071,
+    "p99": 0.8386000000000422
+  },
+  "node_ms": {
+    "median": 0.19079999999985375,
+    "p95": 0.5693999999999733,
+    "p99": 1.0699000000004162
+  },
+  "parameters": 10698,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "compared_states": 200,
+  "max_policy_error": 2.86102294921875e-06,
+  "max_value_error": 1.1920928955078125e-07,
+  "cuda_batch_ms": 1.5921624000184238,
+  "peak_mib": 10.94873046875
+}

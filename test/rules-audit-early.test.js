@@ -260,7 +260,7 @@ test('摸鱼免除下一次完整伤害，随后伤害正常结算', () => {
 test('独占能翻回已翻面的目标', () => {
   const state = game(['hero_023', 'hero_041'])
   const [owner, opponent] = state.players
-  if (state.pending?.skillId === 'hero_023:选拔') pass(state, owner.id)
+  while (state.pending?.skillId === 'hero_023:选拔') pass(state, owner.id)
   opponent.flipped = true
   act(state, owner.id, ({ skillId, targetIds }) => skillId === 'hero_023:独占' && targetIds[0] === opponent.id)
 
@@ -357,7 +357,7 @@ test('金牌根据改判后的黑牌获得牌并继续准备阶段的判定', ()
   assert.ok(judge.hand.some(({ id }) => id === 'fixture-medal-original'))
 })
 
-test('虫飞猜中时立即获得已展示的牌，后续猜错只失去新展示牌', () => {
+test('虫飞立即获得已展示的牌，终止时也获得猜错的牌', () => {
   const state = game(['hero_030', 'hero_041'])
   const [owner] = state.players
   state.deck.push(card('attack', 'club', '9', 'wrong'), card('dodge', 'heart', '8', 'won-b'), card('attack', 'spade', '7', 'won-a'))
@@ -365,8 +365,9 @@ test('虫飞猜中时立即获得已展示的牌，后续猜错只失去新展�
   act(state, owner.id, ({ value }) => value === 'equal')
   act(state, owner.id, ({ value }) => value === 'larger')
 
-  assert.deepEqual(owner.hand.map(({ id }) => id), ['fixture-won-a', 'fixture-won-b'])
-  assert.ok(state.discard.some(({ id }) => id === 'fixture-wrong'))
+  assert.deepEqual(owner.hand.map(({ id }) => id), ['fixture-won-a', 'fixture-won-b', 'fixture-wrong'])
+  assert.equal(owner.flags.insectCards, 3)
+  assert.ok(!state.discard.some(({ id }) => id === 'fixture-wrong'))
 })
 
 test('鸡舞按最近一次虫飞所得牌数限制次数，并在新回合重算已发动次数', () => {
@@ -392,6 +393,7 @@ test('求谅在自己的回合每获得一张牌都须弃置一张手牌', () =>
   const [opponent, owner] = state.players
   if (state.pending?.skillId === 'hero_031:贴心') pass(state, owner.id)
   opponent.hand = []
+  delete owner.flags.care // Isolate the self-turn obligation from the opponent's turn-end adjustment.
   owner.hand = [card('heal', 'diamond', 'K', 'keep')]
   state.deck.push(card('attack', 'heart', '7', 'draw-a'), card('attack', 'diamond', '8', 'draw-b'))
   act(state, opponent.id, ({ type }) => type === 'end')
@@ -463,6 +465,25 @@ test('白眼被指定者没有可用牌时失去一点体力', () => {
   assert.equal(owner.hp, 4)
 })
 
+test('白眼的任怨装备已离场时刷新合法应答并按放弃扣体力', () => {
+  const state = game(['hero_039', 'hero_046'])
+  const [owner, opponent] = state.players
+  opponent.hand = []
+  state.deck.push(card('dodge', 'heart', '2', 'opponent-draw-1'), card('dodge', 'heart', '3', 'opponent-draw-2'))
+  const weapon = card('extended', 'spade', '9', 'old-weapon')
+  opponent.equipment = [weapon]
+  act(state, owner.id, ({ targetIds }) => targetIds?.[0] === opponent.id)
+  act(state, owner.id, ({ type }) => type === 'end')
+  const option = getLegalActions(state, opponent.id).find(action => action.virtualProvider?.skillId === 'hero_046:任怨')
+  assert.ok(option)
+  applyAction(state, owner.id, { type: 'force', operation: 'discard', targetId: opponent.id, cardId: weapon.id }, { hostId: owner.id })
+  assert.deepEqual(getLegalActions(state, opponent.id), [{ type: 'pass' }])
+  assert.throws(() => applyAction(state, opponent.id, option))
+  const hp = opponent.hp
+  pass(state, opponent.id)
+  assert.equal(opponent.hp, hp - 1)
+})
+
 test('狂暴由标记最多者判定，判到救援时其体力降至一点', () => {
   const state = game(['hero_041', 'hero_039', 'hero_036'])
   const [source, owner] = state.players
@@ -508,5 +529,18 @@ test('捡垃圾可取同色判定牌，也可在同回合的下一个弃置事�
     act(state, owner.id, ({ cardIds }) => cardIds?.[0] === discarded)
     act(state, owner.id, ({ cardIds }) => cardIds?.[0] === gained)
     assert.ok(owner.hand.some(({ id }) => id === gained))
+  }
+})
+
+test('虫飞第一次猜错也得到两张牌，空牌堆时得到已展示的第一张', () => {
+  for (const second of [true, false]) {
+    const state = game(['hero_030', 'hero_041'])
+    const [owner] = state.players
+    state.discard = []
+    state.deck = [...(second ? [card('dodge', 'heart', '8', 'second-wrong')] : []), card('attack', 'spade', '7', 'first-wrong')]
+    act(state, owner.id, ({ value }) => value === 'start')
+    act(state, owner.id, ({ value }) => value === 'larger')
+    assert.deepEqual(owner.hand.map(item => item.id), ['fixture-first-wrong', ...(second ? ['fixture-second-wrong'] : [])])
+    assert.equal(owner.flags.insectCards, second ? 2 : 1)
   }
 })

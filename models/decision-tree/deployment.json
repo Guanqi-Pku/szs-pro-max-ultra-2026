@@ -1,0 +1,78 @@
+{
+  "draft": true,
+  "bid": false,
+  "modes": {
+    "duel": {
+      "file": "tree-v2-cf.json",
+      "weight": 0.32,
+      "margin": 0.36
+    },
+    "identity": {
+      "file": "tree-v2-cf.json",
+      "weight": 0.43,
+      "margin": 0.64
+    },
+    "teams": {
+      "file": "tree-v2-cf.json",
+      "weight": 0.32,
+      "margin": 0.36
+    },
+    "free": {
+      "file": "tree-v2-rl.json",
+      "weight": 0.36,
+      "margin": 0.65
+    },
+    "landlord": {
+      "file": "tree-v2-rl.json",
+      "weight": 0.36,
+      "margin": 0.65
+    }
+  },
+  "heroes": {
+    "hero_025": {
+      "teams": 1,
+      "duel": 0.65
+    },
+    "hero_028": {
+      "landlord": 1,
+      "teams": 0.65
+    },
+    "hero_029": {
+      "free": 1
+    },
+    "hero_045": {
+      "teams": 0.65,
+      "identity": 0.65
+    },
+    "hero_064": {
+      "teams": 1,
+      "duel": 1
+    },
+    "hero_031": {
+      "teams": 1
+    },
+    "hero_033": {
+      "duel": 1
+    },
+    "hero_073": {
+      "landlord": {
+        "blend": 1,
+        "recipe": "phys-cycle",
+        "requiresCharacters": [
+          "hero_060",
+          "hero_072"
+        ],
+        "seats": 3
+      },
+      "free": {
+        "blend": 1,
+        "recipe": "phys-cycle",
+        "requiresCharacters": [
+          "hero_060",
+          "hero_072"
+        ],
+        "seats": 4
+      }
+    }
+  }
+}

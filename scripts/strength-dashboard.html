@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三中杀 · 五模式强度与陪练决策</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1513;--ink:#f4f4e8;--muted:#a6b9ac;--line:#365047;--panel:#12231e;--accent:#e7c383;--mint:#8ed9b2;--danger:#ef998d;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:1320px;margin:auto;padding:28px clamp(12px,4vw,52px) 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;display:flex;gap:12px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+h1{font-size:clamp(1.75rem,4.2vw,3rem);margin:0;line-height:1.17}h2{font-size:1.3rem;margin:0 0 10px}h3{font-size:1rem;margin:.75rem 0 0}
+p{margin:.35rem 0 .65rem}a{color:var(--mint);text-underline-offset:4px}nav{display:flex;gap:18px;flex-wrap:wrap}
+header p,.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0}
+.stats div,.panel,.flow li{background:var(--panel);border:1px solid var(--line);border-radius:10px}.stats div{padding:12px 15px}
+.stats strong{display:block;color:var(--accent);font-size:clamp(1.1rem,2vw,1.5rem);font-variant-numeric:tabular-nums}
+.panel{padding:clamp(10px,2vw,24px);margin:18px 0}.controls{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+label{display:inline-flex;align-items:center;gap:7px}input,select{font:inherit;color:var(--ink);background:#0e1b17;border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%}input:focus,select:focus,a:focus{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow:auto;max-height:620px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:#172d26;z-index:1}tbody tr:hover{background:#172d26}.positive{color:var(--mint)}.negative{color:var(--danger)}
+.bar{display:inline-block;vertical-align:middle;width:76px;height:5px;border-radius:3px;background:#30483e;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:3px}.pair{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:15px 0}
+.flow li{padding:12px;position:relative}.flow li strong{display:block;color:var(--accent)}.flow li:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:33%;color:var(--accent)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.tiers div{padding:10px;background:#0d1c17;border-left:2px solid var(--mint)}.tiers strong{display:block;color:var(--mint)}
+.well{border-left:3px solid var(--accent);padding-left:12px;margin:8px 0}.choice{color:var(--accent)}
+@media(max-width:700px){.stats,.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:1fr;gap:10px}.flow li:not(:last-child)::after{content:"↓";top:auto;bottom:-15px;right:16px}.controls label{flex-wrap:wrap}.bar{width:42px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>三中杀 · 五模式强度与陪练决策</h1><p id="subtitle"></p></div>
+<nav aria-label="报告导航"><a href="#strength">角色强度</a><a href="#duel-pair">单挑对阵</a><a href="#logic">Bot 决策</a><a href="#methods">方法</a></nav></header>
+<section class="stats" id="stats" aria-label="各模式有效对局"></section>
+<section class="panel" id="strength">
+<h2>角色强度</h2>
+<div class="controls" aria-label="筛选角色">
+<label>模式 <select id="mode"></select></label><label>身份 <select id="role"></select></label>
+<label>难度 <select id="tier"></select></label><label>排序 <select id="order"><option value="adjusted">高出同身份基准</option><option value="rate">胜率</option><option value="n">样本量</option><option value="damage">场均伤害</option></select></label>
+<label>搜索 <input type="search" id="hero-search" placeholder="角色名或编号"></label></div>
+<p class="muted" id="caption"></p>
+<div class="scroll"><table><thead><tr><th>角色</th><th>出场</th><th>胜率</th><th>95% 区间</th><th>较同身份基准</th><th>场均伤害</th><th>场均承伤</th><th>场均技能操作</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<h3>四档陪练在该模式的表现</h3><div class="tiers" id="tier-stats"></div>
+</section>
+<section class="panel" id="duel-pair">
+<h2>单挑对阵</h2><div class="pair"><label>甲 <select id="first"></select></label><label>乙 <select id="second"></select></label><p id="head-to-head"></p></div>
+<small>固定角色对阵的记录按本次对局样本汇总，包含交换出的不同席位与难度。</small>
+</section>
+<section class="panel" id="logic">
+<h2>陪练如何选动作</h2>
+<ol class="flow">
+<li><strong>合法行动</strong>引擎生成当前窗口的合法按钮，包括支付、响应和多步追问。</li>
+<li><strong>读取可见状态</strong>自己的牌、公开牌区、身份与记录，以及当前合法私密提示。</li>
+<li><strong>处理专门窗口</strong>先判断濒死、改判、阵亡补偿、拼点、移除区与可选费用。</li>
+<li><strong>角色与难度评分</strong>结合资源成本、阵营收益、进攻时序和四档权重。</li>
+<li><strong>提交并重新评估</strong>提交最高分的合法操作，规则引擎推进到下一个窗口。</li>
+</ol>
+<div class="tiers" id="profiles"></div>
+<div class="controls">
+<label>实况样例 <select id="example"></select></label><label>查看难度 <select id="ex-tier"></select></label>
+</div>
+<p id="example-copy"></p><p class="well" id="example-selection"></p>
+<div class="scroll"><table><thead><tr><th>运行时候选行动</th><th>评分</th></tr></thead><tbody id="candidates"></tbody></table></div>
+</section>
+<section class="panel" id="methods">
+<h2>统计口径</h2>
+<p>使用默认卡包。每局用固定种子生成合法牌序。每种模式轮换焦点角色和席位，四档陪练混合对局。斗地主强度样本在开局时直接分配地主与农民，实际房间的叫分、候选将和认地主流程另由联机测试验证。</p>
+<p>百分比是获胜席位数除以出场次数。身份分组用于控制阵营的基础胜率差异。角色表可按身份或陪练难度筛选。场均伤害统计实际伤害事件，失去体力单独结算。区间用 Wilson 二项近似，适合比较样本精度。</p>
+<p id="run-details"></p><p id="failures"></p>
+<p><a id="raw-link" href="strength-study.json">原始汇总 JSON</a> · <a href="三中杀深度对局与选将报告.html">此前对局与选将报告</a></p>
+</section>
+</main>
+<script>
+'use strict';
+const model = /*__STUDY_DATA__*/;
+const { result, examples, profiles } = model;
+const d = id => document.getElementById(id);
+const modeNames = {duel:'单挑',identity:'身份局',teams:'组队',free:'自由混战',landlord:'斗地主'};
+const roleNames = {fighter:'参战者',lord:'主公',guard:'忠臣',rebel:'反贼',renegade:'内奸',red:'红队',blue:'蓝队',landlord:'地主',farmer:'农民'};
+const tierNames = {easy:'轻松',normal:'标准',hard:'进阶',expert:'大师'};
+const tiers = {easy:'短回合，优先直接收益与基本生存。',normal:'识别公开阵营，权衡防御牌和技能费用。',hard:'关注击杀机会、连环收益和阵营协作。',expert:'评估装备、过牌、取牌与出杀的先后，保留关键响应。'};
+const num = n => new Intl.NumberFormat('zh-CN').format(n);
+const pct = n => (100*n).toFixed(1) + '%';
+const sign = n => (n >= 0 ? '+' : '') + (100*n).toFixed(1) + ' 个百分点';
+function item(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;}
+function options(select,entries){select.replaceChildren(...entries.map(([value,label])=>{const node=item('option',label);node.value=value;return node;}));}
+function block(label,value,detail){const box=item('div');box.append(item('span',label),item('strong',value),item('small',detail));return box;}
+function row(tbody, data){const line=item('tr');data.forEach((value,i)=>{const cell=item('td');if(value instanceof Node)cell.append(value);else cell.textContent=value;line.append(cell);});tbody.append(line);}
+function rate(s){return s?.n ? s.wins/s.n : 0;}
+function wilson(s){const p=rate(s),n=s.n,z=1.96,a=1+z*z/n,m=(p+z*z/(2*n))/a,r=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/a;return pct(Math.max(0,m-r))+' – '+pct(Math.min(1,m+r));}
+const availableModes=Object.entries(modeNames).filter(([id])=>result.modes[id]);
+const games=Object.values(result.modes).reduce((n,m)=>n+m.completed,0);
+const attempts=Object.values(result.modes).reduce((n,m)=>n+m.attempts,0);
+d('subtitle').textContent=num(games)+' 局完成 · '+result.characters.length+' 名角色 · '+result.workers+' 路计算';
+options(d('mode'),availableModes);options(d('tier'),[['','全部'],...Object.entries(tierNames)]);options(d('ex-tier'),Object.entries(tierNames));
+d('ex-tier').value='expert';
+d('stats').replaceChildren(...availableModes.map(([id,label])=>{const m=result.modes[id];return block(label,num(m.completed),'局有效 · '+(m.actions/m.completed).toFixed(0)+' 步/局');}));
+function modeChanged(){const m=result.modes[d('mode').value];options(d('role'),[['','全部'],...Object.keys(m.roles).map(id=>[id,roleNames[id]||id])]);renderStrength();}
+function renderStrength(){
+  const m=result.modes[d('mode').value], role=d('role').value, tier=d('tier').value, query=d('hero-search').value.trim().toLowerCase();
+  const table=d('ranking');table.replaceChildren();
+  const rows=result.characters.filter(c=>!query||c.name.toLowerCase().includes(query)||c.id.includes(query)).map(c=>{
+    const s=role?m.byHeroRole[c.id+':'+role]:tier?m.byHeroTier[c.id+':'+tier]:m.byHero[c.id];
+    if(!s?.n)return null;
+    const keys=role?[role]:Object.keys(m.roles);
+    const baseRate=role ? rate(m.roles[role]) : tier ? rate(m.tiers[tier]) : keys.reduce((n,r)=>n+rate(m.roles[r])*(m.byHeroRole[c.id+':'+r]?.n||0),0)/s.n;
+    return {c,s,n:s.n,rate:rate(s),adjusted:rate(s)-baseRate,damage:s.damage/s.n};
+  }).filter(Boolean).sort((a,b)=>b[d('order').value]-a[d('order').value]||b.n-a.n);
+  d('caption').textContent=(role?roleNames[role]:'全身份')+' / '+(tier?tierNames[tier]:'全难度')+' · '+rows.length+' 名角色 · 基准为同身份平均；筛难度时用该档的模式平均。';
+  for(const x of rows){const vis=item('span');const bar=item('span',null,'bar');const fill=item('i');fill.style.width=pct(x.rate);bar.append(fill);vis.append(bar,pct(x.rate));row(table,[x.c.name,num(x.n),vis,wilson(x.s),item('span',sign(x.adjusted),x.adjusted>=0?'positive':'negative'),x.damage.toFixed(2),(x.s.taken/x.n).toFixed(2),(x.s.skills/x.n).toFixed(1)]);}
+  d('tier-stats').replaceChildren(...Object.keys(tierNames).filter(t=>m.tiers[t]).map(t=>block(tierNames[t],pct(rate(m.tiers[t])),num(m.tiers[t].n)+' 席')));
+}
+options(d('first'),result.characters.map(c=>[c.id,c.name]));options(d('second'),result.characters.map(c=>[c.id,c.name]));d('second').selectedIndex=1;
+function pairView(){const a=d('first').value,b=d('second').value,p=result.modes.duel?.pairs[[a,b].sort().join(':')];d('head-to-head').textContent=a===b?'请选择两名不同角色。':p?.n?'甲胜 '+num(a<b?p.wins:p.n-p.wins)+' / '+num(p.n)+' · '+pct((a<b?p.wins:p.n-p.wins)/p.n):'当前汇总没有这一对阵。';}
+d('profiles').replaceChildren(...Object.keys(profiles).map(k=>block(tierNames[k],null,tiers[k])));
+options(d('example'),examples.map((e,i)=>[i,e.title]));
+function strategy(){const e=examples[Number(d('example').value)],current=e.alternatives[d('ex-tier').value];d('example-copy').textContent=e.description;d('example-selection').replaceChildren(item('span',e.prompt+' '),item('strong',current.choice,'choice'));const table=d('candidates');table.replaceChildren();for(const candidate of current.candidates)row(table,[candidate.label,candidate.score==null?'由规则分支决定':candidate.score.toFixed(2)]);}
+const missing=attempts-games;
+d('run-details').textContent='共启动 '+num(attempts)+' 局。每局上限 '+num(result.cap)+' 次操作。规则摘要 '+result.ruleSource.slice(0,16)+'。用时 '+num(result.elapsedSeconds)+' 秒。';
+if(result.gamesPerMode < 50001)d('raw-link').href='strength-study-check.json';
+d('failures').textContent=missing?'未计入强度的样本 '+num(missing)+' 局。原因与起始种子在原始 JSON 的 failureCounts 和 samples 中。':'所有启动的样本均完成。';
+d('mode').addEventListener('change',modeChanged);
+for(const id of ['order','hero-search'])d(id).addEventListener('input',renderStrength);
+d('role').addEventListener('change',()=>{if(d('role').value)d('tier').value='';renderStrength();});
+d('tier').addEventListener('change',()=>{if(d('tier').value)d('role').value='';renderStrength();});
+for(const id of ['first','second'])d(id).addEventListener('change',pairView);
+for(const id of ['example','ex-tier'])d(id).addEventListener('change',strategy);
+modeChanged();pairView();strategy();
+</script>
+</body>
+</html>
+

@@ -1,6 +1,6 @@
 const { isAttack, isRed } = require('./cards')
 const { responseActions } = require('./actions')
-const { getEvents, onConversion } = require('./skills')
+const { getEvents, onConversion, grantSkills, nativeSkills } = require('./skills')
 
 const RECRUIT = 'hero_033:老大'
 const GUIDE = 'hero_033:消息'
@@ -40,11 +40,12 @@ function recruits(player) {
   return player.flags.recruits || []
 }
 
-function removeRecruit(player, targetId) {
+function removeRecruit(context, targetId) {
+  const { player } = context
   const relations = recruits(player)
   const gone = relations.filter((relation) => relation.targetId === targetId || player.id === targetId)
+  for (const relation of gone) grantSkills(context, 'recruit:' + relation.targetId, [])
   player.flags.recruits = relations.filter((relation) => !gone.includes(relation))
-  player.extraSkills = player.extraSkills.filter((id) => !gone.some((relation) => relation.skillId === id))
   player.markers.recruits = player.flags.recruits.length
 }
 
@@ -60,12 +61,14 @@ function availableRecruit({ api, state, player }, target) {
 
 function borrowedChoices(player, target) {
   const { characters } = require('./catalog')
-  const character = characters[target.characterId]
-  return (character?.skills || []).filter(({ id, kind, description }) =>
-    !id.startsWith(`${player.characterId}:`) && !player.extraSkills.includes(id) &&
-    ['active', 'reactive'].includes(kind) && !/^\s*[：:]?\s*锁定技/u.test(description) &&
-    ![RECRUIT, GUIDE, COMMAND].includes(id))
-    .map(({ id, name }) => ({ value: id, label: `获得「${name}」` }))
+  const owned = new Set([...nativeSkills(player), ...player.extraSkills])
+  const offered = new Set([...nativeSkills(target), ...target.extraSkills])
+  const sources = new Set([...offered].map(id => id.split(':')[0]))
+  return [...sources].flatMap(id => characters[id]?.skills || []).filter(({ id, kind, description }) =>
+    offered.has(id) && !owned.has(id) && !target.disabledSkills.includes(id) &&
+    kind !== 'manual' && (kind !== 'passive' || /可以|可选择/u.test(description)) &&
+    !/^\s*[：:]?\s*锁定技/u.test(description) && ![RECRUIT, GUIDE, COMMAND].includes(id))
+    .map(({ id, name }) => ({ value: id, label: '获得「' + name + '」' }))
 }
 
 module.exports = ({ register, offer, skillEffect }) => {
@@ -379,7 +382,9 @@ module.exports = ({ register, offer, skillEffect }) => {
     player.flags.recruits = [...recruits(player), { targetId: target.id }]
     player.markers.recruits = player.flags.recruits.length
     api.log(state, 'skill', `${target.name}成为${player.name}的小弟。`, player.id, { targetId: target.id })
-    api.queue(state, offer(player, RECRUIT, borrowedChoices(player, target), '老大：可获得该角色的一项非锁定技。', { step: 'borrow', targetId: target.id }))
+    const choices = borrowedChoices(player, target)
+    if (choices.length) api.queue(state, offer(player, RECRUIT, choices, '老大：可获得该角色的一项非锁定技。', { step: 'borrow', targetId: target.id }))
+    else api.log(state, 'skill', target.name + '没有可获得的非锁定技。', player.id, { targetId: target.id })
   }
 
   function offerGift(context, recipient, remaining) {
@@ -392,7 +397,7 @@ module.exports = ({ register, offer, skillEffect }) => {
 
   register(33, '老大', {
     kind: 'active',
-    note: '可从小弟角色表中的非锁定主动技和响应技选择一项。借来的技能保留其自身发动条件。',
+    note: '可从小弟当前拥有的非锁定技中选择一项。获得后按原技能条件发动。',
     actions(context) {
       const { player, state } = context
       if (!player.hand.length || recruits(player).length >= recruitLimit(player)) return []
@@ -405,7 +410,7 @@ module.exports = ({ register, offer, skillEffect }) => {
       },
       skillActivated({ player, skillId }, id) {
         const relation = recruits(player).find((item) => item.skillId === skillId)
-        return relation ? skillEffect(player, id, {}, { step: 'reward', targetId: relation.targetId }) : null
+        return relation ? skillEffect(player, id, {}, { step: 'reward', targetId: relation.targetId, borrowedSkillId: skillId }) : null
       },
     },
     globalEvents: {
@@ -426,23 +431,36 @@ module.exports = ({ register, offer, skillEffect }) => {
           player.flags.recruitLimitBonus = (player.flags.recruitLimitBonus || 0) - data.amount
           return
         case 'release':
-          removeRecruit(player, data.targetId)
+          removeRecruit(context, data.targetId)
           return
-        case 'reward':
-          api.draw(state, player, 1)
+        case 'reward': {
+          const gained = api.draw(state, player, 1)
+          // A reward draw cannot immediately trigger the exact skill that paid for it.
+          if (gained.length && state.effects[0]?.name === 'handGained' && state.effects[0].playerId === player.id) {
+            state.effects[0].excludeSkillId = data.borrowedSkillId
+          }
           api.draw(state, target, 1)
           return
+        }
         case 'borrow': {
           const relation = recruits(player).find(({ targetId }) => targetId === target?.id)
-          if (relation && !relation.skillId) {
-            relation.skillId = action.value
-            player.extraSkills.push(action.value)
+          const choice = target?.alive && borrowedChoices(player, target).find(item => item.value === action.value)
+          if (relation && !relation.skillId && choice) {
+            grantSkills(context, 'recruit:' + target.id, [choice.value])
+            relation.skillId = choice.value
+            api.log(state, 'skill', player.name + choice.label + '，来源是' + target.name + '。', player.id,
+              { targetId: target.id, skillId: choice.value })
           }
           return
         }
-        case 'decline':
+        case 'decline': {
+          const previous = player.flags.botObservedRecruitRefusals
+          const refused = previous?.turn === state.turn.number ? previous : { turn: state.turn.number, ids: [] }
+          player.flags.botObservedRecruitRefusals = refused
+          if (target && !refused.ids.includes(target.id)) refused.ids.push(target.id)
           api.queue(state, ...getEvents('recruitRefused', { ...context, player, target }))
           return
+        }
         case 'accept': {
           if (!target?.alive || !target.hand.length) return
           const card = take(context, player, action.cardIds[0])
@@ -552,8 +570,8 @@ module.exports = ({ register, offer, skillEffect }) => {
     kind: 'passive',
     note: '阵亡后继续取得回合，手牌上限为零，装备保留至下一个自己的结束阶段。体力与胜负规则按已阵亡结算。',
     events: {
-      beforeDeath({ player }, id) {
-        return !player.flags.ghost ? skillEffect(player, id, {}, { step: 'continue' }) : null
+      beforeDeath({ player, state }, id) {
+        return !player.life && !player.flags.ghost ? skillEffect(player, id, {}, { step: 'continue' }) : null
       },
       prepare({ player }, id) {
         return player.flags.ghost && !player.flags.ghostEquipmentSpent ? skillEffect(player, id, {}, { step: 'prepare' }) : null

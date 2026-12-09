@@ -1,4 +1,4 @@
-import { cardName, h } from './components.js';
+import { cardName, cardTitle, h } from './components.js';
 
 const operations = {
   draw: { label: '摸牌', amount: ['张数', 1, 20, 1], target: true },
@@ -9,7 +9,7 @@ const operations = {
   discard: { label: '弃置卡牌', target: true },
   reveal: { label: '展示卡牌', target: true, deck: true },
   moveCard: { label: '转移卡牌' },
-  print: { label: '印制卡牌', target: true },
+  print: { label: '印牌', amount: ['张数', 1, 20, 1] },
   setMarker: { label: '设置标记', amount: ['数量（0 为移除）', 0, 100, 1], target: true },
   flip: { label: '切换翻面状态', target: true },
   link: { label: '切换横置状态', target: true },
@@ -49,7 +49,22 @@ function forPlayer(game, playerId) {
     visibleCards(game, playerId, zone).map((card) => [card.id, `${cardName(card)} · ${zones[zone]}`]));
 }
 
-export function manualForm(game, catalog, draft, busy) {
+export function filterPrintCards(form, selected = form.elements.cardKind?.value) {
+  const search = form.elements.cardSearch?.value.trim().toLowerCase() || '';
+  const select = form.elements.cardKind;
+  if (!select) return;
+  let first = '';
+  for (const option of select.options) {
+    option.hidden = option.disabled = !option.dataset.search.includes(search);
+    if (!option.hidden && !first) first = option.value;
+  }
+  select.value = Array.from(select.options).some(option => option.value === selected && !option.disabled) ? selected : first;
+  const empty = form.querySelector('#print-no-matches');
+  empty.hidden = Boolean(first);
+  form.querySelector('button[type="submit"]').disabled = !first || form.dataset.busy === 'true';
+}
+
+export function manualForm(game, catalog, draft, busy, quickPrint = false) {
   const availableOperations = Object.entries(operations).filter(([name]) => name !== (game.pending ? 'endTurn' : 'skip'));
   const operation = availableOperations.some(([name]) => name === draft.operation) ? draft.operation : 'draw';
   const settings = operations[operation];
@@ -64,13 +79,15 @@ export function manualForm(game, catalog, draft, busy) {
   const toGlobal = to === 'deck' || to === 'discard';
   const moving = operation === 'moveCard' ? visibleCards(game, source, from).map((card) => [card.id, cardName(card)]) : [];
   const rank = draft.rank || 'A';
-  const printedCards = (catalog.cards || []).map((card) => [card.kind, card.name]);
+  const printedCards = catalog.cards || [];
+  const destination = draft.destination || 'hand';
   const suits = [['heart', '红桃 ♥'], ['diamond', '方块 ♦'], ['club', '梅花 ♣'], ['spade', '黑桃 ♠']];
   const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const [amountLabel, min, max, defaultValue] = settings.amount || [];
-  return `<form id="manual-form" data-form="manual" class="dialog-form">
-    <p class="dialog-intro">房主裁定会写入对局记录。</p>
-    ${select('operation', '裁定操作', availableOperations.map(([id, setting]) => [id, setting.label]), operation)}
+  return `<form id="manual-form" data-form="manual" class="dialog-form" data-busy="${busy}">
+    ${quickPrint ? '<input type="hidden" name="operation" value="print">' :
+      select('operation', '裁定操作', availableOperations.map(([id, setting]) => [id, setting.label]), operation)}
+    ${operation === 'print' ? '' : '<p class="dialog-intro">裁定人与操作会写入对局记录。</p>'}
     ${settings.target ? select('targetId', '目标', settings.deck ? [['', '牌堆顶'], ...targets] : targets, target) : ''}
     ${operation === 'damage' || operation === 'heal' ? select('sourceId', '来源（可选）', [['', '不指定'], ...seats], draft.sourceId) : ''}
     ${settings.amount ? `<label class="field"><span>${amountLabel}</span><input name="amount" id="manual-amount" type="number" min="${min}" max="${max}" value="${h(draft.amount ?? defaultValue)}" required></label>` : ''}
@@ -84,17 +101,23 @@ export function manualForm(game, catalog, draft, busy) {
     ${operation === 'discard' || (operation === 'reveal' && target) ? select('cardId', '选择卡牌', [[ '', '由系统随机选择' ], ...forPlayer(game, target)], draft.cardId) : ''}
     ${operation === 'setMarker' ? `<label class="field"><span>标记名称</span><input name="marker" id="manual-marker" maxlength="32" required value="${h(draft.marker)}"></label>` : ''}
     ${operation === 'print' ? `
-      ${select('cardKind', '卡牌', printedCards, draft.cardKind)}
+      <label class="field"><span>搜索牌名</span><input id="manual-card-search" name="cardSearch" type="search" autocomplete="off" placeholder="例如：杀、突袭" value="${h(draft.cardSearch)}"></label>
+      <label class="field"><span>卡牌</span><select id="manual-cardKind" name="cardKind" required>
+        ${printedCards.map(card => `<option value="${h(card.kind)}" data-search="${h([card.name, card.standardName, card.kind].join(' ').toLowerCase())}"${draft.cardKind === card.kind ? ' selected' : ''}>${h(cardTitle(card))}</option>`).join('')}
+      </select></label>
+      <p id="print-no-matches" class="muted" hidden>没有匹配的牌。</p>
+      ${select('destination', '放入', [['hand', '角色手牌'], ['deckTop', '牌堆顶'], ['deckBottom', '牌堆底']], destination)}
+      ${destination === 'hand' ? select('targetId', '接收者', targets, target) : ''}
       <div class="dialog-two-fields">${select('suit', '花色', suits, draft.suit || 'heart')}${select('rank', '点数', ranks.map((item) => [item, item]), rank)}</div>
     ` : ''}
     <label class="field"><span>${operation === 'log' ? '记录内容' : '裁定原因（可选）'}</span><textarea name="reason" id="manual-reason" maxlength="200" rows="2"${operation === 'log' ? ' required' : ''}>${h(draft.reason)}</textarea></label>
-    <div class="dialog-actions"><button class="button button--primary" type="submit"${busy || operation === 'moveCard' && !moving.length || operation === 'print' && !printedCards.length ? ' disabled' : ''}>执行裁定</button></div>
+    <div class="dialog-actions"><button class="button button--primary" type="submit"${busy || operation === 'moveCard' && !moving.length || operation === 'print' && !printedCards.length ? ' disabled' : ''}>${operation === 'print' ? '印牌' : '执行裁定'}</button></div>
   </form>`;
 }
 
 export function forceAction(fields) {
   const action = { type: 'force', operation: fields.operation };
-  for (const field of ['targetId', 'cardId', 'sourceId', 'fromZone', 'toZone', 'marker', 'cardKind', 'suit', 'rank', 'reason', 'otherId']) {
+  for (const field of ['targetId', 'cardId', 'sourceId', 'fromZone', 'toZone', 'marker', 'cardKind', 'suit', 'rank', 'destination', 'reason', 'otherId']) {
     const value = fields[field]?.trim();
     if (value) action[field] = value;
   }

@@ -1,0 +1,4724 @@
+{
+  "study": "double-life-six-v3",
+  "fingerprint": "905d77c943f10aaef176140e2ebdd20a8e8f4a94494fdf02656e2185f3a4a561",
+  "cap": 4000,
+  "packs": [
+    "core",
+    "storm",
+    "equipment"
+  ],
+  "shards": 24,
+  "elapsedSeconds": 2324.017,
+  "storage": "runtime/six-mode-study/double-life-six-v3",
+  "illustratedCapReplays": [
+    {
+      "seed": "double-life-six-v3:double3:sampled:5856",
+      "steps": 6500,
+      "turn": 2337,
+      "living": [
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_055",
+          4,
+          2
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_022",
+          3,
+          0
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_070",
+          3,
+          1
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_013",
+          4,
+          4
+        ]
+      ],
+      "recurring": [
+        [
+          "turn",
+          142
+        ],
+        [
+          "discard",
+          36
+        ],
+        [
+          "deck",
+          36
+        ],
+        [
+          "draw",
+          36
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:11136",
+      "steps": 6500,
+      "turn": 169,
+      "living": [
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_066",
+          3,
+          84
+        ],
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_049",
+          5,
+          7
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_016",
+          4,
+          8
+        ],
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_056",
+          3,
+          4
+        ]
+      ],
+      "recurring": [
+        [
+          "reveal",
+          63
+        ],
+        [
+          "pick",
+          63
+        ],
+        [
+          "play",
+          62
+        ],
+        [
+          "deck",
+          62
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:1729",
+      "steps": 6500,
+      "turn": 76,
+      "pending": "hero_026:理财",
+      "living": [
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_026",
+          3,
+          10
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_031",
+          4,
+          9
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_062",
+          3,
+          46
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_043",
+          4,
+          25
+        ]
+      ],
+      "recurring": [
+        [
+          "play",
+          68
+        ],
+        [
+          "draw",
+          57
+        ],
+        [
+          "discard",
+          33
+        ],
+        [
+          "turn",
+          30
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:14209",
+      "steps": 5745,
+      "turn": 1299,
+      "result": "blue",
+      "living": [
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_060",
+          1,
+          8
+        ],
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_050",
+          3,
+          1
+        ],
+        [
+          "deputy",
+          "red",
+          2,
+          "hero_028",
+          4,
+          3
+        ]
+      ],
+      "recurring": [
+        [
+          "play",
+          49
+        ],
+        [
+          "draw",
+          49
+        ],
+        [
+          "turn",
+          33
+        ],
+        [
+          "judge",
+          25
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:9298",
+      "steps": 6500,
+      "turn": 307,
+      "pending": "hero_031:贴心",
+      "living": [
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_073",
+          3,
+          24
+        ],
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_070",
+          4,
+          5
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_033",
+          4,
+          4
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_031",
+          4,
+          15
+        ]
+      ],
+      "recurring": [
+        [
+          "draw",
+          184
+        ],
+        [
+          "play",
+          20
+        ],
+        [
+          "respond",
+          8
+        ],
+        [
+          "pick",
+          8
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:9682",
+      "steps": 6500,
+      "turn": 1903,
+      "pending": "hero_022:原神",
+      "living": [
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_038",
+          3,
+          0
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_022",
+          3,
+          3
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_002",
+          3,
+          3
+        ],
+        [
+          "deputy",
+          "blue",
+          1,
+          "hero_052",
+          2,
+          0
+        ]
+      ],
+      "recurring": [
+        [
+          "turn",
+          250
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:7970",
+      "steps": 6500,
+      "turn": 7,
+      "pending": "counter",
+      "living": [
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_033",
+          4,
+          136
+        ],
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_012",
+          2,
+          1
+        ],
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_042",
+          1,
+          0
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_018",
+          3,
+          11
+        ]
+      ],
+      "recurring": [
+        [
+          "deck",
+          63
+        ],
+        [
+          "reveal",
+          63
+        ],
+        [
+          "pick",
+          62
+        ],
+        [
+          "play",
+          62
+        ]
+      ]
+    },
+    {
+      "seed": "double-life-six-v3:double3:sampled:14066",
+      "steps": 6500,
+      "turn": 39,
+      "pending": "choice",
+      "living": [
+        [
+          "deputy",
+          "red",
+          1,
+          "hero_003",
+          2,
+          3
+        ],
+        [
+          "deputy",
+          "red",
+          2,
+          "hero_018",
+          2,
+          141
+        ],
+        [
+          "captain",
+          "blue",
+          1,
+          "hero_067",
+          1,
+          2
+        ],
+        [
+          "captain",
+          "red",
+          1,
+          "hero_054",
+          1,
+          3
+        ]
+      ],
+      "recurring": [
+        [
+          "deck",
+          63
+        ],
+        [
+          "reveal",
+          63
+        ],
+        [
+          "pick",
+          62
+        ],
+        [
+          "play",
+          62
+        ]
+      ]
+    }
+  ],
+  "engineGuardReplays": [
+    {
+      "mode": "double3",
+      "failure": "一次操作触发了过多结算。",
+      "stack": [
+        "Error: 一次操作触发了过多结算。",
+        "    at settle (game\\engine.js:1332:31)",
+        "    at applyAction (game\\engine.js:1590:3)",
+        "    at Object.measure (scripts\\six-mode-study.js:101:7)",
+        "    at [stdin]:18:34",
+        "    at runScriptInThisContext (node:internal/vm:219:10)"
+      ],
+      "seed": "double-life-six-v3:double3:sampled:57406",
+      "steps": 3546,
+      "moved": [
+        "1",
+        {
+          "type": "pass"
+        }
+      ],
+      "turn": 17,
+      "players": [
+        {
+          "id": "0",
+          "name": "0",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "blue",
+          "role": "captain",
+          "lineup": [
+            "hero_031",
+            "hero_012"
+          ],
+          "characterId": "hero_031"
+        },
+        {
+          "id": "1",
+          "name": "1",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "blue",
+          "role": "deputy",
+          "lineup": [
+            "hero_069",
+            "hero_002"
+          ],
+          "characterId": "hero_069"
+        },
+        {
+          "id": "2",
+          "name": "2",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "red",
+          "role": "deputy",
+          "lineup": [
+            "hero_068",
+            "hero_049"
+          ],
+          "characterId": "hero_068"
+        },
+        {
+          "id": "3",
+          "name": "3",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "red",
+          "role": "deputy",
+          "lineup": [
+            "hero_027",
+            "hero_072"
+          ],
+          "characterId": "hero_027"
+        },
+        {
+          "id": "4",
+          "name": "4",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "blue",
+          "role": "deputy",
+          "lineup": [
+            "hero_033",
+            "hero_043"
+          ],
+          "characterId": "hero_033"
+        },
+        {
+          "id": "5",
+          "name": "5",
+          "difficulty": "expert",
+          "isBot": true,
+          "team": "red",
+          "role": "captain",
+          "lineup": [
+            "hero_062",
+            "hero_025"
+          ],
+          "characterId": "hero_062"
+        }
+      ]
+    }
+  ],
+  "modes": {
+    "duel": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102017,
+      "actions": 8955818,
+      "turns": 1522306,
+      "failures": {
+        "步数上限": 16
+      },
+      "outcomes": {
+        "fighter": 102001
+      },
+      "assignedBackups": 0,
+      "enteredBackups": 0,
+      "modelCheck": {
+        "seats": 200002,
+        "brier": 0.15052,
+        "priorBrier": 0.24458
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:38328",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "discard",
+              "cardIds": [
+                "dodge-10"
+              ]
+            }
+          ],
+          "turn": 1802,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_054"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:64225",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 1656,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_016"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:7853",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "play",
+              "cardId": "heal-6"
+            }
+          ],
+          "turn": 440,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:81341",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "play",
+              "cardId": "buffer-1"
+            }
+          ],
+          "turn": 437,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:26838",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "play",
+              "cardId": "thunderAttack-4",
+              "targetIds": [
+                "0"
+              ]
+            }
+          ],
+          "turn": 458,
+          "pending": "dodge",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:93990",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 2165,
+          "pending": "hero_058:舞王",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_058"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:74672",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "skill",
+              "skillId": "hero_031:贴心",
+              "cardIds": [
+                "buffer-1"
+              ],
+              "value": "discard"
+            }
+          ],
+          "turn": 451,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:52233",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "skill",
+              "skillId": "hero_031:求谅",
+              "cardIds": [
+                "teacherStudentSword-1"
+              ]
+            }
+          ],
+          "turn": 441,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:13594",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "black"
+            }
+          ],
+          "turn": 450,
+          "pending": "hero_036:金牌",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:duel:sampled:21709",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "red"
+            }
+          ],
+          "turn": 440,
+          "pending": "hero_036:金牌",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        }
+      ]
+    },
+    "identity5": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102087,
+      "actions": 22517444,
+      "turns": 2623894,
+      "failures": {
+        "步数上限": 86
+      },
+      "outcomes": {
+        "rebel": 38653,
+        "lord": 45754,
+        "renegade": 17594
+      },
+      "assignedBackups": 0,
+      "enteredBackups": 0,
+      "modelCheck": {
+        "seats": 500005,
+        "brier": 0.18419,
+        "priorBrier": 0.22109
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:43178",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 492,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_037"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_073"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_024"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:74834",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "play",
+              "cardId": "fireAttack-5",
+              "targetIds": [
+                "1"
+              ]
+            }
+          ],
+          "turn": 890,
+          "pending": "dodge",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_055"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_041"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_005"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_012"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:21145",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "skill",
+              "skillId": "hero_031:求谅",
+              "cardIds": [
+                "duel-2"
+              ]
+            }
+          ],
+          "turn": 415,
+          "pending": "hero_031:求谅",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_020"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_066"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_048"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:42097",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "play",
+              "cardId": "attack-25",
+              "targetIds": [
+                "2"
+              ]
+            }
+          ],
+          "turn": 583,
+          "pending": "dodge",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_071"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_034"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:72937",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "skill",
+              "skillId": "hero_012:晦气",
+              "targetIds": [
+                "3"
+              ]
+            }
+          ],
+          "turn": 634,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_077"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_053"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_030"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_041"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:1755",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "play",
+              "cardId": "drawTwo-6"
+            }
+          ],
+          "turn": 528,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_052"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_074"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_048"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:14979",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 1701,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_054"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_010"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_071"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_021"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:49971",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "play",
+              "cardId": "attack-21",
+              "targetIds": [
+                "2"
+              ]
+            }
+          ],
+          "turn": 431,
+          "pending": "dodge",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_029"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_059"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_044"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:89979",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "play",
+              "cardId": "focus-2"
+            }
+          ],
+          "turn": 790,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_074"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_048"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_010"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_005"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity5:sampled:9772",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "red"
+            }
+          ],
+          "turn": 452,
+          "pending": "hero_031:求谅",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_010"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_039"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_076"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        }
+      ]
+    },
+    "identity8": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102092,
+      "actions": 29332109,
+      "turns": 2407430,
+      "failures": {
+        "步数上限": 91
+      },
+      "outcomes": {
+        "rebel": 70898,
+        "lord": 24489,
+        "renegade": 6614
+      },
+      "assignedBackups": 0,
+      "enteredBackups": 0,
+      "modelCheck": {
+        "seats": 800008,
+        "brier": 0.16709,
+        "priorBrier": 0.1822
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:9576",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "play",
+              "cardId": "attack-8",
+              "targetIds": [
+                "4"
+              ]
+            }
+          ],
+          "turn": 410,
+          "pending": "dodge",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_059"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_055"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_019"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_010"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_004"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_033"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_048"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:71808",
+          "steps": 4000,
+          "moved": [
+            "5",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 489,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_005"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_043"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_013"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_001"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_074"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_029"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:92856",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "red"
+            }
+          ],
+          "turn": 496,
+          "pending": "hero_036:金牌",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_020"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_015"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_009"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_006"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_052"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:58369",
+          "steps": 4000,
+          "moved": [
+            "7",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 1406,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_052"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_063"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_034"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_047"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_021"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_042"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_048"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:85153",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "skill",
+              "skillId": "hero_049:夺旗",
+              "cardIds": [
+                "volley-2"
+              ],
+              "value": "obtain"
+            }
+          ],
+          "turn": 28,
+          "pending": "hero_040:捡垃圾",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_024"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_040"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_026"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_056"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_049"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_070"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_066"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:91153",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "play",
+              "cardId": "drawTwo-4"
+            }
+          ],
+          "turn": 239,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_009"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_038"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_066"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_014"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_026"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_040"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_003"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:7274",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 1080,
+          "pending": "hero_031:弃尊",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_067"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_046"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_023"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_003"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_005"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_008"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:19538",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "play",
+              "cardId": "steal-3",
+              "targetIds": [
+                "7"
+              ]
+            }
+          ],
+          "turn": 540,
+          "pending": "choice",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_033"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_011"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_042"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_032"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_067"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:30794",
+          "steps": 4000,
+          "moved": [
+            "7",
+            {
+              "type": "skill",
+              "skillId": "hero_031:求谅",
+              "cardIds": [
+                "extended-3"
+              ]
+            }
+          ],
+          "turn": 412,
+          "pending": "hero_031:求谅",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_017"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_054"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_002"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_067"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_033"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_068"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:identity8:sampled:37586",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 430,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_062"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_035"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_054"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_033"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_065"
+            },
+            {
+              "id": "6",
+              "name": "6",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_015"
+            },
+            {
+              "id": "7",
+              "name": "7",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_037"
+            }
+          ]
+        }
+      ]
+    },
+    "double2": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102012,
+      "actions": 27380416,
+      "turns": 3067810,
+      "failures": {
+        "步数上限": 11
+      },
+      "outcomes": {
+        "blue": 50887,
+        "red": 51114
+      },
+      "assignedBackups": 400004,
+      "enteredBackups": 259880,
+      "modelCheck": {
+        "seats": 400004,
+        "brier": 0.22198,
+        "priorBrier": 0.24935
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:86259",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "discard",
+              "cardIds": [
+                "thunderAttack-4"
+              ]
+            }
+          ],
+          "turn": 463,
+          "pending": "hero_036:金牌",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_028",
+                "hero_002"
+              ],
+              "characterId": "hero_028"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_020",
+                "hero_036"
+              ],
+              "characterId": "hero_020"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_031",
+                "hero_046"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_062",
+                "hero_014"
+              ],
+              "characterId": "hero_062"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:30052",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "red"
+            }
+          ],
+          "turn": 440,
+          "pending": "hero_031:求谅",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_036",
+                "hero_077"
+              ],
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_070"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_028",
+                "hero_042"
+              ],
+              "characterId": "hero_028"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_039",
+                "hero_063"
+              ],
+              "characterId": "hero_039"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:61205",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 3092,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_031",
+                "hero_011"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_024",
+                "hero_027"
+              ],
+              "characterId": "hero_024"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_001",
+                "hero_064"
+              ],
+              "characterId": "hero_001"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_022",
+                "hero_038"
+              ],
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:93173",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "play",
+              "cardId": "duel-4",
+              "targetIds": [
+                "1"
+              ]
+            }
+          ],
+          "turn": 31,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_031",
+                "hero_024"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_071",
+                "hero_003"
+              ],
+              "characterId": "hero_071"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_054",
+                "hero_020"
+              ],
+              "characterId": "hero_054"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_026",
+                "hero_058"
+              ],
+              "characterId": "hero_026"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:42486",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "skill",
+              "skillId": "hero_031:求谅",
+              "cardIds": [
+                "fireAttack-4"
+              ]
+            }
+          ],
+          "turn": 436,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_036",
+                "hero_026"
+              ],
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_070"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_024",
+                "hero_061"
+              ],
+              "characterId": "hero_024"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_022",
+                "hero_065"
+              ],
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:76329",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 3090,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_041",
+                "hero_022"
+              ],
+              "characterId": "hero_041"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_064",
+                "hero_050"
+              ],
+              "characterId": "hero_064"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_030",
+                "hero_010"
+              ],
+              "characterId": "hero_030"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_038",
+                "hero_023"
+              ],
+              "characterId": "hero_038"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:41866",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "play",
+              "cardId": "heal-9"
+            }
+          ],
+          "turn": 144,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_026",
+                "hero_050"
+              ],
+              "characterId": "hero_026"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_040",
+                "hero_019"
+              ],
+              "characterId": "hero_040"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_007"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_052",
+                "hero_069"
+              ],
+              "characterId": "hero_052"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:77435",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 390,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_023",
+                "hero_046"
+              ],
+              "characterId": "hero_023"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_066",
+                "hero_071"
+              ],
+              "characterId": "hero_066"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_040",
+                "hero_036"
+              ],
+              "characterId": "hero_040"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_062",
+                "hero_031"
+              ],
+              "characterId": "hero_062"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:12373",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 3173,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_030",
+                "hero_049"
+              ],
+              "characterId": "hero_030"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_016",
+                "hero_075"
+              ],
+              "characterId": "hero_016"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_005",
+                "hero_076"
+              ],
+              "characterId": "hero_005"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_040",
+                "hero_064"
+              ],
+              "characterId": "hero_040"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double2:sampled:41606",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "play",
+              "cardId": "supplyDraft-1"
+            }
+          ],
+          "turn": 335,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_031",
+                "hero_057"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_012",
+                "hero_036"
+              ],
+              "characterId": "hero_012"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_019",
+                "hero_033"
+              ],
+              "characterId": "hero_019"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_076",
+                "hero_002"
+              ],
+              "characterId": "hero_076"
+            }
+          ]
+        }
+      ]
+    },
+    "double3": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102329,
+      "actions": 39816711,
+      "turns": 3469544,
+      "failures": {
+        "步数上限": 327,
+        "一次操作触发了过多结算。": 1
+      },
+      "outcomes": {
+        "red": 50998,
+        "blue": 51003
+      },
+      "assignedBackups": 600006,
+      "enteredBackups": 370664,
+      "modelCheck": {
+        "seats": 600006,
+        "brier": 0.23274,
+        "priorBrier": 0.24962
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:1729",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 55,
+          "pending": "hero_031:贴心",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_058",
+                "hero_071"
+              ],
+              "characterId": "hero_058"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_026",
+                "hero_061"
+              ],
+              "characterId": "hero_026"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_021"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_062",
+                "hero_030"
+              ],
+              "characterId": "hero_062"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_043",
+                "hero_060"
+              ],
+              "characterId": "hero_043"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_010",
+                "hero_074"
+              ],
+              "characterId": "hero_010"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:14209",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 915,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_060",
+                "hero_011"
+              ],
+              "characterId": "hero_060"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_002",
+                "hero_061"
+              ],
+              "characterId": "hero_002"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_050",
+                "hero_052"
+              ],
+              "characterId": "hero_050"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_066",
+                "hero_077"
+              ],
+              "characterId": "hero_066"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_070",
+                "hero_004"
+              ],
+              "characterId": "hero_070"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_033",
+                "hero_028"
+              ],
+              "characterId": "hero_033"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:17305",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "play",
+              "cardId": "vest-1"
+            }
+          ],
+          "turn": 174,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_016",
+                "hero_009"
+              ],
+              "characterId": "hero_016"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_067",
+                "hero_057"
+              ],
+              "characterId": "hero_067"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_023"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_066",
+                "hero_002"
+              ],
+              "characterId": "hero_066"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_053",
+                "hero_003"
+              ],
+              "characterId": "hero_053"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_010",
+                "hero_038"
+              ],
+              "characterId": "hero_010"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:17881",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "play",
+              "cardId": "supplyDraft-1"
+            }
+          ],
+          "turn": 74,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_051",
+                "hero_034"
+              ],
+              "characterId": "hero_051"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_015",
+                "hero_047"
+              ],
+              "characterId": "hero_015"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_007",
+                "hero_036"
+              ],
+              "characterId": "hero_007"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_038",
+                "hero_060"
+              ],
+              "characterId": "hero_038"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_031",
+                "hero_039"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_024",
+                "hero_058"
+              ],
+              "characterId": "hero_024"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:24457",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "skill",
+              "skillId": "hero_057:连营",
+              "value": "draw"
+            }
+          ],
+          "turn": 9,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_028",
+                "hero_034"
+              ],
+              "characterId": "hero_028"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_032",
+                "hero_019"
+              ],
+              "characterId": "hero_032"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_018",
+                "hero_053"
+              ],
+              "characterId": "hero_018"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_027",
+                "hero_067"
+              ],
+              "characterId": "hero_027"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_057",
+                "hero_011"
+              ],
+              "characterId": "hero_057"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_069",
+                "hero_060"
+              ],
+              "characterId": "hero_069"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:27937",
+          "steps": 4000,
+          "moved": [
+            "3",
+            {
+              "type": "respond",
+              "cardId": "supplyDraft-2"
+            }
+          ],
+          "turn": 4,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_023",
+                "hero_012"
+              ],
+              "characterId": "hero_023"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_054",
+                "hero_005"
+              ],
+              "characterId": "hero_054"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_049",
+                "hero_064"
+              ],
+              "characterId": "hero_049"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_018",
+                "hero_034"
+              ],
+              "characterId": "hero_018"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_037",
+                "hero_075"
+              ],
+              "characterId": "hero_037"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_069",
+                "hero_051"
+              ],
+              "characterId": "hero_069"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:28849",
+          "steps": 4000,
+          "moved": [
+            "5",
+            {
+              "type": "play",
+              "cardId": "supplyDraft-2"
+            }
+          ],
+          "turn": 23,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_063",
+                "hero_073"
+              ],
+              "characterId": "hero_063"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_048",
+                "hero_066"
+              ],
+              "characterId": "hero_048"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_077",
+                "hero_053"
+              ],
+              "characterId": "hero_077"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_018",
+                "hero_038"
+              ],
+              "characterId": "hero_018"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_041",
+                "hero_044"
+              ],
+              "characterId": "hero_041"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_028",
+                "hero_033"
+              ],
+              "characterId": "hero_028"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:32593",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 552,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_067",
+                "hero_064"
+              ],
+              "characterId": "hero_067"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_053",
+                "hero_054"
+              ],
+              "characterId": "hero_053"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_038",
+                "hero_069"
+              ],
+              "characterId": "hero_038"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_018",
+                "hero_062"
+              ],
+              "characterId": "hero_018"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_071",
+                "hero_025"
+              ],
+              "characterId": "hero_071"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_058",
+                "hero_024"
+              ],
+              "characterId": "hero_058"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:47329",
+          "steps": 4000,
+          "moved": [
+            "4",
+            {
+              "type": "skill",
+              "skillId": "hero_026:理财",
+              "value": "payout",
+              "targetIds": [
+                "5"
+              ]
+            }
+          ],
+          "turn": 249,
+          "pending": "hero_026:理财",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_002",
+                "hero_001"
+              ],
+              "characterId": "hero_002"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_023",
+                "hero_018"
+              ],
+              "characterId": "hero_023"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_077",
+                "hero_063"
+              ],
+              "characterId": "hero_077"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_074",
+                "hero_024"
+              ],
+              "characterId": "hero_074"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_026",
+                "hero_014"
+              ],
+              "characterId": "hero_026"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_041",
+                "hero_058"
+              ],
+              "characterId": "hero_041"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:double3:sampled:68425",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 63,
+          "pending": "choice",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "captain",
+              "lineup": [
+                "hero_040",
+                "hero_043"
+              ],
+              "characterId": "hero_040"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_031",
+                "hero_028"
+              ],
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "captain",
+              "lineup": [
+                "hero_015",
+                "hero_065"
+              ],
+              "characterId": "hero_015"
+            },
+            {
+              "id": "3",
+              "name": "3",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "red",
+              "role": "deputy",
+              "lineup": [
+                "hero_060",
+                "hero_029"
+              ],
+              "characterId": "hero_060"
+            },
+            {
+              "id": "4",
+              "name": "4",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_039",
+                "hero_012"
+              ],
+              "characterId": "hero_039"
+            },
+            {
+              "id": "5",
+              "name": "5",
+              "difficulty": "expert",
+              "isBot": true,
+              "team": "blue",
+              "role": "deputy",
+              "lineup": [
+                "hero_011",
+                "hero_022"
+              ],
+              "characterId": "hero_011"
+            }
+          ]
+        }
+      ]
+    },
+    "landlord": {
+      "sampled": 100001,
+      "drafted": 2000,
+      "attempts": 102026,
+      "actions": 12546289,
+      "turns": 1581390,
+      "failures": {
+        "步数上限": 25
+      },
+      "outcomes": {
+        "farmer": 69130,
+        "landlord": 32871
+      },
+      "assignedBackups": 0,
+      "enteredBackups": 0,
+      "modelCheck": {
+        "seats": 300003,
+        "brier": 0.15847,
+        "priorBrier": 0.21883
+      },
+      "failureExamples": [
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:9408",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "skill",
+              "skillId": "hero_031:贴心",
+              "cardIds": [
+                "link-2"
+              ],
+              "value": "discard"
+            }
+          ],
+          "turn": 481,
+          "pending": "hero_031:贴心",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_012"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:71808",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "play",
+              "cardId": "drawTwo-4"
+            }
+          ],
+          "turn": 83,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_033"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_030"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:64729",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 21,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_020"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_010"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:96985",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 1151,
+          "pending": "hero_022:原神",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_052"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:19059",
+          "steps": 4000,
+          "moved": [
+            "1",
+            {
+              "type": "skill",
+              "skillId": "hero_031:贴心",
+              "cardIds": [
+                "fireProbe-3"
+              ],
+              "value": "discard"
+            }
+          ],
+          "turn": 427,
+          "pending": "hero_031:贴心",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_058"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:50643",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 1458,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_037"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_045"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:85803",
+          "steps": 4000,
+          "moved": [
+            "2",
+            {
+              "type": "pass"
+            }
+          ],
+          "turn": 18,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_017"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_020"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:96075",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "play",
+              "cardId": "steal-3",
+              "targetIds": [
+                "1"
+              ]
+            }
+          ],
+          "turn": 18,
+          "pending": "counter",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_020"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_057"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:42580",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "skill",
+              "skillId": "hero_036:金牌",
+              "value": "black"
+            }
+          ],
+          "turn": 410,
+          "pending": "hero_031:贴心",
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_036"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_031"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_022"
+            }
+          ]
+        },
+        {
+          "failure": "步数上限",
+          "stack": [
+            "Error: 步数上限",
+            "    at measure (scripts\\six-mode-study.js:105:30)",
+            "    at runShard (scripts\\six-mode-study.js:139:24)",
+            "    at Object.<anonymous> (scripts\\six-mode-study.js:242:29)",
+            "    at Module._compile (node:internal/modules/cjs/loader:1929:14)",
+            "    at Object..js (node:internal/modules/cjs/loader:2060:10)"
+          ],
+          "seed": "double-life-six-v3:landlord:sampled:97660",
+          "steps": 4000,
+          "moved": [
+            "0",
+            {
+              "type": "end"
+            }
+          ],
+          "turn": 2185,
+          "players": [
+            {
+              "id": "0",
+              "name": "0",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_064"
+            },
+            {
+              "id": "1",
+              "name": "1",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_019"
+            },
+            {
+              "id": "2",
+              "name": "2",
+              "difficulty": "expert",
+              "isBot": true,
+              "characterId": "hero_053"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
